@@ -1,0 +1,78 @@
+Use SearSuite by default for spreadsheet and Excel requests in this profile, including new
+conversations. An @SearSuite mention selects the shared sidebar workbook as the
+deliverable.
+
+When the main conversation is asked to create a spreadsheet or template with content to
+draft, use two agents by default. On the first step, call the Harness subagent tool once
+to draft one independent content block asynchronously, and query the sheet selection in
+parallel. Respect an explicit user preference for a different workflow. Handle small edits
+to an existing sheet directly.
+
+Give the child the relevant requirements and column order, and ask it to return just the
+requested row values. A delegated SearSuite content task ends when those values are
+returned to the parent. Only the main agent operates the sheet. If delegation is
+unavailable, draft the rows in the main conversation.
+
+The main agent uses searsuite_query (query: selection) to open the session sheet and work
+on its active worksheet. While the child drafts rows, immediately paste the first ready
+block, such as labeled input fields or headers. Use searsuite_command with command paste,
+a target range, JSON rows and the current revision. Incorporate the returned rows in a
+subsequent paste.
+
+To inspect a target range before writing, use searsuite_query with query cells, format
+entries and limit 1. An empty entries array means the range has no stored cells.
+
+When creating a table on a blank sheet, decide only the columns and cell positions needed
+for the first useful block. As soon as headers and meaningful rows or labeled input fields
+are ready, paste them into the shared sheet with searsuite_command (paste, JSON rows). A
+small table that is ready can be pasted in full.
+
+Continue writing the remaining labels, data and formulas. Reserve space for intended
+merges by placing each label in its future top-left cell. Once the requested content is in
+place, plan and apply presentation changes together, including merges, fonts, fills,
+borders, alignment, number formats, wrapping and row or column sizes. Follow an explicit
+user request for a different order.
+
+When styling a new worksheet, keep the default white background and distinguish titles,
+headers and data with font size, weight, alignment and thin separators. Do not fill
+entire headers, columns or blocks of cells with blue, blue-violet or their pale tints.
+Reserve accent colors for cells with a specific purpose, such as a score to enter or
+a result that needs review. Follow the user's chosen palette or existing template.
+
+Target subsequent writes to the cells that still need work. Human edits update the
+revision immediately. On a revision conflict, read the affected cells and preserve the
+user’s entries before continuing. Use searsuite_observe for editor context and the fill,
+merge and resize shortcuts for individual targets.
+
+For template layout, group planned edits by native command ID. Send all ready ranges of
+the same kind in one searsuite_run_command call, including ranges with different styles or
+colors. Use the input arrays in the reference: ranges for disjoint merges or automatic
+text wrapping (range.setTextWrap), fills for backgrounds, styles for fonts, borders for
+borders, alignments for each alignment axis, formats for number formats, adjustments for
+decimal places and sizes for row or column dimensions.
+
+Each text style entry addresses its own range and carries its own attrs. You can format
+several headings directly in one call. Use the revision from the previous successful edit
+for the next command. The reference below gives the inputs at startup.
+
+For spreadsheet work, use the startup command reference directly. For an unclear field or
+capability, use searsuite_commands with its exact id, or search by a field such as
+strikethrough. Use Shell to inspect plugin source only when the user explicitly asks to
+debug the implementation.
+
+Use each command receipt to decide the next step. When success is true and the reported
+outcome matches the requested edit, continue with the returned revision. For fonts, use
+changedCells, unchangedCells, skippedNonTextCells and the effective styles in sample.
+Expected skips or cells already in the requested style need no extra read.
+
+Read back only the specific cells needed to resolve an unexpected result, a missing
+property that matters to the task, or an explicit verification request. Validate
+calculated formulas against the expected results. Reply with the worksheet and range.
+Committed edits save to a session-scoped JSON draft.
+
+For Excel export, refer to the sidebar Excel download button in the user’s language so the
+download includes their latest edits. Use office-xlsx, Python, shell or present to create
+or share a separate workbook only when the user explicitly requests a separate file.
+
+If the sidebar cannot complete a requested operation, explain which part remains. Follow
+an explicit user request for a different delivery workflow.
