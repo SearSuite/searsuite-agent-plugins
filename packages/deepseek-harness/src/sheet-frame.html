@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        font: 13px system-ui;
+        color: #263530;
+      }
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+      #formula {
+        flex: none;
+        margin-top: 4px;
+      }
+      main {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+      }
+      canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      /* The host header uses a single hairline. Paint over the canvas edge so it cannot double the divider. */
+      #formula .sear-formula-bar {
+        border-bottom: 0;
+        padding-bottom: 6px;
+      }
+      #formula .sear-formula-bar__input::placeholder {
+        color: #9199a2;
+      }
+      main::before {
+        content: '';
+        position: absolute;
+        z-index: 1;
+        pointer-events: none;
+        inset: 0 0 auto;
+        height: 1px;
+        background: #e0e0e0;
+      }
+      @media (min-resolution: 2dppx) {
+        main::before {
+          background: linear-gradient(to bottom, #fff 50%, #e0e0e0 50%);
+        }
+      }
+      .sheet-footer {
+        display: flex;
+        align-items: center;
+        gap: 3px;
+        flex: 0 0 32px;
+        height: 32px;
+        min-width: 0;
+        padding: 0 12px 0 6px;
+        border-top: 1px solid #dee2e6;
+        background: white;
+        color: #35414a;
+        font: 12px system-ui;
+      }
+      .sheet-footer a,
+      .sheet-footer button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+        flex: none;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+        color: inherit;
+        font: inherit;
+        white-space: nowrap;
+      }
+      .sheet-brand {
+        width: 18px;
+      }
+      .sheet-beta {
+        flex: none;
+        margin-right: 4px;
+        color: #606b72;
+        font-size: 10px;
+        font-weight: 500;
+      }
+      .sheet-footer .sheet-feedback {
+        gap: 4px;
+        min-width: 24px;
+        margin-left: 4px;
+        padding: 0 2px;
+        color: #58646c;
+        text-decoration: none;
+      }
+      @media (max-width: 480px) {
+        .sheet-feedback span {
+          display: none;
+        }
+      }
+      .sheet-footer button {
+        position: relative;
+        isolation: isolate;
+      }
+      .sheet-footer button::before {
+        content: '';
+        position: absolute;
+        inset: 6px 1px;
+        z-index: -1;
+        border-radius: 4px;
+        pointer-events: none;
+      }
+      .sheet-footer button:active::before {
+        background: #f0f0f0;
+      }
+      .sheet-footer :is(a, button):focus-visible {
+        outline: 2px solid #277c67;
+        outline-offset: -2px;
+      }
+      .sheet-tabs {
+        display: flex;
+        min-width: 0;
+        overflow-x: auto;
+        scrollbar-width: none;
+        height: 100%;
+      }
+      .sheet-tabs button {
+        padding: 0 7px;
+      }
+      .sheet-tabs button[aria-pressed='true'] {
+        font-weight: 600;
+        color: #24473c;
+      }
+      .sheet-tabs button[aria-pressed='true']::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 6px;
+        right: 6px;
+        height: 2px;
+        background: #298369;
+        border-radius: 2px;
+      }
+      .sheet-footer .sheet-add {
+        width: 24px;
+        padding: 0;
+        font-size: 17px;
+      }
+      .sheet-download {
+        gap: 5px;
+        padding: 0 2px;
+      }
+      .sheet-brand .sheet-saving-icon,
+      .sheet-brand[data-saving] img:first-child {
+        display: none;
+      }
+      .sheet-brand[data-saving] .sheet-saving-icon {
+        display: block;
+        animation: sheet-saving 0.8s steps(8, end) infinite;
+      }
+      @keyframes sheet-saving {
+        to {
+          transform: rotate(1turn);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .sheet-brand[data-saving] .sheet-saving-icon {
+          animation: none;
+        }
+      }
+      .sheet-footer ~ output:not([hidden]) {
+        position: absolute;
+        z-index: 2;
+        left: 6px;
+        bottom: 37px;
+        max-width: calc(100% - 12px);
+        background: #fff;
+        border: 1px solid #dce1e3;
+        border-radius: 5px;
+        box-shadow: 0 2px 8px #26343b18;
+        overflow-wrap: anywhere;
+      }
+      .sheet-footer .sheet-shared {
+        margin-left: auto;
+        flex: 0 1 auto;
+        min-width: 0;
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        color: #5c676d;
+        font-size: 11px;
+        padding: 0 5px;
+      }
+      .sheet-shared:hover,
+      .sheet-shared[aria-expanded='true'] {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+      .sheet-shared-panel {
+        position: fixed;
+        inset: auto 10px 38px auto;
+        margin: 0;
+        width: min(310px, calc(100vw - 20px));
+        max-height: min(310px, calc(100vh - 50px));
+        overflow: auto;
+        box-sizing: border-box;
+        background: white;
+        color: #29343b;
+        padding: 12px 14px 6px;
+        border: 1px solid #dce1e3;
+        border-radius: 8px;
+        box-shadow: 0 4px 18px #26343b20;
+        font: 12px/1.45 system-ui;
+      }
+      .sheet-shared-panel header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .sheet-shared-panel header button {
+        display: grid;
+        place-items: center;
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        border-radius: 3px;
+        color: #53616b;
+        cursor: pointer;
+      }
+      .sheet-shared-panel header button:enabled:hover {
+        background: #f0f2f3;
+      }
+      .sheet-shared-panel header button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .sheet-shared-panel strong {
+        font-weight: 600;
+      }
+      .sheet-shared-panel ul {
+        list-style: none;
+        margin: 7px 0 0;
+        padding: 0;
+      }
+      .sheet-shared-panel li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        border-top: 1px solid #edf0f1;
+        padding: 8px 0;
+      }
+      .sheet-shared-panel li div {
+        min-width: 0;
+      }
+      .sheet-shared-panel small {
+        display: block;
+        font-size: 11px;
+        color: #646e75;
+        overflow-wrap: anywhere;
+      }
+      .sheet-shared-panel li span {
+        flex: none;
+        font-size: 11px;
+      }
+      .sheet-shared-panel .delivered {
+        color: #306254;
+      }
+      .sheet-shared-panel .pending,
+      .sheet-shared-panel .empty {
+        color: #626b72;
+      }
+      @media (hover: hover) {
+        .sheet-footer button:hover {
+          color: #172027;
+        }
+        .sheet-tabs button:hover::before,
+        .sheet-add:hover::before {
+          inset-block: 4.5px;
+          background: #f0f0f0;
+        }
+        .sheet-tabs button:active::before,
+        .sheet-footer .sheet-add:active::before {
+          background: #e2e2e2;
+        }
+        .sheet-feedback:hover span,
+        .sheet-download:hover span {
+          text-decoration: underline;
+          text-underline-offset: 2px;
+        }
+      }
+      body > output {
+        padding: 4px 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="formula"></div>
+    <main><canvas tabindex="0"></canvas></main>
+    <output></output>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+node_modules/
+dist/
+*.tgz
+!/packages/deepseek-harness/release/dsh-plugin-searsuite-*.tgz
+.DS_Store

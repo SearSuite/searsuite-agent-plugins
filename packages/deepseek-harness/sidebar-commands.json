@@ -1,0 +1,1206 @@
+{
+  "sheet": {
+    "cell.beginEdit": {
+      "description": "Command that enters cell edit mode.",
+      "input": "{ anchor: [number, number]; focus: [number, number]; editor: \"cell\" }"
+    },
+    "cell.cancelEdit": {
+      "description": "Command that cancels the active cell edit session.",
+      "input": "void | { restoreOriginalDocument?: boolean }"
+    },
+    "cell.commitEdit": {
+      "description": "Command that commits the active cell edit session.",
+      "input": "void | { reason?: \"commit\" | \"cancel\" | \"outside-click\"; historyGroup?: { id: string; phase: \"begin\" | \"end\" }; fillSelection?: boolean; minimumRowHeight?: number; nextSelection?: { anchor: [number, number]; focus: [number, number] }; pipelineName?: \"cell-editor.enter-edit-mode\" | \"cell-editor.cancel-edit\" | \"cell-editor.commit-edit\" | \"cell-editor.exit-and-select\" | \"cell-editor.start-edit-session\" | \"cell-editor.end-edit-session\" }",
+      "parameters": "fillSelection: Applies the entered value to every cell in the current selected rectangle. minimumRowHeight: Measured minimum row height supplied by a view that expands multiline content."
+    },
+    "cell.insertCurrentDateTime": {
+      "description": "Inserts the host wall-clock date or time as a static numeric cell value.",
+      "input": "\"date\" | \"time\"",
+      "example": "date"
+    },
+    "cell.openEditor": {
+      "description": "Command that opens the embedded editor and enters cell edit mode atomically.",
+      "input": "{ row: number; column: number; replaceContent?: boolean }"
+    },
+    "cellDataVisual.addRule": {
+      "description": "Add a data visualization rule to the sheet.",
+      "input": "{ rule: { fill: \"solid\" | \"gradient\"; kind: \"dataBar\"; minimum: { kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }; maximum: { kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }; positiveColor: string; negativeColor: string } | { kind: \"colorScale\"; minimum: { kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }; maximum: { kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }; minimumColor: string; maximumColor: string; midpoint?: { kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }; midpointColor?: string } | { kind: \"iconSet\"; preset: string; icons: Array<{ shape: \"right\" | \"up\" | \"down\" | \"bar\" | \"circle\" | \"diamond\" | \"triangle\" | \"flag\" | \"star\" | \"check\" | \"cross\"; color: string; level?: number; totalLevels?: number }>; thresholds: Array<{ kind: \"number\" | \"percent\" | \"automatic\" | \"lowest\" | \"highest\" | \"percentile\"; value?: number }>; reverse: boolean; iconOnly: boolean }; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "rule.thresholds: Ascending boundaries between icons, from the lowest band upward. anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "cellDataVisual.clearRules": {
+      "description": "Clear data visualization rules in the given range or on the whole sheet.",
+      "input": "{ range?: { anchor: [number, number]; focus: [number, number] }; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }",
+      "parameters": "range.anchor: One corner of the target range. range.focus: Opposite corner of the target range."
+    },
+    "cellDataVisual.removeRule": {
+      "description": "Remove a data visualization rule by ID.",
+      "input": "{ id: string }"
+    },
+    "cellEditor.beginDragSelection": {
+      "description": "Starts the local text-selection drag after the pointer command succeeds.",
+      "input": "void"
+    },
+    "cellEditor.endDragSelection": {
+      "description": "Ends the local text-selection drag and optionally releases pointer capture.",
+      "input": "{ disposeCapture: boolean }"
+    },
+    "cellEditor.formulaBar.key": {
+      "description": "Handle a keyboard action in the formula bar edit session.",
+      "input": "{ action: \"enter\"; shiftKey: boolean; primaryModifier: boolean; minimumRowHeight?: number } | { action: \"tab\"; shiftKey: boolean; minimumRowHeight?: number } | { action: \"softEnter\" | \"suggestionUp\" | \"suggestionDown\" | \"suggestionPageUp\" | \"suggestionPageDown\" | \"suggestionHome\" | \"suggestionEnd\" | \"escape\" }"
+    },
+    "cellEditor.formulaBar.setDraft": {
+      "description": "Replaces the active edit-session text and synchronizes its caret range.",
+      "input": "{ text: string; selectionStart: number; selectionEnd: number }",
+      "note": "selectionStart and selectionEnd are offsets in text. Use within a formula bar editing session."
+    },
+    "cellEditor.formulaBar.start": {
+      "description": "Opens the current cell's edit session for an external formula input surface.",
+      "input": "void"
+    },
+    "cellEditor.pointer": {
+      "description": "Updates the embedded editor's cursor or drag selection.",
+      "input": "{ type: \"pointerDown\" | \"pointerMove\"; point: { x: number; y: number }; clickCount?: number }"
+    },
+    "cellEditor.publishDraft": {
+      "description": "Publishes a committed draft projection update.",
+      "input": "void"
+    },
+    "cellEditor.requestRender": {
+      "description": "Command that requests a render pass for the cell editor overlay.",
+      "input": "void"
+    },
+    "cellEditor.setInlineStyle": {
+      "description": "Command used by toolbar integrations to update rich-text inline styles.",
+      "input": "{ attrs: { bold?: boolean | null; italic?: boolean | null; underline?: boolean | null; strikethrough?: boolean | null; fontSize?: number | null; fontFamily?: string | null; color?: string | null } }",
+      "note": "Applies to the inline selection or typing style during an active cell edit. Omit an attribute to preserve it, or use null to clear it. fontSize must be positive and finite. Use a font name and a color string such as #15324B.",
+      "example": {
+        "attrs": {
+          "bold": true
+        }
+      }
+    },
+    "cellEditor.synchronizeModel": {
+      "description": "Synchronizes the edit model after a command-owned text-selection change.",
+      "input": "void"
+    },
+    "cellEditor.updateDocumentSelection": {
+      "description": "Command that updates the rich-document selection inside the cell editor.",
+      "input": "{ anchor: [number, number]; head: [number, number] }",
+      "parameters": "anchor: Selection anchor as [paragraphIndex, textOffset]. head: Selection head as [paragraphIndex, textOffset]."
+    },
+    "cellHighlight.addRule": {
+      "description": "Add a conditional cell highlight rule.",
+      "input": "{ condition: { kind: \"text\" | \"value\" | \"duplicate\" | \"unique\" | \"empty\" | \"notEmpty\" | \"error\" | \"notError\" | \"top\" | \"bottom\" | \"aboveAverage\" | \"belowAverage\"; operator?: \"between\" | \"notBetween\" | \"equal\" | \"notEqual\" | \"greater\" | \"greaterOrEqual\" | \"less\" | \"lessOrEqual\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\"; value?: string; secondValue?: string; count?: number; percent?: boolean; includeEqual?: boolean }; style: \"redFill\" | \"yellowFill\" | \"greenFill\" | \"redBorder\" | \"redText\"; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "cellHighlight.clearRules": {
+      "description": "Clear conditional highlight rules in the given range or on the whole sheet.",
+      "input": "{ range?: { anchor: [number, number]; focus: [number, number] }; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }",
+      "parameters": "range.anchor: One corner of the target range. range.focus: Opposite corner of the target range."
+    },
+    "cellHighlight.removeRule": {
+      "description": "Remove a conditional highlight rule by ID.",
+      "input": "{ id: string }"
+    },
+    "cellHighlight.updateRule": {
+      "description": "Update the condition and style of an existing highlight rule.",
+      "input": "{ id: string; condition: { kind: \"text\" | \"value\" | \"duplicate\" | \"unique\" | \"empty\" | \"notEmpty\" | \"error\" | \"notError\" | \"top\" | \"bottom\" | \"aboveAverage\" | \"belowAverage\"; operator?: \"between\" | \"notBetween\" | \"equal\" | \"notEqual\" | \"greater\" | \"greaterOrEqual\" | \"less\" | \"lessOrEqual\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\"; value?: string; secondValue?: string; count?: number; percent?: boolean; includeEqual?: boolean }; style: \"redFill\" | \"yellowFill\" | \"greenFill\" | \"redBorder\" | \"redText\"; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "clipboard.cancelCutRange": {
+      "description": "Cancels a pending cut without changing any cell content.",
+      "input": "void"
+    },
+    "clipboard.copyRange": {
+      "description": "Typed command that snapshots a range without mutating sheet state.",
+      "input": "void | { range?: { start: [number, number]; end: [number, number] } }",
+      "note": "Omit input to copy the current selection. Use result.payload as clipboard.pasteRange input.payload."
+    },
+    "clipboard.cutRange": {
+      "description": "Typed command that snapshots and clears a range in one sheet transaction.",
+      "input": "void | { range?: { start: [number, number]; end: [number, number] } }",
+      "note": "Omit input for the current selection. Pass the returned payload to clipboard.pasteRange to complete the move."
+    },
+    "clipboard.pasteRange": {
+      "description": "Typed command that decodes and writes a payload through the normal sheet transaction boundary.",
+      "input": "{ payload: { plainText: string; structured?: { kind: \"searsuite.sheet-range\"; version: 3; source: [number, number]; sourceRows?: Array<number>; isCut?: true; cutId?: string; rows: Array<Array<null | { type: string; data: JSON value }>>; valueRows?: Array<Array<null | { type: string; data: JSON value }>>; formats: Array<Array<null | { kind: \"general\" } | { kind: \"text\" } | { kind: \"excelCode\"; code: string } | { kind: \"number\"; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number; useGrouping?: boolean } | { kind: \"percent\"; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number } | { kind: \"currency\"; currency: string; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number } | { kind: \"date\"; pattern?: string } | { kind: \"time\"; pattern?: string } | { kind: \"dateTime\"; pattern?: string }>>; ownerFormats?: Array<{ id: string; portable: JSON value }>; ownerFormatsByRow?: Array<Array<{ id: string; portable: JSON value }>>; ownerData?: Array<{ id: string; portable: JSON value }>; ownerDataByRow?: Array<Array<{ id: string; portable: JSON value }>>; merges?: Array<{ start: [number, number]; end: [number, number] }> } }; target?: [number, number]; mode?: \"all\" | \"values\" | \"formats\" }",
+      "parameters": "payload.plainText: Plain text representation suitable for external applications. payload.structured: Optional editor-native representation preserving cell type and metadata. payload.structured.source: Original top-left coordinate, supplied to cell-type paste codecs. payload.structured.sourceRows: Original row coordinates when a filtered selection is compacted on copy. payload.structured.isCut: A cut move keeps formula references anchored to their original targets. payload.structured.cutId: Transient identifier linking a cut and a subsequent paste in Sheet history. payload.structured.valueRows: Calculated cell snapshots for a values-only paste. payload.structured.formats: Parallel explicit-format rows. Null means General/no explicit format. payload.structured.ownerFormats: Optional persisted-format snapshots supplied by their state owners. payload.structured.ownerFormatsByRow: Per-row format snapshots for a compacted visible-row selection. payload.structured.merges: Merge geometry relative to this payload's top-left cell. target: Top-left target; omitted means the current selection's top-left cell. mode: Structured channel selection. Plain-text payloads contain values only.",
+      "note": "Use the result.payload from a copy or cut to preserve native values and formatting, or supply plainText with tab-separated columns and newline-separated rows.",
+      "example": {
+        "target": [
+          0,
+          0
+        ],
+        "payload": {
+          "plainText": "Candidate\tScore\nAlex\t4"
+        }
+      }
+    },
+    "collaboration.applyRemoteOperations": {
+      "description": "Command that applies remote collaboration operations through the normal pipeline.",
+      "input": "{ ownerId: string; operations: Array<{ p: Array<number>; rr: { value: null | number; prev: null | number } } | { p: Array<number>; rc: { value: null | number; prev: null | number } } | { p: Array<number>; ri: Array<JSON value> } | { p: Array<number>; rd: Array<JSON value> } | { p: Array<number>; uc: { value: JSON value; prev: JSON value; intent?: \"relocation\" } } | { p: Array<number>; rm: Array<number> } | { p: Array<number>; ci: Array<JSON value> } | { p: Array<number>; cd: Array<JSON value> } | { p: Array<number>; cm: Array<number> } | { p: Array<number>; ur: [[number, number], [number, number]] } | { p: Array<string | number>; ni: { id?: string; type: string; attrs?: { [key: string]: JSON value }; content?: Array<child node of the same shape>; text?: string } } | { p: Array<string | number>; nd: { id?: string; type: string; attrs?: { [key: string]: JSON value }; content?: Array<child node of the same shape>; text?: string } } | { p: Array<string | number>; nd: { id?: string; type: string; attrs?: { [key: string]: JSON value }; content?: Array<child node of the same shape>; text?: string }; ni: { id?: string; type: string; attrs?: { [key: string]: JSON value }; content?: Array<child node of the same shape>; text?: string } } | { p: Array<string | number>; nm: [number] } | { p: Array<string | number>; si: string } | { p: Array<string | number>; sd: string } | { p: Array<string | number>; ua: { value: JSON value; prev: JSON value } }> }",
+      "parameters": "ownerId: Stable collaboration owner id resolved through the local plugin registry. operations: Remote operations after local OT transformation. operations[].p: Path locating the operation target inside the snapshot. operations[].p: Target rectangle path or matrix coordinate path. operations[].ur: New rectangle range as [startPoint, endPoint]. operations[].p: Target insertion path. operations[].ni: Node payload inserted at the target path. operations[].ni.id: Stable structural identity for layout, retained render nodes, and collaboration mapping. operations[].ni.type: Domain node type identifier. operations[].ni.attrs: Node attributes for styles, formatting, and feature-owned metadata. operations[].ni.content: Child rich-document nodes. operations[].ni.text: Optional text content for leaf text nodes. operations[].p: Target node path. operations[].nd: Deleted node payload. operations[].nd.id: Stable structural identity for layout, retained render nodes, and collaboration mapping. operations[].nd.type: Domain node type identifier. operations[].nd.attrs: Node attributes for styles, formatting, and feature-owned metadata. operations[].nd.content: Child rich-document nodes. operations[].nd.text: Optional text content for leaf text nodes. operations[].nd: Node payload removed from the target path. operations[].p: Source node path. operations[].nm: Destination sibling index. operations[].p: Path ending in the string offset. operations[].si: String inserted at the offset. operations[].sd: Deleted string payload. operations[].p: Path ending in the attribute key. operations[].ua: New attribute value and previous attribute value.",
+      "note": "Replay decoded operations from the collaboration channel. ownerId identifies the operation owner. Preserve the original operation path and payload."
+    },
+    "collaboration.applyTransportEvent": {
+      "description": "Routes an external transport event into the owning Sheet command bus.",
+      "input": "{ kind: \"connected\"; epoch: number; resourceId: string } | { kind: \"failed\"; epoch: number; resourceId: string; error: JSON value } | { kind: \"message\"; epoch: number; message: { kind: \"accepted\"; protocolVersion: 1; resourceId: string; clientId: string; operationId: string; ownerId: string; operationType: { id: string; version: number }; baseRevision: number; serverRevision: number; payload: JSON value } | { kind: \"sync\"; protocolVersion: 1; resourceId: string; fromRevision: number; serverRevision: number; batches: Array<{ kind: \"accepted\"; protocolVersion: 1; resourceId: string; clientId: string; operationId: string; ownerId: string; operationType: { id: string; version: number }; baseRevision: number; serverRevision: number; payload: JSON value }> } | { kind: \"rejected\"; protocolVersion: 1; resourceId: string; operationId?: string; code: string; message: string } }",
+      "note": "Pass a received collaboration transport event with its original epoch, resource and revision information."
+    },
+    "collaboration.connect": {
+      "description": "Starts a Sheet collaboration session through the editor command bus.",
+      "input": "{ url: string; resourceId: string; revision?: number }"
+    },
+    "collaboration.disconnect": {
+      "description": "Disconnects a Sheet collaboration session through the editor command bus.",
+      "input": "void"
+    },
+    "dataValidation.clearRules": {
+      "description": "Removes every rule, or only rule fragments within a range.",
+      "input": "{ range?: { anchor: [number, number]; focus: [number, number] } }",
+      "parameters": "range.anchor: One corner of the target range. range.focus: Opposite corner of the target range."
+    },
+    "dataValidation.removeRule": {
+      "description": "Removes a rule by its stable identifier.",
+      "input": "{ id: string }"
+    },
+    "dataValidation.setNumericControlValue": {
+      "description": "Writes a numeric rule control through the ordinary SheetData transaction owner.",
+      "input": "{ row: number; column: number; value: number }"
+    },
+    "dataValidation.setRule": {
+      "description": "Creates or updates a validation rule for a sheet range.",
+      "input": "{ rule: { condition: { kind: \"number\" | \"text\" | \"date\" | \"dropdown\" | \"person\" | \"checkbox\" | \"progress\" | \"rating\" | \"document\" | \"link\" | \"image\" | \"attachment\" | \"identityCard\" | \"phone\" | \"formula\"; operator?: \"between\" | \"notBetween\" | \"equal\" | \"notEqual\" | \"greater\" | \"greaterOrEqual\" | \"less\" | \"lessOrEqual\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\"; value?: string; secondValue?: string; integerOnly?: boolean; textMode?: \"content\" | \"length\"; dropdownMode?: \"single\" | \"multiple\"; options?: Array<{ label: string; color?: string }>; sourceRange?: { start: [number, number]; end: [number, number] }; showDropdownArrow?: boolean; formula?: string }; inputPolicy: \"reject\" | \"warn\"; errorMessage?: string; inputMessage?: string }; id?: string; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range.",
+      "example": {
+        "anchor": [
+          7,
+          4
+        ],
+        "focus": [
+          14,
+          4
+        ],
+        "rule": {
+          "condition": {
+            "kind": "number",
+            "operator": "between",
+            "value": "1",
+            "secondValue": "5",
+            "integerOnly": true
+          },
+          "inputPolicy": "reject"
+        }
+      }
+    },
+    "document.input": {
+      "description": "Command that executes local document input while editing a cell.",
+      "input": "{ kind: \"text\"; text: string } | { kind: \"compositionUpdate\"; text: string; caretOffset: number } | { kind: \"delete\"; direction?: \"backward\" | \"forward\"; byWord?: boolean } | { kind: \"arrow\"; direction: \"left\" | \"right\" | \"up\" | \"down\"; shiftKey: boolean } | { kind: \"lineBoundary\"; boundary: \"end\" | \"start\"; shiftKey: boolean } | { kind: \"wordBoundary\"; boundary: \"previous\" | \"next\"; shiftKey: boolean } | { kind: \"selectAll\" } | { kind: \"softEnter\" } | { kind: \"keyDown\"; key: string; ctrlKey?: boolean; metaKey?: boolean; shiftKey?: boolean } | { kind: \"setSelection\"; anchor: { path: Array<number>; offset: number }; head: { path: Array<number>; offset: number } }",
+      "note": "Pass one event for the active document editing session. For bulk worksheet values use the paste shortcut."
+    },
+    "dropdown.clearValue": {
+      "description": "Clears the cell value while retaining validation rules.",
+      "input": "{ row: number; column: number }",
+      "parameters": "row: Zero-based row. column: Zero-based column."
+    },
+    "dropdown.open": {
+      "description": "Requests the host picker for one current dropdown cell.",
+      "input": "{ row: number; column: number }",
+      "parameters": "row: Zero-based row. column: Zero-based column."
+    },
+    "dropdown.pick": {
+      "description": "Picks one valid option through a cell-owner transaction.",
+      "input": "{ label: string; ruleId?: string; row: number; column: number }",
+      "parameters": "label: Option label, matched exactly against current choices. ruleId: Optional rule identity guards stale picker actions after configuration changes. row: Zero-based row. column: Zero-based column."
+    },
+    "formula.acceptSuggestion": {
+      "description": "Accepts a registered function suggestion without committing the cell edit.",
+      "input": "{ name: string }"
+    },
+    "formula.cycleReference": {
+      "description": "Cycles the reference at the formula caret through relative and absolute modes.",
+      "input": "void"
+    },
+    "formula.endReferencePick": {
+      "description": "Ends a pointer-based formula reference pick without changing the draft.",
+      "input": "void"
+    },
+    "formula.getCellStatus": {
+      "description": "Host command that reads one cell's formula status.",
+      "input": "{ row: number; col: number }",
+      "parameters": "row: Row index (0-based). col: Column index (0-based)."
+    },
+    "formula.getDependencyStatus": {
+      "description": "Host command that reads product-facing formula dependency status.",
+      "input": "{ row: number; col: number; includeTransitive?: boolean; maxDepth?: number }",
+      "parameters": "row: Row index (0-based). col: Column index (0-based). includeTransitive: Whether to include transitive dependency/dependent cells beyond direct edges. maxDepth: Maximum traversal depth used when includeTransitive is true. Defaults to 8."
+    },
+    "formula.moveSuggestion": {
+      "description": "Move the active item in the formula suggestion list.",
+      "input": "{ direction: 1 | -1; step?: \"item\" | \"page\" } | { boundary: \"end\" | \"start\" }"
+    },
+    "formula.replacePickedReference": {
+      "description": "Replaces the picked formula reference in the active edit session.",
+      "input": "{ reference: string; start: number; end: number; pickStart?: [number, number]; pickKind?: \"cell\" | \"row\" | \"column\" }",
+      "parameters": "pickStart: Present when the replacement begins a pointer-based reference pick."
+    },
+    "formula.restoreEditDraft": {
+      "description": "Restores a formula draft after a workbook sheet switch.",
+      "input": "{ draft: { cell: [number, number]; text: string; selectionStart: number; selectionEnd: number; autoClosingParentheses?: Array<number> }; reference?: string }"
+    },
+    "formula.updateAssistAnchor": {
+      "description": "Updates the formula-assist anchor after editor layout changes.",
+      "input": "{ x: number; y: number }"
+    },
+    "formula.waitForIdle": {
+      "description": "Host command that exposes deterministic formula-idle synchronization.",
+      "input": "void"
+    },
+    "range.adjustCellFormatDecimalPlaces": {
+      "description": "Public command for increasing or decreasing a range's visible decimal places.",
+      "input": "{ adjustments: Array<{ anchor: [number, number]; focus: [number, number]; delta: number }> }",
+      "parameters": "adjustments[].anchor: One corner of the target range. adjustments[].focus: Opposite corner of the target range.",
+      "example": {
+        "adjustments": [
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "delta": 1
+          },
+          {
+            "anchor": [
+              2,
+              2
+            ],
+            "focus": [
+              3,
+              2
+            ],
+            "delta": -1
+          }
+        ]
+      }
+    },
+    "range.clearContents": {
+      "description": "Clears persisted cell contents in an explicit rectangular range.",
+      "input": "{ anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range.",
+      "example": {
+        "anchor": [
+          0,
+          0
+        ],
+        "focus": [
+          0,
+          6
+        ]
+      }
+    },
+    "range.clearDuplicateHighlights": {
+      "description": "Public command for clearing duplicate highlights in a range.",
+      "input": "{ anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "range.deleteDuplicates": {
+      "description": "Public command for deleting duplicate row contents in a range.",
+      "input": "{ columns?: Array<number>; headerRow?: boolean; keep?: \"first\" | \"last\"; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "range.highlightDuplicates": {
+      "description": "Public command for highlighting duplicate cell values in a range.",
+      "input": "{ columns?: Array<number>; headerRow?: boolean; highlight: `#${string}`; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "range.mergeCells": {
+      "description": "Merge the disjoint rectangles in ranges together as one undoable edit.",
+      "input": "{ ranges: Array<{ confirmation?: { start: [number, number]; end: [number, number]; retainedCell: null | { row: number; column: number; value: JSON value }; discardedCells: Array<{ row: number; column: number; value: JSON value }> }; anchor: [number, number]; focus: [number, number] }> }",
+      "parameters": "ranges[].anchor: One corner of the target range. ranges[].focus: Opposite corner of the target range.",
+      "note": "For a merge that would discard populated cells, confirmation must match the current merge analysis including the retained and discarded cell values. For template titles, populate only one cell in each range.",
+      "example": {
+        "ranges": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ]
+          },
+          {
+            "anchor": [
+              1,
+              0
+            ],
+            "focus": [
+              1,
+              6
+            ]
+          }
+        ]
+      }
+    },
+    "range.setAlignment": {
+      "description": "Public command for setting horizontal alignment in a range.",
+      "input": "{ alignments: Array<{ anchor: [number, number]; focus: [number, number]; alignment: \"left\" | \"center\" | \"right\" }> }",
+      "parameters": "alignments[].anchor: One corner of the target range. alignments[].focus: Opposite corner of the target range.",
+      "example": {
+        "alignments": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "alignment": "center"
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "alignment": "right"
+          }
+        ]
+      }
+    },
+    "range.setCellBorder": {
+      "description": "Range-border command; all neighbor changes belong to the same transaction.",
+      "input": "{ borders: Array<{ preset: \"top\" | \"bottom\" | \"none\" | \"all\" | \"outside\" | \"inside\" | \"left\" | \"right\" | \"horizontal\" | \"vertical\"; stroke: { color: string; style: \"thin\" | \"medium\" | \"thick\" | \"dashed\" | \"dotted\" | \"dashDot\" | \"dashDotDot\" | \"hair\" | \"mediumDashed\" | \"mediumDashDot\" | \"mediumDashDotDot\" | \"double\" | \"slantedDashDot\" }; anchor: [number, number]; focus: [number, number] }> }",
+      "parameters": "borders[].anchor: One corner of the target range. borders[].focus: Opposite corner of the target range.",
+      "example": {
+        "borders": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "preset": "outside",
+            "stroke": {
+              "color": "#15324B",
+              "style": "thin"
+            }
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "preset": "bottom",
+            "stroke": {
+              "color": "#287964",
+              "style": "medium"
+            }
+          }
+        ]
+      }
+    },
+    "range.setCellFill": {
+      "description": "Public command for setting or clearing cell fill in a range.",
+      "input": "{ fills: Array<{ anchor: [number, number]; focus: [number, number]; fill: null | `#${string}` }> }",
+      "parameters": "fills[].anchor: One corner of the target range. fills[].focus: Opposite corner of the target range.",
+      "example": {
+        "fills": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "fill": "#15324B"
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "fill": "#FFF2CC"
+          }
+        ]
+      }
+    },
+    "range.setCellFormat": {
+      "description": "Public command for setting or clearing the number format of a cell range.",
+      "input": "{ formats: Array<{ anchor: [number, number]; focus: [number, number]; format: null | { kind: \"general\" } | { kind: \"text\" } | { kind: \"excelCode\"; code: string } | { kind: \"number\"; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number; useGrouping?: boolean } | { kind: \"percent\"; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number } | { kind: \"currency\"; currency: string; locale?: string; minimumFractionDigits?: number; maximumFractionDigits?: number } | { kind: \"date\"; pattern?: string } | { kind: \"time\"; pattern?: string } | { kind: \"dateTime\"; pattern?: string } }> }",
+      "parameters": "formats[].anchor: One corner of the target range. formats[].focus: Opposite corner of the target range.",
+      "example": {
+        "formats": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "format": {
+              "kind": "percent",
+              "maximumFractionDigits": 0
+            }
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "format": {
+              "kind": "number",
+              "maximumFractionDigits": 1
+            }
+          }
+        ]
+      }
+    },
+    "range.setCellTextStyle": {
+      "description": "Applies text styles to the complete content of text cells in explicit styled ranges.",
+      "input": "{ styles: Array<{ anchor: [number, number]; focus: [number, number]; attrs: { bold?: boolean | null; italic?: boolean | null; underline?: boolean | null; strikethrough?: boolean | null; fontSize?: number | null; fontFamily?: string | null; color?: string | null } }> }",
+      "parameters": "styles[].anchor: One corner of the target range. styles[].focus: Opposite corner of the target range.",
+      "note": "Apply attrs to the whole stored text in each target. Plain text and rich text are supported. The receipt counts changedCells, unchangedCells and skippedNonTextCells and includes a sample. Omit an attribute to preserve it, or use null to clear it. fontSize must be positive and finite. Use a font name for fontFamily and a color string such as #15324B for color. Use range.setTextWrap for line wrapping.",
+      "example": {
+        "styles": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "attrs": {
+              "bold": true,
+              "italic": true,
+              "fontSize": 14,
+              "fontFamily": "Arial",
+              "color": "#15324B"
+            }
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "attrs": {
+              "italic": true,
+              "fontSize": 11,
+              "color": "#287964"
+            }
+          }
+        ]
+      }
+    },
+    "range.setTextWrap": {
+      "description": "Enable or disable automatic text wrapping for each range in one undoable edit.",
+      "input": "{ ranges: Array<{ anchor: [number, number]; focus: [number, number]; wrap: boolean }> }",
+      "parameters": "ranges[].anchor: One corner of the target range. ranges[].focus: Opposite corner of the target range.",
+      "note": "Each range independently enables (true) or disables (false) wrapping to the column width, including on empty cells for future input. To change the row height, use sheet.resizeRows.",
+      "example": {
+        "ranges": [
+          {
+            "anchor": [
+              8,
+              2
+            ],
+            "focus": [
+              15,
+              2
+            ],
+            "wrap": true
+          },
+          {
+            "anchor": [
+              8,
+              5
+            ],
+            "focus": [
+              15,
+              5
+            ],
+            "wrap": true
+          }
+        ]
+      }
+    },
+    "range.setVerticalAlignment": {
+      "description": "Public command for setting vertical alignment in a range.",
+      "input": "{ alignments: Array<{ anchor: [number, number]; focus: [number, number]; verticalAlignment: \"top\" | \"center\" | \"bottom\" }> }",
+      "parameters": "alignments[].anchor: One corner of the target range. alignments[].focus: Opposite corner of the target range.",
+      "example": {
+        "alignments": [
+          {
+            "anchor": [
+              0,
+              0
+            ],
+            "focus": [
+              0,
+              6
+            ],
+            "verticalAlignment": "center"
+          },
+          {
+            "anchor": [
+              2,
+              1
+            ],
+            "focus": [
+              3,
+              1
+            ],
+            "verticalAlignment": "bottom"
+          }
+        ]
+      }
+    },
+    "range.toggleMergeCells": {
+      "description": "Merge or unmerge the specified rectangle.",
+      "input": "{ confirmation?: { start: [number, number]; end: [number, number]; retainedCell: null | { row: number; column: number; value: JSON value }; discardedCells: Array<{ row: number; column: number; value: JSON value }> }; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range.",
+      "note": "When merging populated cells, the same confirmation rules apply as for range.mergeCells."
+    },
+    "range.unmergeCells": {
+      "description": "Split the specified merged range into individual cells.",
+      "input": "{ anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range.",
+      "example": {
+        "anchor": [
+          0,
+          0
+        ],
+        "focus": [
+          0,
+          6
+        ]
+      }
+    },
+    "sheet.captureSessionState": {
+      "description": "Captures local state that must survive switching away from one workbook sheet.",
+      "input": "void"
+    },
+    "sheet.chart.add": {
+      "description": "Creates an independent chart from a current-Sheet source rectangle.",
+      "input": "{ range: { start: [number, number]; end: [number, number] }; type?: \"column\" | \"stackedColumn\" | \"percentColumn\" | \"bar\" | \"stackedBar\" | \"percentBar\" | \"line\" | \"stackedLine\" | \"percentLine\" | \"area\" | \"stackedArea\" | \"percentArea\" | \"pie\" | \"pieOfPie\" | \"barOfPie\" | \"doughnut\" | \"radar\" | \"radarMarkers\" | \"radarFilled\" | \"scatter\" | \"scatterSmoothMarkers\" | \"scatterSmooth\" | \"scatterLineMarkers\" | \"scatterLine\" | \"bubble\" | \"combo\"; frame?: { x: number; y: number; width: number; height: number } }",
+      "parameters": "range: Inclusive fixed rectangle in the current Sheet. range.start: Inclusive upper-left [row, column] coordinate. range.end: Inclusive lower-right [row, column] coordinate. type: Canonical chart type. frame: Floating chart position and dimensions. frame.x: Horizontal position in logical document coordinates. frame.y: Vertical position in logical document coordinates. frame.width: Frame width in logical document units; minimum 160. frame.height: Frame height in logical document units; minimum 120."
+    },
+    "sheet.chart.drag.begin": {
+      "description": "Starts a local chart pointer gesture.",
+      "input": "{ id: string; view: { x: number; y: number } }"
+    },
+    "sheet.chart.drag.end": {
+      "description": "Ends a local chart pointer gesture and commits changed geometry.",
+      "input": "{ view: { x: number; y: number } }"
+    },
+    "sheet.chart.drag.update": {
+      "description": "Advances a local chart pointer gesture and its visual preview.",
+      "input": "{ view: { x: number; y: number } }"
+    },
+    "sheet.chart.duplicate": {
+      "description": "Duplicates a chart with a fresh id and an offset frame.",
+      "input": "{ id: string }",
+      "parameters": "id: Stable chart document identifier."
+    },
+    "sheet.chart.insert": {
+      "description": "Creates a chart near the current viewport, retaining document-owned collision placement.",
+      "input": "{ range: { start: [number, number]; end: [number, number] }; type?: \"column\" | \"stackedColumn\" | \"percentColumn\" | \"bar\" | \"stackedBar\" | \"percentBar\" | \"line\" | \"stackedLine\" | \"percentLine\" | \"area\" | \"stackedArea\" | \"percentArea\" | \"pie\" | \"pieOfPie\" | \"barOfPie\" | \"doughnut\" | \"radar\" | \"radarMarkers\" | \"radarFilled\" | \"scatter\" | \"scatterSmoothMarkers\" | \"scatterSmooth\" | \"scatterLineMarkers\" | \"scatterLine\" | \"bubble\" | \"combo\"; frame?: { x: number; y: number; width: number; height: number } }",
+      "parameters": "range: Inclusive fixed rectangle in the current Sheet. range.start: Inclusive upper-left [row, column] coordinate. range.end: Inclusive lower-right [row, column] coordinate. type: Canonical chart type. frame: Floating chart position and dimensions. frame.x: Horizontal position in logical document coordinates. frame.y: Vertical position in logical document coordinates. frame.width: Frame width in logical document units; minimum 160. frame.height: Frame height in logical document units; minimum 120."
+    },
+    "sheet.chart.preview": {
+      "description": "Updates the local drag preview without changing the chart document.",
+      "input": "{ id: string; frame: null | { x: number; y: number; width: number; height: number } }",
+      "parameters": "id: Stable chart document identifier. frame: Temporary floating geometry, or null when the gesture ends. frame.x: Horizontal position in logical document coordinates. frame.y: Vertical position in logical document coordinates. frame.width: Frame width in logical document units; minimum 160. frame.height: Frame height in logical document units; minimum 120."
+    },
+    "sheet.chart.remove": {
+      "description": "Removes one chart while retaining its definition for undo.",
+      "input": "{ id: string }",
+      "parameters": "id: Stable chart document identifier."
+    },
+    "sheet.chart.select": {
+      "description": "Selects or deselects a chart in local session state.",
+      "input": "{ id: null | string }",
+      "parameters": "id: Stable chart document identifier."
+    },
+    "sheet.chart.update": {
+      "description": "Applies a validated chart patch as one undoable transaction.",
+      "input": "{ id: string; patch: { type?: \"column\" | \"stackedColumn\" | \"percentColumn\" | \"bar\" | \"stackedBar\" | \"percentBar\" | \"line\" | \"stackedLine\" | \"percentLine\" | \"area\" | \"stackedArea\" | \"percentArea\" | \"pie\" | \"pieOfPie\" | \"barOfPie\" | \"doughnut\" | \"radar\" | \"radarMarkers\" | \"radarFilled\" | \"scatter\" | \"scatterSmoothMarkers\" | \"scatterSmooth\" | \"scatterLineMarkers\" | \"scatterLine\" | \"bubble\" | \"combo\"; source?: { snapshot?: Array<Array<null | string | number>>; range?: { start: [number, number]; end: [number, number] }; transpose?: boolean; firstRowHeaders?: boolean; firstColumnCategories?: boolean; includeHidden?: boolean; categoryIndex?: number; seriesIndexes?: null | Array<number> }; frame?: { x: number; y: number; width: number; height: number }; style?: { title?: string; xTitle?: string; yTitle?: string; legend?: \"top\" | \"bottom\" | \"none\" | \"left\" | \"right\"; palette?: Array<string>; series?: Array<{ name: string; color: null | string; showLabels: boolean; mark: \"column\" | \"line\" | \"area\" }>; showLabels?: boolean; valueGrid?: boolean; categoryGrid?: boolean; reverseCategories?: boolean; valueMin?: null | number; valueMax?: null | number; valueFormat?: \"number\" | \"percent\" | \"scientific\"; fontSize?: number; fontFamily?: string } } }",
+      "parameters": "id: Stable chart document identifier. patch.type: Canonical chart type. patch.source: Fixed-coordinate data binding. patch.source.snapshot: Detached source projection for imported series with independent ranges or literal values. patch.source.range: Inclusive fixed rectangle in the current Sheet. patch.source.range.start: Inclusive upper-left [row, column] coordinate. patch.source.range.end: Inclusive lower-right [row, column] coordinate. patch.source.transpose: Whether source rows and columns exchange roles. patch.source.firstRowHeaders: Whether the first projected row supplies series names. patch.source.firstColumnCategories: Whether the configured category column supplies categories or numeric X values. patch.source.includeHidden: Whether hidden source rows and columns participate. patch.source.categoryIndex: Zero-based category column within the projected source rectangle. patch.source.seriesIndexes: Explicit zero-based series columns, or null for automatic selection. patch.frame: Floating chart position and dimensions. patch.frame.x: Horizontal position in logical document coordinates. patch.frame.y: Vertical position in logical document coordinates. patch.frame.width: Frame width in logical document units; minimum 160. patch.frame.height: Frame height in logical document units; minimum 120. patch.style: Persisted chart presentation. patch.style.title: Chart title text. patch.style.xTitle: Category-axis title text. patch.style.yTitle: Value-axis title text. patch.style.legend: Legend placement or suppression. patch.style.palette: Nonempty sequence of six-digit hex chart colors. patch.style.series: Per-series presentation overrides or projected series data. patch.style.series[].name: Explicit series display name; empty inherits the source header. patch.style.series[].color: Six-digit hex color override, or null to inherit the palette. patch.style.series[].showLabels: Whether numeric labels are visible for this scope. patch.style.series[].mark: Portable geometry mark for this series or type. patch.style.showLabels: Whether numeric labels are visible for this scope. patch.style.valueGrid: Whether value-axis grid lines are drawn. patch.style.categoryGrid: Whether category-axis grid lines are drawn. patch.style.reverseCategories: Whether the projected categories and values are reversed. patch.style.valueMin: Explicit value-axis minimum, or null for automatic bounds. patch.style.valueMax: Explicit value-axis maximum, or null for automatic bounds. patch.style.valueFormat: Portable numeric label format. patch.style.fontSize: Label size in logical units, from 6 to 72. patch.style.fontFamily: Host-neutral font family resolved at rendering time.",
+      "note": "Use the existing chart ID and supply the changed properties in patch."
+    },
+    "sheet.chart.view.render": {
+      "description": "Repaints derived chart values through a view-owned command.",
+      "input": "void"
+    },
+    "sheet.checkbox.insert": {
+      "description": "Inserts checkbox cells in one cell-owner transaction.",
+      "input": "{ checked?: boolean; replaceExisting?: boolean; anchor: [number, number]; focus: [number, number] }",
+      "parameters": "checked: Optional forced initial state; otherwise existing boolean states are retained. replaceExisting: Explicitly replace other persisted content. anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "sheet.checkbox.remove": {
+      "description": "Converts only existing checkbox cells to text or clears them.",
+      "input": "{ anchor: [number, number]; focus: [number, number]; mode?: \"text\" | \"clear\" }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "sheet.checkbox.set": {
+      "description": "Sets only existing checkbox cells in the range.",
+      "input": "{ anchor: [number, number]; focus: [number, number]; checked: boolean }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "sheet.checkbox.toggle": {
+      "description": "Checks a mixed/unchecked range, or unchecks an entirely checked range.",
+      "input": "{ anchor: [number, number]; focus: [number, number] }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range."
+    },
+    "sheet.clearRangeStyles": {
+      "description": "Clears explicit formatting from one or more selections, preserving cell data.",
+      "input": "{ anchor: [number, number]; focus: [number, number] } | { ranges: Array<{ anchor: [number, number]; focus: [number, number] }> }",
+      "parameters": "anchor: One corner of the target range. focus: Opposite corner of the target range. ranges[].anchor: One corner of the target range. ranges[].focus: Opposite corner of the target range."
+    },
+    "sheet.config.updateDefaults": {
+      "description": "Updates editor-local Sheet defaults without changing document state.",
+      "input": "{ devicePixelRatio?: number; cellPadding?: number; sheetOffsetX?: number; sheetOffsetY?: number; defaultCellAlign?: \"left\" | \"center\" | \"right\"; defaultCellVerticalAlign?: \"top\" | \"center\" | \"bottom\"; defaultRowSize?: number; defaultColumnSize?: number; sheetCellFontSize?: number; sheetCellFontFamily?: string }"
+    },
+    "sheet.dataValidation.evaluator.unregister": {
+      "description": "Removes one editor-local external data-validation evaluator.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.deleteColumns": {
+      "description": "Deletes one or more columns starting at the requested column index.",
+      "input": "{ index: number; count?: number }"
+    },
+    "sheet.deleteRows": {
+      "description": "Deletes one or more rows starting at the requested row index.",
+      "input": "{ index: number; count?: number }"
+    },
+    "sheet.displayedValues.publish": {
+      "description": "Publishes derived display changes through the owning Sheet command bus.",
+      "input": "Array<{ row: number; column: number }>"
+    },
+    "sheet.exportState": {
+      "description": "Host command that exports a cloned state snapshot for the active SheetEditor.",
+      "input": "void"
+    },
+    "sheet.filter.clear": {
+      "description": "Clears the active filter or private view.",
+      "input": "void"
+    },
+    "sheet.filter.create": {
+      "description": "Creates a document-owned filter range.",
+      "input": "{ range: { start: [number, number]; end: [number, number] }; firstRowIsHeader?: boolean }",
+      "parameters": "range: Inclusive range to filter. firstRowIsHeader: Treat the first row as a header when true."
+    },
+    "sheet.filter.createView": {
+      "description": "Creates a session-owned filter view.",
+      "input": "{ range: { start: [number, number]; end: [number, number] }; firstRowIsHeader?: boolean }",
+      "parameters": "range: Inclusive range to filter. firstRowIsHeader: Treat the first row as a header when true."
+    },
+    "sheet.filter.reapply": {
+      "description": "Recomputes visibility for the active filter.",
+      "input": "void"
+    },
+    "sheet.filter.setColumn": {
+      "description": "Replaces or clears one column predicate.",
+      "input": "{ column: number; predicate: null | { kind: \"values\"; values: Array<string>; excluded?: boolean } | { kind: \"condition\"; category: \"number\" | \"text\" | \"date\"; operator: \"between\" | \"notBetween\" | \"equal\" | \"notEqual\" | \"greater\" | \"less\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\" | \"greaterEqual\" | \"lessEqual\" | \"notStartsWith\" | \"notEndsWith\"; value: string; secondValue?: string } | { kind: \"color\"; property: \"fill\" | \"textColor\"; color: null | string } }",
+      "note": "An active filter is required. Pass null for predicate to remove that column filter."
+    },
+    "sheet.filter.setColumns": {
+      "description": "Replaces several column predicates atomically.",
+      "input": "{ updates: Array<{ column: number; predicate: null | { kind: \"values\"; values: Array<string>; excluded?: boolean } | { kind: \"condition\"; category: \"number\" | \"text\" | \"date\"; operator: \"between\" | \"notBetween\" | \"equal\" | \"notEqual\" | \"greater\" | \"less\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\" | \"greaterEqual\" | \"lessEqual\" | \"notStartsWith\" | \"notEndsWith\"; value: string; secondValue?: string } | { kind: \"color\"; property: \"fill\" | \"textColor\"; color: null | string } }> }",
+      "note": "Apply multiple column predicates to the active filter. Set a predicate to null to remove it."
+    },
+    "sheet.filter.setHeader": {
+      "description": "Updates the active filter's header policy while preserving its column rules.",
+      "input": "{ firstRowIsHeader: boolean }"
+    },
+    "sheet.findReplace.replace": {
+      "description": "Replaces one selected occurrence in a Sheet transaction.",
+      "input": "{ match: { row: number; column: number; start: number; end: number; text: string; hidden?: boolean }; replacement: string; text: string; content?: \"value\" | \"formula\"; order?: \"rows\" | \"columns\"; matchCase?: boolean; entireCell?: boolean; range?: { start: [number, number]; end: [number, number] }; ranges?: Array<{ start: [number, number]; end: [number, number] }> }",
+      "parameters": "match: Selected occurrence, including the cell text observed by the find query. match.row: Zero-based row coordinate. match.column: Zero-based column coordinate. match.start: Inclusive UTF-16 offset. match.end: Exclusive UTF-16 offset. match.text: Searched cell text at query time. match.hidden: Whether the source row is currently hidden by a filter. replacement: Literal text inserted for each matching occurrence. text: Search text with Excel-style *, ? and ~ escapes; an empty string produces no matches. content: Whether to read displayed values or formula source. order: Cell traversal order. matchCase: Enables case-sensitive matching. entireCell: Requires the search text to equal the entire cell text. range: Limits search to an inclusive rectangular cell range. range.start: First row and column. range.end: Last row and column. ranges: Limits search to multiple selected rectangles; overlapping cells are visited once. ranges[].start: First row and column. ranges[].end: Last row and column."
+    },
+    "sheet.findReplace.replaceAll": {
+      "description": "Replaces all matching occurrences in one Sheet transaction.",
+      "input": "{ replacement: string; text: string; content?: \"value\" | \"formula\"; order?: \"rows\" | \"columns\"; matchCase?: boolean; entireCell?: boolean; range?: { start: [number, number]; end: [number, number] }; ranges?: Array<{ start: [number, number]; end: [number, number] }> }",
+      "parameters": "replacement: Literal text inserted for each matching occurrence. text: Search text with Excel-style *, ? and ~ escapes; an empty string produces no matches. content: Whether to read displayed values or formula source. order: Cell traversal order. matchCase: Enables case-sensitive matching. entireCell: Requires the search text to equal the entire cell text. range: Limits search to an inclusive rectangular cell range. range.start: First row and column. range.end: Last row and column. ranges: Limits search to multiple selected rectangles; overlapping cells are visited once. ranges[].start: First row and column. ranges[].end: Last row and column."
+    },
+    "sheet.formatPainter.apply": {
+      "description": "Apply the captured formatting to a destination range.",
+      "input": "{ destination: { start: [number, number]; end: [number, number] } }",
+      "note": "Capture a source using sheet.formatPainter.start before applying its formatting."
+    },
+    "sheet.formatPainter.cancel": {
+      "description": "Cancel the active format painter.",
+      "input": "void"
+    },
+    "sheet.formatPainter.start": {
+      "description": "Capture source formatting for one or more applications.",
+      "input": "{ source: { start: [number, number]; end: [number, number] }; mode?: \"once\" | \"persistent\" }"
+    },
+    "sheet.formula.activateHyperlink": {
+      "description": "Requests activation of hyperlink metadata owned by a calculated cell.",
+      "input": "{ row: number; column: number }"
+    },
+    "sheet.formula.discard": {
+      "description": "Invalidates an obsolete formula calculation generation.",
+      "input": "void"
+    },
+    "sheet.formula.externalService.unregister": {
+      "description": "Removes one Sheet-owned external formula service contribution.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.formula.function.unregister": {
+      "description": "Removes one function contribution through its Sheet owner.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.formula.markDirty": {
+      "description": "Marks formula dependencies dirty after an external result or function changes.",
+      "input": "Array<number>",
+      "note": "Supply an array of encoded numeric formula cell keys. Each key is zero-based row × 65536 + column."
+    },
+    "sheet.formula.provider.unregister": {
+      "description": "Removes an editor-local formula provider registration.",
+      "input": "{ kind: \"result\" | \"richResult\" | \"source\"; registrationId: number }",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.formula.resume": {
+      "description": "Resumes pending formula work when the visible viewport changes.",
+      "input": "void"
+    },
+    "sheet.formula.runBatch": {
+      "description": "Executes one scheduled, time-bounded formula calculation batch.",
+      "input": "void"
+    },
+    "sheet.formula.textService.unregister": {
+      "description": "Removes one Sheet-owned formula text service contribution.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.hideColumns": {
+      "description": "Hides one or more columns by resizing them to zero.",
+      "input": "{ index: number; count?: number }"
+    },
+    "sheet.hideRows": {
+      "description": "Hides one or more rows by resizing them to zero.",
+      "input": "{ index: number; count?: number }"
+    },
+    "sheet.history.recordCompleted": {
+      "description": "Record a completed operation in the sheet history.",
+      "input": "void"
+    },
+    "sheet.i18n.locale.unregister": {
+      "description": "Removes one editor-local locale contribution.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.i18n.setLocale": {
+      "description": "Command that updates the editor-local language.",
+      "input": "{ locale: string }"
+    },
+    "sheet.i18n.toggleLocale": {
+      "description": "Command that toggles between the built-in English and Chinese locales.",
+      "input": "void"
+    },
+    "sheet.inputValidation.unregister": {
+      "description": "Removes one editor-local input validator through the Sheet command bus.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "sheet.insertColumns": {
+      "description": "Inserts one or more columns before the requested column index.",
+      "input": "{ index: number; count?: number; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }"
+    },
+    "sheet.insertRows": {
+      "description": "Inserts one or more rows before the requested row index.",
+      "input": "{ index: number; count?: number; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }"
+    },
+    "sheet.moveColumns": {
+      "description": "Reorders complete columns without overwriting their neighbors.",
+      "input": "{ index: number; count?: number; before: number }"
+    },
+    "sheet.moveRange": {
+      "description": "Move the source rectangle to a target cell.",
+      "input": "{ source: { start: [number, number]; end: [number, number] }; target: [number, number]; overwrite?: boolean }",
+      "parameters": "overwrite: Explicit authorization to replace existing destination data."
+    },
+    "sheet.moveRows": {
+      "description": "Reorders complete rows without overwriting their neighbors.",
+      "input": "{ index: number; count?: number; before: number }"
+    },
+    "sheet.pivot.create": {
+      "description": "Creates and materializes one report in one staged pipeline.",
+      "input": "{ name: string; source: { sheetId?: string; cachedFields?: Array<string>; start: [number, number]; end: [number, number] }; destination: [number, number]; rows: Array<{ field: number; sort: \"source\" | \"ascending\" | \"descending\" }>; columns: Array<{ field: number; sort: \"source\" | \"ascending\" | \"descending\" }>; values: Array<{ field: number; aggregation: \"sum\" | \"count\" | \"countNumbers\" | \"average\" | \"min\" | \"max\" | \"product\" | \"median\" | \"distinctCount\" | \"variance\" | \"populationVariance\" | \"standardDeviation\" | \"populationStandardDeviation\"; showAs: \"value\" | \"percentColumn\" | \"percentRow\" | \"percentGrand\"; caption: string }>; filters: Array<{ field: number; operator: \"empty\" | \"notEmpty\" | \"between\" | \"greater\" | \"greaterOrEqual\" | \"less\" | \"lessOrEqual\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\" | \"include\" | \"exclude\"; values: Array<null | string | number | boolean> }>; includeHidden: boolean; subtotals: boolean; rowGrandTotal: boolean; columnGrandTotal: boolean; repeatLabels: boolean }",
+      "parameters": "name: User-visible name. source: Fixed source range, including one header row. source.sheetId: Stable workbook sheet id when the source lives on a different sheet. source.cachedFields: Saved cache fields for reports whose grouped or calculated data needs Excel to refresh. source.start: Inclusive first cell. source.end: Inclusive last cell. destination: Fixed upper-left destination for the materialized result. rows: Ordered row grouping fields. rows[].field: Zero-based source column offset. rows[].sort: Member ordering within each parent group. columns: Ordered column grouping fields. columns[].field: Zero-based source column offset. columns[].sort: Member ordering within each parent group. values: Ordered aggregations; displayed across columns. values[].field: Zero-based source column offset. values[].aggregation: Reduction applied to matching records. values[].showAs: Display calculation after reduction. values[].caption: Explicit measure caption; empty derives from field and aggregation. filters: Source-record filters. filters[].field: Zero-based source column offset. filters[].operator: Predicate used for this field. filters[].values: Selected members or predicate arguments. includeHidden: Include hidden source records and fields. subtotals: Emit parent-group subtotals. rowGrandTotal: Append the grand-total row. columnGrandTotal: Append the grand-total column group. repeatLabels: Repeat parent labels on every detailed row."
+    },
+    "sheet.pivot.refresh": {
+      "description": "Recomputes an existing report from current source values.",
+      "input": "{ id: string }"
+    },
+    "sheet.pivot.remove": {
+      "description": "Removes a definition and, by default, its unmodified generated values.",
+      "input": "{ id: string; keepOutput?: boolean }"
+    },
+    "sheet.pivot.select": {
+      "description": "Selects a report in local editor session state.",
+      "input": "{ id: null | string }"
+    },
+    "sheet.pivot.update": {
+      "description": "Reconfigures and refreshes an existing report atomically.",
+      "input": "{ id: string; configuration: { name: string; source: { sheetId?: string; cachedFields?: Array<string>; start: [number, number]; end: [number, number] }; destination: [number, number]; rows: Array<{ field: number; sort: \"source\" | \"ascending\" | \"descending\" }>; columns: Array<{ field: number; sort: \"source\" | \"ascending\" | \"descending\" }>; values: Array<{ field: number; aggregation: \"sum\" | \"count\" | \"countNumbers\" | \"average\" | \"min\" | \"max\" | \"product\" | \"median\" | \"distinctCount\" | \"variance\" | \"populationVariance\" | \"standardDeviation\" | \"populationStandardDeviation\"; showAs: \"value\" | \"percentColumn\" | \"percentRow\" | \"percentGrand\"; caption: string }>; filters: Array<{ field: number; operator: \"empty\" | \"notEmpty\" | \"between\" | \"greater\" | \"greaterOrEqual\" | \"less\" | \"lessOrEqual\" | \"startsWith\" | \"endsWith\" | \"contains\" | \"notContains\" | \"include\" | \"exclude\"; values: Array<null | string | number | boolean> }>; includeHidden: boolean; subtotals: boolean; rowGrandTotal: boolean; columnGrandTotal: boolean; repeatLabels: boolean } }",
+      "parameters": "configuration.name: User-visible name. configuration.source: Fixed source range, including one header row. configuration.source.sheetId: Stable workbook sheet id when the source lives on a different sheet. configuration.source.cachedFields: Saved cache fields for reports whose grouped or calculated data needs Excel to refresh. configuration.source.start: Inclusive first cell. configuration.source.end: Inclusive last cell. configuration.destination: Fixed upper-left destination for the materialized result. configuration.rows: Ordered row grouping fields. configuration.rows[].field: Zero-based source column offset. configuration.rows[].sort: Member ordering within each parent group. configuration.columns: Ordered column grouping fields. configuration.columns[].field: Zero-based source column offset. configuration.columns[].sort: Member ordering within each parent group. configuration.values: Ordered aggregations; displayed across columns. configuration.values[].field: Zero-based source column offset. configuration.values[].aggregation: Reduction applied to matching records. configuration.values[].showAs: Display calculation after reduction. configuration.values[].caption: Explicit measure caption; empty derives from field and aggregation. configuration.filters: Source-record filters. configuration.filters[].field: Zero-based source column offset. configuration.filters[].operator: Predicate used for this field. configuration.filters[].values: Selected members or predicate arguments. configuration.includeHidden: Include hidden source records and fields. configuration.subtotals: Emit parent-group subtotals. configuration.rowGrandTotal: Append the grand-total row. configuration.columnGrandTotal: Append the grand-total column group. configuration.repeatLabels: Repeat parent labels on every detailed row."
+    },
+    "sheet.redo": {
+      "description": "Reapplies the latest sheet mutation reverted by undo.",
+      "input": "void"
+    },
+    "sheet.resizeColumns": {
+      "description": "Resizes one or more column widths.",
+      "input": "{ index: number; count?: number; size: number } | { sizes: Array<{ index: number; size: number; previousSize?: number }> }",
+      "note": "Indices start at zero. Sizes are in pixels. Use sizes to set different dimensions in a single call.",
+      "example": {
+        "sizes": [
+          {
+            "index": 0,
+            "size": 160
+          },
+          {
+            "index": 1,
+            "size": 168
+          }
+        ]
+      }
+    },
+    "sheet.resizeDrag.begin": {
+      "description": "Command that starts resize drag-session state through the command bus.",
+      "input": "{ axis: \"row\" | \"col\"; primaryIndex: number; initialSizes: Array<{ index: number; size: number }>; world: { x: number; y: number } }"
+    },
+    "sheet.resizeDrag.end": {
+      "description": "Command that clears resize drag-session state through the command bus.",
+      "input": "void"
+    },
+    "sheet.resizeDrag.update": {
+      "description": "Command that updates resize drag-session state through the command bus.",
+      "input": "{ world: { x: number; y: number } }"
+    },
+    "sheet.resizeRows": {
+      "description": "Resizes one or more row heights.",
+      "input": "{ index: number; count?: number; size: number } | { sizes: Array<{ index: number; size: number; previousSize?: number }> }",
+      "note": "Indices start at zero. Sizes are in pixels. Use sizes to set different dimensions in a single call.",
+      "example": {
+        "sizes": [
+          {
+            "index": 0,
+            "size": 36
+          },
+          {
+            "index": 1,
+            "size": 44
+          }
+        ]
+      }
+    },
+    "sheet.selectRange": {
+      "description": "Set the current sheet selection.",
+      "input": "{ anchor: [number, number]; focus: [number, number]; activeAnchor?: [number, number]; activeFocus?: [number, number]; source?: \"pointer\" | \"keyboard\" | \"api\"; ensureVisible?: boolean; additionalSelectionMode?: \"append-current\" | \"clear\" | \"preserve\"; navigation?: { origin: [number, number]; cursor: [number, number] } }",
+      "parameters": "anchor: Final selected range anchor. focus: Final selected range focus. activeAnchor: Optional active anchor stored for in-progress pointer or keyboard interactions. activeFocus: Optional active focus stored for in-progress pointer or keyboard interactions. source: Origin of this selection change. ensureVisible: Whether the command should also scroll the selection into view. additionalSelectionMode: Transition applied to disjoint local selections at commit. navigation: Keyboard navigation anchor and cursor to publish with this selection.",
+      "example": {
+        "anchor": [
+          0,
+          0
+        ],
+        "focus": [
+          0,
+          6
+        ]
+      }
+    },
+    "sheet.selection.clearContents": {
+      "description": "Clears every rectangle of a disjoint selection in one data transaction.",
+      "input": "void"
+    },
+    "sheet.selection.fillRange": {
+      "description": "Fills cells from a selected source rectangle through the pointer destination.",
+      "input": "{ source: { start: [number, number]; end: [number, number] }; target: [number, number]; mode?: \"fill\" | \"exact\" }",
+      "parameters": "mode: Exact copy keeps the source cell's formula text unchanged."
+    },
+    "sheet.selection.navigation.restart": {
+      "description": "Restart navigation from the current selection.",
+      "input": "void"
+    },
+    "sheet.selection.pointer": {
+      "description": "Routes selection pointer-session changes through the editor command bus.",
+      "input": "{ action: \"down\" | \"move\" | \"up\" | \"tick\"; target?: null | { region?: \"grid\" | \"row-header\" | \"column-header\" | \"corner\"; startRowIndex?: number; startColIndex?: number; endRowIndex?: number; endColIndex?: number }; view?: { x: number; y: number }; shiftKey?: boolean; metaKey?: boolean; ctrlKey?: boolean }"
+    },
+    "sheet.selection.rangeDrag": {
+      "description": "Start, update, release or cancel a range drag or fill gesture.",
+      "input": "{ action: \"begin\" | \"fill-begin\" | \"update\" | \"release\"; point: { view: { x: number; y: number } } } | { action: \"cancel\" | \"tick\" }"
+    },
+    "sheet.setFreeze": {
+      "description": "Replaces both freeze boundaries in one transaction.",
+      "input": "{ rows: number; columns: number }",
+      "parameters": "rows: Frozen row count. columns: Frozen column count.",
+      "note": "rows and columns are counts from the top and left edges. Zero unfreezes that axis.",
+      "example": {
+        "rows": 1,
+        "columns": 0
+      }
+    },
+    "sheet.setRowsFixed": {
+      "description": "Sets the fixed state for a contiguous row range.",
+      "input": "{ index: number; count?: number; fixed: boolean }",
+      "note": "index is the first row and count is the number of consecutive rows."
+    },
+    "sheet.sortRange": {
+      "description": "Sort a range by one or more column keys.",
+      "input": "{ range: { start: [number, number]; end: [number, number] }; keys: Array<{ column: number; direction: \"ascending\" | \"descending\" }>; firstRowIsHeader?: boolean }",
+      "example": {
+        "range": {
+          "start": [
+            0,
+            0
+          ],
+          "end": [
+            8,
+            3
+          ]
+        },
+        "keys": [
+          {
+            "column": 1,
+            "direction": "ascending"
+          }
+        ],
+        "firstRowIsHeader": true
+      }
+    },
+    "sheet.undo": {
+      "description": "Reverts the latest successfully committed sheet mutation.",
+      "input": "void"
+    },
+    "sheet.unhideColumns": {
+      "description": "Restores one or more hidden columns from resize-owned hidden-size state.",
+      "input": "{ index: number; count?: number }"
+    },
+    "sheet.unhideRows": {
+      "description": "Restores one or more hidden rows from resize-owned hidden-size state.",
+      "input": "{ index: number; count?: number }"
+    },
+    "view.ensureSelectionVisible": {
+      "description": "Scroll the view to reveal the selection.",
+      "input": "{ anchor: [number, number]; focus: [number, number]; activeAnchor?: [number, number]; activeFocus?: [number, number]; source?: \"pointer\" | \"keyboard\" | \"api\"; ensureVisible?: boolean; additionalSelectionMode?: \"append-current\" | \"clear\" | \"preserve\"; navigation?: { origin: [number, number]; cursor: [number, number] } }",
+      "parameters": "anchor: Final selected range anchor. focus: Final selected range focus. activeAnchor: Optional active anchor stored for in-progress pointer or keyboard interactions. activeFocus: Optional active focus stored for in-progress pointer or keyboard interactions. source: Origin of this selection change. ensureVisible: Whether the command should also scroll the selection into view. additionalSelectionMode: Transition applied to disjoint local selections at commit. navigation: Keyboard navigation anchor and cursor to publish with this selection."
+    },
+    "view.resize": {
+      "description": "Set the viewport width and height.",
+      "input": "{ width: number; height: number }",
+      "note": "width and height are viewport dimensions in pixels."
+    },
+    "view.scroll": {
+      "description": "Scroll the viewport by the given deltas.",
+      "input": "{ x: number; y: number; deltaX: number; deltaY: number }",
+      "parameters": "x: Current horizontal scroll offset in world coordinates. y: Current vertical scroll offset in world coordinates. deltaX: Horizontal input delta that produced the update. deltaY: Vertical input delta that produced the update."
+    },
+    "view.scrollTo": {
+      "description": "Scroll the viewport to the specified coordinates.",
+      "input": "{ x: number; y: number }"
+    },
+    "view.setZoom": {
+      "description": "Command that updates local sheet view zoom; input is the next zoom scale.",
+      "input": "number",
+      "note": "Pass the scale as a bare number, e.g. 1 for 100% or 1.25 for 125%.",
+      "example": 1.25
+    }
+  },
+  "workbook": {
+    "workbook.activateSheet": {
+      "description": "Official command for activating a workbook sheet.",
+      "input": "{ sheetId: string }",
+      "parameters": "sheetId: Sheet id to make active.",
+      "example": {
+        "sheetId": "main"
+      }
+    },
+    "workbook.addSheet": {
+      "description": "Official command for adding a sheet descriptor and sheet state payload.",
+      "input": "{ sheet: { id: string; name: string; color?: string; hidden?: boolean; metadata?: { [key: string]: JSON value } }; sheetState?: serialized sheetState from sheet.exportState; index?: number; activate?: boolean }",
+      "parameters": "sheet: Descriptor for the sheet being inserted. sheet.id: Stable sheet id used by workbook state, collaboration envelopes, and formula dependencies. sheet.name: Unique user-facing sheet name used when displaying formula references. sheet.color: Optional UI tab color owned by the workbook host. sheet.hidden: Whether the sheet is hidden from normal tab navigation. sheet.metadata: Extension-owned serializable metadata that does not affect core workbook semantics. sheetState: Initial state payload for the inserted sheet. index: Optional insertion index; defaults to appending after the current last sheet. activate: Whether the new sheet becomes locally active; defaults to true.",
+      "note": "Supply a new sheet.id and display name. index is the zero-based tab insertion position. activate selects the new sheet. Omit sheetState for a blank 1000-row by 26-column sheet, or pass result.sheetState from sheet.exportState.",
+      "example": {
+        "sheet": {
+          "id": "scores",
+          "name": "Scores"
+        }
+      }
+    },
+    "workbook.captureSessionState": {
+      "description": "Capture workbook session state.",
+      "input": "void"
+    },
+    "workbook.clipboard.commitMove": {
+      "description": "Commit a pending cut and paste move in the workbook.",
+      "input": "{ cutId: string; sourceId: string; targetId: string; targetAfter: live SheetDocumentState (host-only) }",
+      "note": "Host-only finalization of a cross-sheet cut. targetAfter requires a live sheet state instance. For moves through the JSON tool, use clipboard.cutRange then clipboard.pasteRange with its returned payload."
+    },
+    "workbook.collaboration.applyTransportEvent": {
+      "description": "Routes one transport event into the Workbook-owned channel.",
+      "input": "{ sheetId: string; event: { kind: \"connected\"; epoch: number; resourceId: string } | { kind: \"failed\"; epoch: number; resourceId: string; error: JSON value } | { kind: \"message\"; epoch: number; message: { kind: \"accepted\"; protocolVersion: 1; resourceId: string; clientId: string; operationId: string; ownerId: string; operationType: { id: string; version: number }; baseRevision: number; serverRevision: number; payload: JSON value } | { kind: \"sync\"; protocolVersion: 1; resourceId: string; fromRevision: number; serverRevision: number; batches: Array<{ kind: \"accepted\"; protocolVersion: 1; resourceId: string; clientId: string; operationId: string; ownerId: string; operationType: { id: string; version: number }; baseRevision: number; serverRevision: number; payload: JSON value }> } | { kind: \"rejected\"; protocolVersion: 1; resourceId: string; operationId?: string; code: string; message: string } } }",
+      "note": "Route the received transport event to the workbook sheet identified by sheetId."
+    },
+    "workbook.collaboration.connect": {
+      "description": "Connects the long-lived collaboration channel for one Workbook sheet.",
+      "input": "{ sheetId: string; options: { url: string; resourceId: string; revision?: number } }"
+    },
+    "workbook.collaboration.disconnect": {
+      "description": "Disconnects one Workbook-owned collaboration channel.",
+      "input": "{ sheetId: string }"
+    },
+    "workbook.exportState": {
+      "description": "Export a snapshot of the complete workbook.",
+      "input": "void"
+    },
+    "workbook.hideSheet": {
+      "description": "Official command for hiding a workbook sheet.",
+      "input": "{ sheetId: string; nextActiveSheetId?: string }",
+      "parameters": "sheetId: Sheet id to hide. nextActiveSheetId: Optional active sheet to select when hiding the current active sheet."
+    },
+    "workbook.moveSheet": {
+      "description": "Official command for moving a workbook sheet tab.",
+      "input": "{ sheetId: string; toIndex: number }",
+      "parameters": "sheetId: Sheet id to move. toIndex: Destination index in `WorkbookDocumentState.sheets`."
+    },
+    "workbook.redo": {
+      "description": "Re-applies the most recently reverted workbook structure mutation.",
+      "input": "void"
+    },
+    "workbook.removeSheet": {
+      "description": "Official command for removing a sheet descriptor and sheet state payload.",
+      "input": "{ sheetId: string; nextActiveSheetId?: string }",
+      "parameters": "sheetId: Sheet id to remove. nextActiveSheetId: Optional visible sheet selected when removing the locally active sheet."
+    },
+    "workbook.renameSheet": {
+      "description": "Official command for renaming a workbook sheet.",
+      "input": "{ sheetId: string; name: string }",
+      "parameters": "sheetId: Sheet id to rename. name: New user-facing sheet name.",
+      "example": {
+        "sheetId": "main",
+        "name": "Interview"
+      }
+    },
+    "workbook.undo": {
+      "description": "Reverts the most recent committed workbook structure mutation.",
+      "input": "void"
+    },
+    "workbook.unhideSheet": {
+      "description": "Official command for unhiding a workbook sheet.",
+      "input": "{ sheetId: string }",
+      "parameters": "sheetId: Sheet id to reveal."
+    },
+    "workbookFormula.cancelReferencePick": {
+      "description": "Cancels a pending cross-sheet reference pick.",
+      "input": "void"
+    },
+    "workbookFormula.captureDraft": {
+      "description": "Retains the source formula draft before activating another sheet.",
+      "input": "void"
+    },
+    "workbookFormula.externalService.invalidate": {
+      "description": "Recalculates formulas affected by an external service change.",
+      "input": "string",
+      "note": "Pass the registered external service ID as a bare string."
+    },
+    "workbookFormula.externalService.unregister": {
+      "description": "Removes one workbook-owned external formula service contribution.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "workbookFormula.function.unregister": {
+      "description": "Removes one workbook-owned function contribution by its registration id.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    },
+    "workbookFormula.functions.invalidate": {
+      "description": "Recalculates formulas affected by function registration changes.",
+      "input": "Array<string>",
+      "note": "Pass the affected formula function names as an array of strings."
+    },
+    "workbookFormula.pickReference": {
+      "description": "Applies a picked range to the retained formula draft.",
+      "input": "{ start: [number, number]; end: [number, number] }"
+    },
+    "workbookFormula.processCommittedSheetTransaction": {
+      "description": "Rebuilds workbook formula indexes for a committed Sheet transaction.",
+      "input": "void"
+    },
+    "workbookFormula.recalculateDirty": {
+      "description": "Recalculates workbook-level formulas marked dirty by cross-sheet changes.",
+      "input": "void"
+    },
+    "workbookFormula.removeDefinedName": {
+      "description": "Remove a named formula or reference.",
+      "input": "{ name: string }"
+    },
+    "workbookFormula.removeTable": {
+      "description": "Remove the named table from the formula engine.",
+      "input": "{ name: string }"
+    },
+    "workbookFormula.restoreDraft": {
+      "description": "Restores the retained draft when the source sheet becomes active again.",
+      "input": "void"
+    },
+    "workbookFormula.setDefinedName": {
+      "description": "Define a name for a formula or reference.",
+      "input": "{ name: string; formula: string }"
+    },
+    "workbookFormula.setTable": {
+      "description": "Define a table for formula references using its sheet, range and header policy.",
+      "input": "{ name: string; sheet: string; range: string; headers: boolean }",
+      "note": "sheet is the worksheet display name. range is an A1 rectangle such as A1:D20. headers indicates whether the first row contains column names."
+    },
+    "workbookFormula.synchronizeDocumentState": {
+      "description": "Synchronizes derived formula indexes after a committed Workbook document change.",
+      "input": "void"
+    },
+    "workbookFormula.textService.unregister": {
+      "description": "Removes one workbook-owned text formula service contribution.",
+      "input": "number",
+      "note": "Use the registration ID assigned by the corresponding host extension when it registered the contribution."
+    }
+  }
+}
