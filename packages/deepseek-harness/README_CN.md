@@ -9,7 +9,7 @@
 在 DeepSeek Harness `0.2.2-rc.5` 中打开支持插件管理的会话，发送下面这句话，并按提示确认安装。
 
 ```text
-请帮我安装 SearSuite 表格插件，下载地址为 https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.1.tgz ，若下载失败请使用 AtomGit 镜像 https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.1.tgz
+请帮我安装 SearSuite 表格插件，下载地址为 https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz ，若下载失败请使用 AtomGit 镜像 https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz
 ```
 
 侧栏跟随 Harness 的语言设置，支持中文和英文，其他语言使用英文。

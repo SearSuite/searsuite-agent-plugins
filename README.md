@@ -17,7 +17,7 @@ Every change in selection, every edit, gives the agent context for what to do ne
 Send this message in a DeepSeek Harness `0.2.2-rc.5` chat with plugin management enabled and confirm the installation when prompted.
 
 ```text
-Install the SearSuite spreadsheet plugin from https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.1.tgz or, if the download fails, use the AtomGit mirror at https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.1.tgz
+Install the SearSuite spreadsheet plugin from https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz or, if the download fails, use the AtomGit mirror at https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz
 ```
 
 After installation, type `@SearSuite` in chat to open a spreadsheet.
