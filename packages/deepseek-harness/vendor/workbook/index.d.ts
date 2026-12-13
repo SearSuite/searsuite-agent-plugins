@@ -1,549 +1,3 @@
-/*! *****************************************************************************
-Copyright (C) Microsoft. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License"); you may not use
-this file except in compliance with the License. You may obtain a copy of the
-License at http://www.apache.org/licenses/LICENSE-2.0
-
-THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
-WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
-MERCHANTABLITY OR NON-INFRINGEMENT.
-
-See the Apache Version 2.0 License for specific language governing permissions
-and limitations under the License.
-***************************************************************************** */
-
-
-
-declare global {
-    namespace Reflect {
-        /**
-          * Applies a set of decorators to a target object.
-          * @param decorators An array of decorators.
-          * @param target The target object.
-          * @returns The result of applying the provided decorators.
-          * @remarks Decorators are applied in reverse order of their positions in the array.
-          * @example
-          *
-          *     class Example { }
-          *
-          *     // constructor
-          *     Example = Reflect.decorate(decoratorsArray, Example);
-          *
-          */
-        function decorate(decorators: ClassDecorator[], target: Function): Function;
-        /**
-          * Applies a set of decorators to a property of a target object.
-          * @param decorators An array of decorators.
-          * @param target The target object.
-          * @param propertyKey The property key to decorate.
-          * @param attributes A property descriptor.
-          * @remarks Decorators are applied in reverse order.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod() { }
-          *         method() { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     Reflect.decorate(decoratorsArray, Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     Reflect.decorate(decoratorsArray, Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     Object.defineProperty(Example, "staticMethod",
-          *         Reflect.decorate(decoratorsArray, Example, "staticMethod",
-          *             Object.getOwnPropertyDescriptor(Example, "staticMethod")));
-          *
-          *     // method (on prototype)
-          *     Object.defineProperty(Example.prototype, "method",
-          *         Reflect.decorate(decoratorsArray, Example.prototype, "method",
-          *             Object.getOwnPropertyDescriptor(Example.prototype, "method")));
-          *
-          */
-        function decorate(decorators: (PropertyDecorator | MethodDecorator)[], target: Object, propertyKey: string | symbol, attributes?: PropertyDescriptor): PropertyDescriptor;
-        /**
-          * A default metadata decorator factory that can be used on a class, class member, or parameter.
-          * @param metadataKey The key for the metadata entry.
-          * @param metadataValue The value for the metadata entry.
-          * @returns A decorator function.
-          * @remarks
-          * If `metadataKey` is already defined for the target and target key, the
-          * metadataValue for that key will be overwritten.
-          * @example
-          *
-          *     // constructor
-          *     @Reflect.metadata(key, value)
-          *     class Example {
-          *     }
-          *
-          *     // property (on constructor, TypeScript only)
-          *     class Example {
-          *         @Reflect.metadata(key, value)
-          *         static staticProperty;
-          *     }
-          *
-          *     // property (on prototype, TypeScript only)
-          *     class Example {
-          *         @Reflect.metadata(key, value)
-          *         property;
-          *     }
-          *
-          *     // method (on constructor)
-          *     class Example {
-          *         @Reflect.metadata(key, value)
-          *         static staticMethod() { }
-          *     }
-          *
-          *     // method (on prototype)
-          *     class Example {
-          *         @Reflect.metadata(key, value)
-          *         method() { }
-          *     }
-          *
-          */
-        function metadata(metadataKey: any, metadataValue: any): {
-            (target: Function): void;
-            (target: Object, propertyKey: string | symbol): void;
-        };
-        /**
-          * Define a unique metadata entry on the target.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param metadataValue A value that contains attached metadata.
-          * @param target The target object on which to define metadata.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     Reflect.defineMetadata("custom:annotation", options, Example);
-          *
-          *     // decorator factory as metadata-producing annotation.
-          *     function MyAnnotation(options): ClassDecorator {
-          *         return target => Reflect.defineMetadata("custom:annotation", options, target);
-          *     }
-          *
-          */
-        function defineMetadata(metadataKey: any, metadataValue: any, target: Object): void;
-        /**
-          * Define a unique metadata entry on the target.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param metadataValue A value that contains attached metadata.
-          * @param target The target object on which to define metadata.
-          * @param propertyKey The property key for the target.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     Reflect.defineMetadata("custom:annotation", Number, Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     Reflect.defineMetadata("custom:annotation", Number, Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     Reflect.defineMetadata("custom:annotation", Number, Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     Reflect.defineMetadata("custom:annotation", Number, Example.prototype, "method");
-          *
-          *     // decorator factory as metadata-producing annotation.
-          *     function MyAnnotation(options): PropertyDecorator {
-          *         return (target, key) => Reflect.defineMetadata("custom:annotation", options, target, key);
-          *     }
-          *
-          */
-        function defineMetadata(metadataKey: any, metadataValue: any, target: Object, propertyKey: string | symbol): void;
-        /**
-          * Gets a value indicating whether the target object or its prototype chain has the provided metadata key defined.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @returns `true` if the metadata key was defined on the target object or its prototype chain; otherwise, `false`.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.hasMetadata("custom:annotation", Example);
-          *
-          */
-        function hasMetadata(metadataKey: any, target: Object): boolean;
-        /**
-          * Gets a value indicating whether the target object or its prototype chain has the provided metadata key defined.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns `true` if the metadata key was defined on the target object or its prototype chain; otherwise, `false`.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.hasMetadata("custom:annotation", Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.hasMetadata("custom:annotation", Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.hasMetadata("custom:annotation", Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.hasMetadata("custom:annotation", Example.prototype, "method");
-          *
-          */
-        function hasMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
-        /**
-          * Gets a value indicating whether the target object has the provided metadata key defined.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @returns `true` if the metadata key was defined on the target object; otherwise, `false`.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.hasOwnMetadata("custom:annotation", Example);
-          *
-          */
-        function hasOwnMetadata(metadataKey: any, target: Object): boolean;
-        /**
-          * Gets a value indicating whether the target object has the provided metadata key defined.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns `true` if the metadata key was defined on the target object; otherwise, `false`.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.hasOwnMetadata("custom:annotation", Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.hasOwnMetadata("custom:annotation", Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.hasOwnMetadata("custom:annotation", Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.hasOwnMetadata("custom:annotation", Example.prototype, "method");
-          *
-          */
-        function hasOwnMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
-        /**
-          * Gets the metadata value for the provided metadata key on the target object or its prototype chain.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.getMetadata("custom:annotation", Example);
-          *
-          */
-        function getMetadata(metadataKey: any, target: Object): any;
-        /**
-          * Gets the metadata value for the provided metadata key on the target object or its prototype chain.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.getMetadata("custom:annotation", Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.getMetadata("custom:annotation", Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.getMetadata("custom:annotation", Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.getMetadata("custom:annotation", Example.prototype, "method");
-          *
-          */
-        function getMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): any;
-        /**
-          * Gets the metadata value for the provided metadata key on the target object.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.getOwnMetadata("custom:annotation", Example);
-          *
-          */
-        function getOwnMetadata(metadataKey: any, target: Object): any;
-        /**
-          * Gets the metadata value for the provided metadata key on the target object.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.getOwnMetadata("custom:annotation", Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.getOwnMetadata("custom:annotation", Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.getOwnMetadata("custom:annotation", Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.getOwnMetadata("custom:annotation", Example.prototype, "method");
-          *
-          */
-        function getOwnMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): any;
-        /**
-          * Gets the metadata keys defined on the target object or its prototype chain.
-          * @param target The target object on which the metadata is defined.
-          * @returns An array of unique metadata keys.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.getMetadataKeys(Example);
-          *
-          */
-        function getMetadataKeys(target: Object): any[];
-        /**
-          * Gets the metadata keys defined on the target object or its prototype chain.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns An array of unique metadata keys.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.getMetadataKeys(Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.getMetadataKeys(Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.getMetadataKeys(Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.getMetadataKeys(Example.prototype, "method");
-          *
-          */
-        function getMetadataKeys(target: Object, propertyKey: string | symbol): any[];
-        /**
-          * Gets the unique metadata keys defined on the target object.
-          * @param target The target object on which the metadata is defined.
-          * @returns An array of unique metadata keys.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.getOwnMetadataKeys(Example);
-          *
-          */
-        function getOwnMetadataKeys(target: Object): any[];
-        /**
-          * Gets the unique metadata keys defined on the target object.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns An array of unique metadata keys.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.getOwnMetadataKeys(Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.getOwnMetadataKeys(Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.getOwnMetadataKeys(Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.getOwnMetadataKeys(Example.prototype, "method");
-          *
-          */
-        function getOwnMetadataKeys(target: Object, propertyKey: string | symbol): any[];
-        /**
-          * Deletes the metadata entry from the target object with the provided key.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @returns `true` if the metadata entry was found and deleted; otherwise, false.
-          * @example
-          *
-          *     class Example {
-          *     }
-          *
-          *     // constructor
-          *     result = Reflect.deleteMetadata("custom:annotation", Example);
-          *
-          */
-        function deleteMetadata(metadataKey: any, target: Object): boolean;
-        /**
-          * Deletes the metadata entry from the target object with the provided key.
-          * @param metadataKey A key used to store and retrieve metadata.
-          * @param target The target object on which the metadata is defined.
-          * @param propertyKey The property key for the target.
-          * @returns `true` if the metadata entry was found and deleted; otherwise, false.
-          * @example
-          *
-          *     class Example {
-          *         // property declarations are not part of ES6, though they are valid in TypeScript:
-          *         // static staticProperty;
-          *         // property;
-          *
-          *         static staticMethod(p) { }
-          *         method(p) { }
-          *     }
-          *
-          *     // property (on constructor)
-          *     result = Reflect.deleteMetadata("custom:annotation", Example, "staticProperty");
-          *
-          *     // property (on prototype)
-          *     result = Reflect.deleteMetadata("custom:annotation", Example.prototype, "property");
-          *
-          *     // method (on constructor)
-          *     result = Reflect.deleteMetadata("custom:annotation", Example, "staticMethod");
-          *
-          *     // method (on prototype)
-          *     result = Reflect.deleteMetadata("custom:annotation", Example.prototype, "method");
-          *
-          */
-        function deleteMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
-    }
-}
-
-/** Enumerates Scope values. */
-declare enum Scope {
-    Singleton = 0,
-    Prototype = 1
-}
-type Constructor<T> = new (...args: never[]) => T;
-type Identifier<T> = string | symbol | Constructor<T>;
-type FactoryFunction<T> = () => T;
-/**
- * Editor-scoped registry for constructing and resolving dependencies.
- *
- * A composition root binds tokens to classes, factories, or existing
- * instances, then resolves the services required by one editor. Singleton
- * bindings are cached within this container; prototype bindings create a new
- * value on each resolution. `reset` releases owned instances, while borrowed
- * instances remain the responsibility of their parent owner.
- */
-declare class Container$1 {
-    #private;
-    /** Registered dependency tokens owned by this container. */
-    readonly types: Map<any, any>;
-    /** Adds the dependency. */
-    addDependency(parent: symbol, dependency: symbol | string): void;
-    /** Registers the types. */
-    registerTypes(module: symbol, types: {
-        [key: string]: symbol;
-    }): void;
-    /** Registers the value. */
-    register<T>(identifier: Identifier<T>, clazz: Constructor<T>, scope?: Scope): void;
-    /** Registers the factory. */
-    registerFactory<T>(identifier: Identifier<T>, factory: FactoryFunction<T>, scope?: Scope): void;
-    /** Registers the instance. */
-    registerInstance<T>(identifier: Identifier<T>, instance: T): void;
-    /** Binds a parent-owned instance without acquiring its teardown responsibility. */
-    registerBorrowedInstance<T>(identifier: Identifier<T>, instance: T): void;
-    /** Returns whether a singleton has already been materialized for an identifier. */
-    hasSingleton(identifier: string | symbol): boolean;
-    /** Returns whether this container has an explicit local binding for an identifier. */
-    hasBinding(identifier: string | symbol): boolean;
-    /** Resolves a dependency from this container and its parent scope. */
-    resolve<T>(identifier: string | symbol): T;
-    /** Creates the lazy. */
-    createLazy<T>(identifier: string): () => T;
-    /** Releases created resources and removes every registration from this container. */
-    reset(): void;
-    /** @deprecated Use reset() when rebuilding an application or test harness. */
-    dispose(): void;
-    /** @deprecated Use reset() when rebuilding an application or test harness. */
-    destroy(): void;
-    /** Returns the dependency graph text. */
-    getDependencyGraphText(): void;
-    /** Returns the dependency. */
-    getDependency(): void;
-}
-
 /** Key object identifying an owner of editor state or transactions. */
 interface OwnerKey {
     /** String label for the owner. Registries may use the key object's identity. */
@@ -1456,7 +910,7 @@ declare abstract class Plugin<PluginStateType> extends StatePlugin<PluginStateTy
      * {@link apply}, because a later pipeline step may still fail.
      * @param transaction - A committed transaction from the completed pipeline.
      */
-    onTransactionCommitted?(transaction: Transaction): void;
+    onTransactionCommitted?(transaction: Transaction, batch?: readonly Transaction[]): void;
     /**
      * Receives one non-empty cell during the shared Sheet state initialization scan.
      * The scan runs once after every plugin state has been registered, so
@@ -2337,6 +1791,25 @@ declare abstract class RichDocNode {
 /** Domain-neutral inline style bag carried by measured rich-text chars. */
 type RichTextInlineStyle = Readonly<Record<string, unknown>>;
 
+/** A block-local box surrounding laid-out rich text, independent of a drawing backend. */
+interface RichTextBlockBox {
+    /** Optional content container path for navigation within this layout box. */
+    readonly contentPath?: readonly number[];
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly backgroundColor?: string;
+    readonly borderColor?: string;
+    readonly borderWidth?: number;
+    /** Omitted edges are enabled; adjacent boxes can assign a shared edge to one owner. */
+    readonly borderEdges?: {
+        readonly top?: boolean;
+        readonly right?: boolean;
+        readonly bottom?: boolean;
+        readonly left?: boolean;
+    };
+}
 /** Measured inline character/token used by rich-text line wrapping. */
 type RichTextChar = {
     char: string;
@@ -2380,6 +1853,13 @@ interface LayoutLine {
 /** Derived navigation data; independent of a renderer or measurement service. */
 interface LayoutSnapshot {
     lines: LayoutLine[];
+    /** Shared block layout records; box X is document-local and box Y is relative to rect.y. */
+    blocks?: readonly {
+        readonly rect: {
+            readonly y: number;
+        };
+        readonly boxes?: readonly RichTextBlockBox[];
+    }[];
 }
 
 /** Persisted cell payload stored in the sheet matrix. */
@@ -2759,6 +2239,552 @@ declare abstract class CellTypeDefinition {
         value?: unknown;
         formula?: unknown;
     }): boolean;
+}
+
+/*! *****************************************************************************
+Copyright (C) Microsoft. All rights reserved.
+Licensed under the Apache License, Version 2.0 (the "License"); you may not use
+this file except in compliance with the License. You may obtain a copy of the
+License at http://www.apache.org/licenses/LICENSE-2.0
+
+THIS CODE IS PROVIDED ON AN *AS IS* BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
+KIND, EITHER EXPRESS OR IMPLIED, INCLUDING WITHOUT LIMITATION ANY IMPLIED
+WARRANTIES OR CONDITIONS OF TITLE, FITNESS FOR A PARTICULAR PURPOSE,
+MERCHANTABLITY OR NON-INFRINGEMENT.
+
+See the Apache Version 2.0 License for specific language governing permissions
+and limitations under the License.
+***************************************************************************** */
+
+
+
+declare global {
+    namespace Reflect {
+        /**
+          * Applies a set of decorators to a target object.
+          * @param decorators An array of decorators.
+          * @param target The target object.
+          * @returns The result of applying the provided decorators.
+          * @remarks Decorators are applied in reverse order of their positions in the array.
+          * @example
+          *
+          *     class Example { }
+          *
+          *     // constructor
+          *     Example = Reflect.decorate(decoratorsArray, Example);
+          *
+          */
+        function decorate(decorators: ClassDecorator[], target: Function): Function;
+        /**
+          * Applies a set of decorators to a property of a target object.
+          * @param decorators An array of decorators.
+          * @param target The target object.
+          * @param propertyKey The property key to decorate.
+          * @param attributes A property descriptor.
+          * @remarks Decorators are applied in reverse order.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod() { }
+          *         method() { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     Reflect.decorate(decoratorsArray, Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     Reflect.decorate(decoratorsArray, Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     Object.defineProperty(Example, "staticMethod",
+          *         Reflect.decorate(decoratorsArray, Example, "staticMethod",
+          *             Object.getOwnPropertyDescriptor(Example, "staticMethod")));
+          *
+          *     // method (on prototype)
+          *     Object.defineProperty(Example.prototype, "method",
+          *         Reflect.decorate(decoratorsArray, Example.prototype, "method",
+          *             Object.getOwnPropertyDescriptor(Example.prototype, "method")));
+          *
+          */
+        function decorate(decorators: (PropertyDecorator | MethodDecorator)[], target: Object, propertyKey: string | symbol, attributes?: PropertyDescriptor): PropertyDescriptor;
+        /**
+          * A default metadata decorator factory that can be used on a class, class member, or parameter.
+          * @param metadataKey The key for the metadata entry.
+          * @param metadataValue The value for the metadata entry.
+          * @returns A decorator function.
+          * @remarks
+          * If `metadataKey` is already defined for the target and target key, the
+          * metadataValue for that key will be overwritten.
+          * @example
+          *
+          *     // constructor
+          *     @Reflect.metadata(key, value)
+          *     class Example {
+          *     }
+          *
+          *     // property (on constructor, TypeScript only)
+          *     class Example {
+          *         @Reflect.metadata(key, value)
+          *         static staticProperty;
+          *     }
+          *
+          *     // property (on prototype, TypeScript only)
+          *     class Example {
+          *         @Reflect.metadata(key, value)
+          *         property;
+          *     }
+          *
+          *     // method (on constructor)
+          *     class Example {
+          *         @Reflect.metadata(key, value)
+          *         static staticMethod() { }
+          *     }
+          *
+          *     // method (on prototype)
+          *     class Example {
+          *         @Reflect.metadata(key, value)
+          *         method() { }
+          *     }
+          *
+          */
+        function metadata(metadataKey: any, metadataValue: any): {
+            (target: Function): void;
+            (target: Object, propertyKey: string | symbol): void;
+        };
+        /**
+          * Define a unique metadata entry on the target.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param metadataValue A value that contains attached metadata.
+          * @param target The target object on which to define metadata.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     Reflect.defineMetadata("custom:annotation", options, Example);
+          *
+          *     // decorator factory as metadata-producing annotation.
+          *     function MyAnnotation(options): ClassDecorator {
+          *         return target => Reflect.defineMetadata("custom:annotation", options, target);
+          *     }
+          *
+          */
+        function defineMetadata(metadataKey: any, metadataValue: any, target: Object): void;
+        /**
+          * Define a unique metadata entry on the target.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param metadataValue A value that contains attached metadata.
+          * @param target The target object on which to define metadata.
+          * @param propertyKey The property key for the target.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     Reflect.defineMetadata("custom:annotation", Number, Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     Reflect.defineMetadata("custom:annotation", Number, Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     Reflect.defineMetadata("custom:annotation", Number, Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     Reflect.defineMetadata("custom:annotation", Number, Example.prototype, "method");
+          *
+          *     // decorator factory as metadata-producing annotation.
+          *     function MyAnnotation(options): PropertyDecorator {
+          *         return (target, key) => Reflect.defineMetadata("custom:annotation", options, target, key);
+          *     }
+          *
+          */
+        function defineMetadata(metadataKey: any, metadataValue: any, target: Object, propertyKey: string | symbol): void;
+        /**
+          * Gets a value indicating whether the target object or its prototype chain has the provided metadata key defined.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @returns `true` if the metadata key was defined on the target object or its prototype chain; otherwise, `false`.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.hasMetadata("custom:annotation", Example);
+          *
+          */
+        function hasMetadata(metadataKey: any, target: Object): boolean;
+        /**
+          * Gets a value indicating whether the target object or its prototype chain has the provided metadata key defined.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns `true` if the metadata key was defined on the target object or its prototype chain; otherwise, `false`.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.hasMetadata("custom:annotation", Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.hasMetadata("custom:annotation", Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.hasMetadata("custom:annotation", Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.hasMetadata("custom:annotation", Example.prototype, "method");
+          *
+          */
+        function hasMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
+        /**
+          * Gets a value indicating whether the target object has the provided metadata key defined.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @returns `true` if the metadata key was defined on the target object; otherwise, `false`.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.hasOwnMetadata("custom:annotation", Example);
+          *
+          */
+        function hasOwnMetadata(metadataKey: any, target: Object): boolean;
+        /**
+          * Gets a value indicating whether the target object has the provided metadata key defined.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns `true` if the metadata key was defined on the target object; otherwise, `false`.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.hasOwnMetadata("custom:annotation", Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.hasOwnMetadata("custom:annotation", Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.hasOwnMetadata("custom:annotation", Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.hasOwnMetadata("custom:annotation", Example.prototype, "method");
+          *
+          */
+        function hasOwnMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
+        /**
+          * Gets the metadata value for the provided metadata key on the target object or its prototype chain.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.getMetadata("custom:annotation", Example);
+          *
+          */
+        function getMetadata(metadataKey: any, target: Object): any;
+        /**
+          * Gets the metadata value for the provided metadata key on the target object or its prototype chain.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.getMetadata("custom:annotation", Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.getMetadata("custom:annotation", Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.getMetadata("custom:annotation", Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.getMetadata("custom:annotation", Example.prototype, "method");
+          *
+          */
+        function getMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): any;
+        /**
+          * Gets the metadata value for the provided metadata key on the target object.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.getOwnMetadata("custom:annotation", Example);
+          *
+          */
+        function getOwnMetadata(metadataKey: any, target: Object): any;
+        /**
+          * Gets the metadata value for the provided metadata key on the target object.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns The metadata value for the metadata key if found; otherwise, `undefined`.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.getOwnMetadata("custom:annotation", Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.getOwnMetadata("custom:annotation", Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.getOwnMetadata("custom:annotation", Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.getOwnMetadata("custom:annotation", Example.prototype, "method");
+          *
+          */
+        function getOwnMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): any;
+        /**
+          * Gets the metadata keys defined on the target object or its prototype chain.
+          * @param target The target object on which the metadata is defined.
+          * @returns An array of unique metadata keys.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.getMetadataKeys(Example);
+          *
+          */
+        function getMetadataKeys(target: Object): any[];
+        /**
+          * Gets the metadata keys defined on the target object or its prototype chain.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns An array of unique metadata keys.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.getMetadataKeys(Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.getMetadataKeys(Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.getMetadataKeys(Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.getMetadataKeys(Example.prototype, "method");
+          *
+          */
+        function getMetadataKeys(target: Object, propertyKey: string | symbol): any[];
+        /**
+          * Gets the unique metadata keys defined on the target object.
+          * @param target The target object on which the metadata is defined.
+          * @returns An array of unique metadata keys.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.getOwnMetadataKeys(Example);
+          *
+          */
+        function getOwnMetadataKeys(target: Object): any[];
+        /**
+          * Gets the unique metadata keys defined on the target object.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns An array of unique metadata keys.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.getOwnMetadataKeys(Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.getOwnMetadataKeys(Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.getOwnMetadataKeys(Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.getOwnMetadataKeys(Example.prototype, "method");
+          *
+          */
+        function getOwnMetadataKeys(target: Object, propertyKey: string | symbol): any[];
+        /**
+          * Deletes the metadata entry from the target object with the provided key.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @returns `true` if the metadata entry was found and deleted; otherwise, false.
+          * @example
+          *
+          *     class Example {
+          *     }
+          *
+          *     // constructor
+          *     result = Reflect.deleteMetadata("custom:annotation", Example);
+          *
+          */
+        function deleteMetadata(metadataKey: any, target: Object): boolean;
+        /**
+          * Deletes the metadata entry from the target object with the provided key.
+          * @param metadataKey A key used to store and retrieve metadata.
+          * @param target The target object on which the metadata is defined.
+          * @param propertyKey The property key for the target.
+          * @returns `true` if the metadata entry was found and deleted; otherwise, false.
+          * @example
+          *
+          *     class Example {
+          *         // property declarations are not part of ES6, though they are valid in TypeScript:
+          *         // static staticProperty;
+          *         // property;
+          *
+          *         static staticMethod(p) { }
+          *         method(p) { }
+          *     }
+          *
+          *     // property (on constructor)
+          *     result = Reflect.deleteMetadata("custom:annotation", Example, "staticProperty");
+          *
+          *     // property (on prototype)
+          *     result = Reflect.deleteMetadata("custom:annotation", Example.prototype, "property");
+          *
+          *     // method (on constructor)
+          *     result = Reflect.deleteMetadata("custom:annotation", Example, "staticMethod");
+          *
+          *     // method (on prototype)
+          *     result = Reflect.deleteMetadata("custom:annotation", Example.prototype, "method");
+          *
+          */
+        function deleteMetadata(metadataKey: any, target: Object, propertyKey: string | symbol): boolean;
+    }
+}
+
+/** Enumerates Scope values. */
+declare enum Scope {
+    Singleton = 0,
+    Prototype = 1
+}
+type Constructor<T> = new (...args: never[]) => T;
+type Identifier<T> = string | symbol | Constructor<T>;
+type FactoryFunction<T> = () => T;
+/**
+ * Editor-scoped registry for constructing and resolving dependencies.
+ *
+ * A composition root binds tokens to classes, factories, or existing
+ * instances, then resolves the services required by one editor. Singleton
+ * bindings are cached within this container; prototype bindings create a new
+ * value on each resolution. `reset` releases owned instances, while borrowed
+ * instances remain the responsibility of their parent owner.
+ */
+declare class Container$1 {
+    #private;
+    /** Registered dependency tokens owned by this container. */
+    readonly types: Map<any, any>;
+    /** Adds the dependency. */
+    addDependency(parent: symbol, dependency: symbol | string): void;
+    /** Registers the types. */
+    registerTypes(module: symbol, types: {
+        [key: string]: symbol;
+    }): void;
+    /** Registers the value. */
+    register<T>(identifier: Identifier<T>, clazz: Constructor<T>, scope?: Scope): void;
+    /** Registers the factory. */
+    registerFactory<T>(identifier: Identifier<T>, factory: FactoryFunction<T>, scope?: Scope): void;
+    /** Registers the instance. */
+    registerInstance<T>(identifier: Identifier<T>, instance: T): void;
+    /** Binds a parent-owned instance without acquiring its teardown responsibility. */
+    registerBorrowedInstance<T>(identifier: Identifier<T>, instance: T): void;
+    /** Returns whether a singleton has already been materialized for an identifier. */
+    hasSingleton(identifier: string | symbol): boolean;
+    /** Returns whether this container has an explicit local binding for an identifier. */
+    hasBinding(identifier: string | symbol): boolean;
+    /** Resolves a dependency from this container and its parent scope. */
+    resolve<T>(identifier: string | symbol): T;
+    /** Creates the lazy. */
+    createLazy<T>(identifier: string): () => T;
+    /** Releases created resources and removes every registration from this container. */
+    reset(): void;
+    /** @deprecated Use reset() when rebuilding an application or test harness. */
+    dispose(): void;
+    /** @deprecated Use reset() when rebuilding an application or test harness. */
+    destroy(): void;
+    /** Returns the dependency graph text. */
+    getDependencyGraphText(): void;
+    /** Returns the dependency. */
+    getDependency(): void;
 }
 
 /**
@@ -3160,6 +3186,8 @@ declare class CSRMatrix<T> extends SparseMatrix<T> {
     forEachStoredInRange(startRow: number, startColumn: number, endRow: number, endColumn: number, callback: (value: T, row: number, column: number) => void): void;
     /** Tests stored entries in row-major order and stops at the first matching entry. */
     someStoredInRange(startRow: number, startColumn: number, endRow: number, endColumn: number, predicate: (value: T, row: number, column: number) => boolean): boolean;
+    /** Merges a row-ordered fill or its reverse undo with sparse storage in one pass. */
+    tryApplyCellUpdates(updates: readonly UpdateCellOTOperation<T>[]): boolean;
     /**
      * Adds an item to the matrix at the specified row and column.
      * @param {number} row - The row index.
@@ -4525,2338 +4553,120 @@ interface SheetEditor extends SheetCommandClient {
     destroy(): void;
 }
 
-/** Logical or measured boundary used by document navigation and deletion. */
-declare const DocNavigationGranularity: {
-    readonly Grapheme: "grapheme";
-    readonly Word: "word";
-    readonly Line: "line";
-    readonly Paragraph: "paragraph";
-    readonly Document: "document";
-    readonly Page: "page";
-};
-/** Supported document navigation boundaries. */
-type DocNavigationGranularity = (typeof DocNavigationGranularity)[keyof typeof DocNavigationGranularity];
-/** Semantic cursor movement without platform key names. */
-interface DocNavigationIntent {
-    readonly direction: DocCursorDirection;
-    readonly granularity?: DocNavigationGranularity;
-    readonly shiftKey?: boolean;
-    /** Host viewport height used only for measured page movement. */
-    readonly pageHeight?: number;
-}
-/** Logical direction for deletion. */
-declare const DocDeleteDirection: {
-    readonly Backward: "backward";
-    readonly Forward: "forward";
-};
-/** Supported deletion directions. */
-type DocDeleteDirection = (typeof DocDeleteDirection)[keyof typeof DocDeleteDirection];
-/** Semantic content deletion; an existing nonempty selection takes precedence. */
-interface DocDeleteIntent {
-    readonly direction: DocDeleteDirection;
-    readonly granularity?: DocNavigationGranularity;
-}
-
-/** Cardinal directions accepted by rich-document cursor navigation commands. */
-declare const DocCursorDirection: {
-    readonly Up: "up";
-    readonly Down: "down";
-    readonly Left: "left";
-    readonly Right: "right";
-};
-/** Union of cursor directions accepted by rich-document navigation. */
-type DocCursorDirection = (typeof DocCursorDirection)[keyof typeof DocCursorDirection];
-
-/** Canonical kinds of portable text-input events. */
-declare const TextInputKind: {
-    readonly Text: "text";
-    readonly CompositionUpdate: "compositionUpdate";
-};
-/** Committed text or an in-flight composition update, including composition clearing. */
-type TextInputEvent = {
-    readonly kind: typeof TextInputKind.Text;
-    readonly text: string;
-} | {
-    readonly kind: typeof TextInputKind.CompositionUpdate;
-    readonly text: string;
-    readonly caretOffset: number;
-};
-
-/** Raw native clipboard formats; adapters transfer data without interpreting document semantics. */
-interface TextClipboardData {
-    readonly formats: Readonly<Record<string, string>>;
-}
-
-/** A position in the rich document represented by a node path and text offset. */
-interface SheetTextPosition {
-    readonly path: readonly (number | string)[];
-    readonly offset: number;
-}
-/** A text selection represented by anchor and head positions. */
-interface SheetTextSelection {
-    readonly anchor: SheetTextPosition;
-    readonly head: SheetTextPosition;
-}
-/** Modifier keys normalized by the Sheet host. */
-interface SheetInputModifiers {
-    readonly shiftKey?: boolean | undefined;
-    readonly metaKey?: boolean | undefined;
-    readonly ctrlKey?: boolean | undefined;
-    readonly altKey?: boolean | undefined;
-}
-/** Text insertion delivered by the Sheet input adapter. */
-interface SheetTextInput {
-    readonly type: 'insertText';
-    readonly text: string;
-}
-/** Text deletion delivered by the Sheet input adapter. */
-interface SheetDeleteInput {
-    readonly type: 'deleteContent';
-    readonly direction: 'backward' | 'forward';
-    readonly count?: number | undefined;
-}
-/** IME composition lifecycle input delivered by the Sheet input adapter. */
-interface SheetCompositionInput {
-    readonly type: 'compositionStart' | 'compositionUpdate' | 'compositionEnd';
-    readonly text?: string | undefined;
-}
-/** Keyboard input that the embedded editor may consume for navigation or editing. */
-interface SheetKeyInput extends SheetInputModifiers {
-    readonly type: 'keyDown';
-    readonly key: string;
-    readonly code?: string | undefined;
-}
-/** Input accepted by an active Sheet edit session. */
-type SheetEditInput = SheetTextInput | SheetDeleteInput | SheetCompositionInput | SheetKeyInput;
-/** An inline style patch applied to the active text selection. */
-interface SheetInlineStyleUpdate {
-    readonly attrs: Readonly<Record<string, unknown>>;
-}
-
-/** Semantic draft change delivered without a rendering lifecycle. */
-interface DocEditModelChange {
-    readonly kind: 'content' | 'selection' | 'composition';
-}
-interface DocEditModelUpdate {
-    readonly selection: SheetTextSelection;
-    readonly composition?: {
-        readonly active: boolean;
-        readonly text: string;
-    };
-}
-/** Owns one editable document, selection, composition, inline style and OT history without a view. */
-declare class DocEditModel {
-    #private;
-    /** Observes future changes and returns an idempotent subscription disposer. */
-    subscribe(listener: (change: DocEditModelChange) => void): () => void;
-    constructor(document: readonly RichDocNode[], assertWrite?: () => void, onListenerError?: (error: unknown) => void);
-    /** Returns a detached snapshot of the current editable document. */
-    getDocument(): readonly RichDocNode[];
-    /** Returns detached anchor and head positions within the editable document. */
-    getSelection(): SheetTextSelection;
-    /** Returns the transient composition text, or null outside composition. */
-    getComposition(): {
-        active: boolean;
-        text: string;
-    } | null;
-    /** Reports undo and redo availability for the active edit draft. */
-    getHistoryStatus(): {
-        canUndo: boolean;
-        canRedo: boolean;
-        editing: boolean;
-    };
-    /** Returns detached inline attributes to apply to subsequently inserted text. */
-    getTypingStyle(): Readonly<Record<string, unknown>>;
-    /** Supplies detached logical line geometry for vertical movement; this stores no renderer. */
-    setNavigationSnapshot(snapshot: LayoutSnapshot): void;
-    /** Applies one semantic editing input under the owning command authority. */
-    handleInput(input: SheetEditInput): DocEditModelUpdate;
-    /** Updates the editable document selection under the owning command authority. */
-    setSelection(selection: SheetTextSelection): DocEditModelUpdate;
-    /** Applies inline attributes to selected text or the active typing style. */
-    setInlineStyle(update: SheetInlineStyleUpdate): DocEditModelUpdate;
-    /** Finishes the draft and returns its detached document for atomic Sheet commit planning. */
-    commit(): readonly RichDocNode[];
-    /** Restores the original draft document without changing committed Sheet content. */
-    cancel(): void;
-    /** Releases draft listeners and prevents further model access. */
-    dispose(): void;
-}
-
+/** Stable workbook identifier used by host-level workbook registries. */
+type WorkbookId = string;
+/** Stable sheet identifier used inside workbook metadata and cross-sheet references. */
+type WorkbookSheetId = string;
 /**
- * Represents an event listener system that allows adding, removing, and managing event handlers.
- * Supports default event types and allows extension with custom event types.
+ * Workbook-level sheet metadata.
+ *
+ * The containing `WorkbookDocumentState.sheets` array is the only source of sheet order;
+ * descriptors intentionally do not carry a separate order field.
  */
-declare class EventListener<CustomEventTypes extends string = never> {
-    #private;
-    /** Closes registration changes after an owning runtime has assembled. */
-    enforceWriteBoundary(assertWrite: () => void, teardownToken: object): void;
-    /** Allows the owning runtime to release listeners during teardown. */
-    protected beginTeardown(ownerToken?: object): void;
-    protected finishTeardown(): void;
-    protected assertWriteAllowed(): void;
-    /**
-     * Registers an event handler for a specific event.
-     * @param eventString - The name of the event to listen for.
-     * @param handler - The function to be called when the event is triggered.
-     * @returns The current instance to allow method chaining.
-     */
-    on(eventString: CustomEventTypes, handler: Function): this;
-    /**
-     * Removes event handlers for a specific event or all events.
-     * @param eventString - The name of the event to remove handlers for. If not provided, all event handlers are removed.
-     */
-    off(eventString?: CustomEventTypes, handler?: Function): void;
-    /**
-     * Triggers an event, calling all associated handlers in registration order.
-     *
-     * Propagation control:
-     * If any handler synchronously returns `false`, dispatch to subsequent handlers stops.
-     * Returning `true` / `undefined` / `void` means dispatch continues.
-     *
-     * This enables ordered plugin suppression for the same event (for example, a cell
-     * editor can block a selection plugin on `dblClick`) without direct plugin-to-plugin
-     * state mutation.
-     *
-     * @param eventString - The name of the event to trigger.
-     * @param args - Arguments to pass to the event handlers.
-     * @returns `false` if a handler actively stopped propagation; otherwise `true`.
-     */
-    emit(eventString: CustomEventTypes, ...args: unknown[]): boolean;
-}
-
-/** Type contract for HexColor. */
-type HexColor = `#${string}`;
-
-/** Scene node that owns, queries, and serializes an ordered child collection. */
-declare class Container extends EventListener<string> {
-    #private;
-    /** Unique random color key for hit detection. */
-    readonly randomColorKey: HexColor | null;
-    /** The direct scene children in paint order. */
-    get children(): HexColor[];
-    /** Creates a Container instance. */
-    constructor();
-    /** Iterates every descendant in scene order. */
-    descendants(): never[];
-    /** Adds the value. */
-    add(child: Container): this;
-    /** Adds the value. */
-    add(children: Container[]): this;
-    /** Removes the value. */
-    remove(): void;
-    /** Returns descendants whose boundaries intersect the supplied rectangle. */
-    query(): void;
-    /** Updates the indexed boundary after geometry changes. */
-    updateBoundary(): void;
-    /** Serializes this scene structure into diagnostic JSON. */
-    toJSON(): {};
-}
-
-/** Stable key used by SceneGraph, Tree and DataStorage to identify render nodes. */
-type RenderNodeKey = string;
-/** Color key used only by hit-canvas rendering and pixel-to-node lookup. */
-type HitColorKey = HexColor;
-/** Primitive shapes available to feature-contributed cell layers. */
-declare const CellVisualLayerShape: {
-    readonly Rectangle: "rectangle";
-    readonly TopLeftTriangle: "topLeftTriangle";
-};
-type CellVisualLayerShape = (typeof CellVisualLayerShape)[keyof typeof CellVisualLayerShape];
-/** One text label drawn within a feature-contributed visual layer. */
-interface CellVisualLabel {
-    readonly text: string;
-    readonly fill: string;
+interface WorkbookSheetDescriptor {
+    /** Stable sheet id used by workbook state, collaboration envelopes, and formula dependencies. */
+    readonly id: WorkbookSheetId;
+    /** Unique user-facing sheet name used when displaying formula references. */
+    readonly name: string;
+    /** Optional UI tab color owned by the workbook host. */
     readonly color?: string;
+    /** Whether the sheet is hidden from normal tab navigation. */
+    readonly hidden?: boolean;
+    /** Extension-owned serializable metadata that does not affect core workbook semantics. */
+    readonly metadata?: Readonly<Record<string, unknown>>;
 }
-/** A visual rectangle, icon or sequence of labels within its cell bounds. */
-interface CellVisualLayer {
-    readonly slot: string;
-    /** Paint order among visual layers; use values from 0 to 1, with higher values drawn later. */
-    readonly zIndex?: number;
-    readonly shape?: CellVisualLayerShape;
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-    readonly fill?: string | {
-        readonly start: string;
-        readonly end: string;
-    };
-    /** Ordered labels, clipped to the layer bounds without changing the cell value. */
-    readonly labels?: readonly CellVisualLabel[];
-    readonly icon?: {
-        readonly shape: CellVisualIconShape;
-        readonly color: string;
-        readonly level?: number;
-        readonly totalLevels?: number;
-    };
-}
-/** Type contract for NodeProperties. */
-type NodeProperties = {
-    /**
-     * Stable render-node key.
-     *
-     * When omitted, Node falls back to its generated hit color key for backwards
-     * compatibility. Semantic render nodes should provide stable ids such as
-     * block ids here instead of using hit colors as identity.
-     */
-    nodeKey?: RenderNodeKey | undefined;
-    top?: number | undefined;
-    left?: number | undefined;
-    right?: number | undefined;
-    bottom?: number | undefined;
-    depth?: number | undefined;
-    fill?: string | undefined;
-    /** Foreground color used by text-rendering nodes. */
-    textStyle?: SheetCellTextStyle | undefined;
-    textColor?: string | undefined;
-    /** Suppresses projected text while preserving its underlying value. */
-    hideText?: boolean | undefined;
-    /** Space reserved before projected text for a cell visual. */
-    contentInsetStart?: number | undefined;
-    /** Space reserved after projected text for a cell visual. */
-    contentInsetEnd?: number | undefined;
-    /** Maximum width available to single-line text across adjacent empty cells. */
-    textOverflowWidth?: number | undefined;
-    /** Character repeated to fill the remaining inline width of formatted text. */
-    textFillCharacter?: string | undefined;
-    /** Raw General-format number fitted against the actual render width. */
-    fitNumberValue?: number | undefined;
-    stroke?: string | undefined;
-    strokeWidth?: number | undefined;
-    lineDash?: number[] | undefined;
-    cornerRadius?: [number, number, number, number] | undefined;
-    horizontalAlign?: SheetHorizontalAlignment | undefined;
-    verticalAlign?: SheetVerticalAlignment | undefined;
-    isEdit?: boolean | undefined;
-    /** Stable semantic ownership exposed by retained render targets. */
-    semanticOwner?: string | undefined;
-    /** Stable semantic role exposed by retained render targets. */
-    semanticRole?: string | undefined;
-    /**
-     * Optional world-coordinate clip applied by OverlayRenderStrategy.
-     * Overlay nodes normally render above sticky UI; this lets a visual stay
-     * within a host-defined content region instead (for example, a sheet
-     * selection must not draw over row/column headers).
-     */
-    overlayClipRect?: PositionRectProps | undefined;
-    /**
-     * Visual-only nodes do not participate in hit canvas.
-     *
-     * Background: `FixBoxNode.drawHit` fills the entire rect with random color for Hit Canvas lookup.
-     * But once visual-only nodes (such as selection strokes and header highlight backgrounds)
-     * enter the Hit Canvas,
-     * they can cover underlying cell hit colors and block click-through.
-     * Setting `skipHit: true` in properties makes `drawHit` skip directly.
-     */
-    skipHit?: boolean | undefined;
-    /**
-     * Business marker: true when selection represents a whole row or whole column range.
-     * Dirty render may use this to choose a different redraw shape.
-     */
-    shouldBeClipInDirtyRender?: boolean | undefined;
-};
-
-/** Shared spatial-index contract. The item shape is owned by each index. */
-declare abstract class Tree<T> {
-    /** DI token for resolving Tree. */
-    static readonly symbol: symbol;
-    /** The parent spatial node, or null at the root. */
-    parent: Tree<T> | null;
-    protected boundary: PositionRect<HexColor>;
-    /** The maximum number of entries retained by this spatial node. */
-    readonly capacity: number;
-    /** Creates a Tree instance. */
-    constructor(boundary: PositionRect<HexColor>, capacity: number);
-    /** Inserts a bounded entry into the spatial index. */
-    abstract insert(item: T): boolean;
-    /** Removes the value. */
-    abstract remove(item: T, predicate?: (rect: PositionRect<HexColor>) => boolean): boolean;
-    /** Clears state owned by Tree. */
-    abstract clear(): void;
-    /** Returns indexed entries whose boundaries intersect the supplied rectangle. */
-    abstract query(range: PositionRect<HexColor>): T[];
-    /** Returns the boundary. */
-    abstract getBoundary(): PositionRect<HexColor>;
-    /** Updates the indexed boundary after geometry changes. */
-    abstract updateBoundary(boundary: PositionRect<HexColor>): void;
-    /** Serializes this scene structure into diagnostic JSON. */
-    abstract toJSON?(): object;
-}
-
+/** Map from workbook sheet id to the host-selected sheet state payload. */
+type WorkbookSheetStateMap<SheetState = unknown> = Readonly<Record<WorkbookSheetId, SheetState>>;
 /**
- * Frame-scoped dirty-region tracker.
+ * Workbook state containing sheet metadata plus per-sheet state payloads.
  *
- * A scene mutation may replace several view extensions before the render pass starts.
- * Every affected region must therefore remain recorded until
- * DirtyRenderStrategy has consumed the frame.  In particular, node replacement
- * must never clear regions recorded by an earlier replacement in that frame.
- *
+ * `SheetState` is generic so this package stays independent from sheet, render,
+ * formula, and assembly packages.
  */
-declare class FrameDirtyTracker {
-    #private;
-    /** DI token for resolving FrameDirtyTracker. */
-    static readonly symbol: symbol;
-    /** Creates a FrameDirtyTracker instance. */
-    constructor(tree: Tree<PositionRect<HexColor>>);
-    /** Pending body damage must be consumed before reusing cached body pixels. */
-    get hasDamage(): boolean;
-    /** Records a region until the current dirty render pass finishes. */
-    mark(rect: PositionRect<HexColor>): void;
-    /**
-     * Frame-end full cleanup (called by DirtyRenderStrategy.render()).
-     * All items are removed regardless of generation.
-     */
-    clear(): void;
-    /** Returns dirty regions intersecting the supplied frame bounds. */
-    query(range: PositionRect<HexColor>): PositionRect<HexColor>[];
-    /** Returns the boundary. */
-    getBoundary(): PositionRect<HexColor>;
+interface WorkbookDocumentState<SheetState = unknown> {
+    /** Stable workbook id used by persistence and collaboration rooms. */
+    readonly id: WorkbookId;
+    /** Ordered sheet descriptors; array order is the persisted tab order. */
+    readonly sheets: readonly WorkbookSheetDescriptor[];
+    /** Per-sheet state payloads keyed by stable sheet id. */
+    readonly sheetStates: WorkbookSheetStateMap<SheetState>;
+    /** Extension-owned serializable metadata that does not affect core workbook semantics. */
+    readonly metadata?: Readonly<Record<string, unknown>>;
 }
+/** Input accepted by `createWorkbookDocumentState`. */
+interface CreateWorkbookDocumentStateInput<SheetState = unknown> {
+    /** Stable workbook id used by persistence and collaboration rooms. */
+    readonly id: WorkbookId;
+    /** Ordered sheet descriptors. */
+    readonly sheets: readonly WorkbookSheetDescriptor[];
+    /** Per-sheet state payloads keyed by sheet id. */
+    readonly sheetStates: WorkbookSheetStateMap<SheetState>;
+    /** Extension-owned serializable metadata copied onto the workbook state. */
+    readonly metadata?: Readonly<Record<string, unknown>>;
+}
+/** Input accepted by `addWorkbookSheet`. */
+interface AddWorkbookSheetInput<SheetState = unknown> {
+    /** Descriptor for the sheet being inserted. */
+    readonly sheet: WorkbookSheetDescriptor;
+    /** Initial state payload for the inserted sheet. */
+    readonly sheetState: SheetState;
+    /** Optional insertion index; defaults to appending after the current last sheet. */
+    readonly index?: number;
+}
+/** Qualified cell reference used by workbook-level formulas and dependency graphs. */
+interface WorkbookCellReference {
+    /** Stable sheet id containing the referenced cell. */
+    readonly sheetId: WorkbookSheetId;
+    /** Zero-based row index. */
+    readonly row: number;
+    /** Zero-based column index. */
+    readonly col: number;
+}
+/** Qualified rectangular range reference used by workbook-level formulas. */
+interface WorkbookRangeReference {
+    /** Stable sheet id containing the referenced range. */
+    readonly sheetId: WorkbookSheetId;
+    /** Zero-based top-left coordinate. */
+    readonly start: readonly [number, number];
+    /** Zero-based bottom-right coordinate. */
+    readonly end: readonly [number, number];
+}
+/** Parsed workbook formula reference bound to a stable sheet id. */
+interface ParsedWorkbookFormulaReference {
+    /** Stable sheet id resolved from the user-facing formula sheet name. */
+    readonly sheetId: WorkbookSheetId;
+    /** Normalized workbook range. Single-cell references use the same start and end coordinate. */
+    readonly range: WorkbookRangeReference;
+}
+/** Qualified whole-column range reference used by workbook-level formulas. */
+interface WorkbookColumnRangeReference {
+    /** Stable sheet id containing the referenced columns. */
+    readonly sheetId: WorkbookSheetId;
+    /** Zero-based start column index. */
+    readonly startCol: number;
+    /** Zero-based end column index. */
+    readonly endCol: number;
+}
+/** Qualified whole-row range reference used by workbook-level formulas. */
+interface WorkbookRowRangeReference {
+    /** Stable sheet id containing the referenced rows. */
+    readonly sheetId: WorkbookSheetId;
+    /** Zero-based start row index. */
+    readonly startRow: number;
+    /** Zero-based end row index. */
+    readonly endRow: number;
+}
+/** Any workbook-qualified formula reference supported by the workbook protocol. */
+type WorkbookFormulaReference = WorkbookCellReference | WorkbookRangeReference | WorkbookColumnRangeReference | WorkbookRowRangeReference;
 
-/** Semantic ownership metadata attached to drawing for retained targets and diagnostics. */
-interface RenderNodeSemantics {
-    /** Plugin or scene owner responsible for the drawn node. */
-    readonly owner?: string | undefined;
-    /** Semantic role of the drawn node, such as cell, header or overlay. */
-    readonly role?: string | undefined;
-}
-/** Pointer event shape shared by renderers without requiring host-native event types. */
-interface RenderPointerEvent {
-    /** Normalized button index: zero is the primary pointer button. */
-    readonly button?: number;
-    readonly clientX?: number;
-    readonly clientY?: number;
-    readonly offsetX: number;
-    readonly offsetY: number;
-    readonly detail?: number;
-    readonly target?: unknown;
-    readonly clickCount?: number;
-    readonly shiftKey?: boolean;
-    readonly metaKey?: boolean;
-    readonly ctrlKey?: boolean;
-    readonly altKey?: boolean;
-    preventDefault(): void;
-    stopPropagation(): void;
-}
-/** Opaque paint handles supplied by a concrete renderer. */
-type RenderGradient = object;
-/** Opaque pattern handles supplied by a concrete renderer. */
-type RenderPattern = object;
-type RenderPaint = string | RenderGradient | RenderPattern;
-type RenderImageSource = unknown;
-/** Logical direction of one homogeneous text run. */
-type RenderTextDirection = 'ltr' | 'rtl';
-interface RenderImageData {
-    readonly data: [number, number, number, number][];
-    readonly width: number;
-    readonly height: number;
-}
-/**
- * Host pointer event carrying offsets in view coordinates.
- *
- * Host adapters translate their native pointer event into the same offset
- * contract and optionally provide a normalized click count.
- */
-interface EventWithOffset extends RenderPointerEvent {
-    /** Consecutive click count normalized by host adapters when available. */
-    readonly clickCount?: number;
-}
-/**
- * Platform-neutral immediate-mode drawing contract used by render strategies.
- *
- * Concrete render targets implement this shape so scene nodes and strategies
- * can draw without depending on host-specific APIs.
- */
-declare abstract class RenderContext {
-    /** DI token for the primary visible render layer. */
-    static readonly symbol: symbol;
-    /** DI token for the scroll-optimization render layer. */
-    static readonly offScreenSymbol: symbol;
-    /** DI token for the hit-test render layer. */
-    static readonly hitSymbol: symbol;
-    /** Whether the target has received at least one draw operation. */
-    isDrawn: boolean;
-    /** Starts a new render frame when the target rebuilds its visual state. */
-    beginFrame(): void;
-    /** Whether the target must rebuild a complete visual frame instead of reusing a pixel cache. */
-    requiresFrameRebuild(): boolean;
-    /** Whether the target can apply a redraw to only its accumulated dirty regions. */
-    supportsDirtyRedraw(): boolean;
-    /** Whether an existing node must erase its prior output before it is redrawn. */
-    requiresExplicitNodeClear(): boolean;
-    /** Supports restoring clipped raster regions from the current body cache. */
-    supportsCachedOverlayRedraw(): boolean;
-    /** Resets the complete hit-test frame using the target's native lifecycle. */
-    resetHitFrame(width: number, height: number): void;
-    /** Marks subsequent drawing operations as belonging to one semantic scene node. */
-    beginNodeSemantics(_semantics: RenderNodeSemantics): void;
-    /** Ends the semantic scene-node boundary started by beginNodeSemantics. */
-    endNodeSemantics(): void;
-    /** Returns the native backing target owned by this render context. */
-    abstract getRenderTarget(): unknown;
-    /** Sets a host-visible attribute on the backing target. */
-    abstract setAttribute(name: string, value: string): void;
-    /** Reads a host-visible attribute from the backing target. */
-    abstract getAttribute(name: string): string;
-    /** Initializes target sizing and adapter-specific state. */
-    abstract initialize(scale?: number): void;
-    /** Resizes the backing render target to the host view's logical size and raster scale. */
-    abstract resize(width: number, height: number, scale?: number): void;
-    /** Logical view scale (distinct from device pixel ratio). */
-    abstract setViewScale(scale: number): void;
-    /** Returns the current logical view scale. */
-    abstract getViewScale(): number;
-    /** Raster units represented by one host-view unit for this context. */
-    abstract getRasterScale(): number;
-    /** Saves the current drawing state. */
-    abstract save(): void;
-    /** Restores the most recently saved drawing state. */
-    abstract restore(): void;
-    /** Returns the event root associated with this render context. */
-    abstract getRoot(): unknown;
-    /** Attaches a normalized event listener and returns an idempotent disposer. */
-    abstract addEventListener(type: string, callBack: (event: EventWithOffset) => void): () => void;
-    /** Attaches a click listener. */
-    abstract addClickEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Removes a click listener. */
-    abstract removeClickEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Attaches a pointer-press listener. */
-    abstract addMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Removes a pointer-press listener. */
-    abstract removeMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Attaches a pointer-move listener. */
-    abstract addMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Removes a pointer-move listener. */
-    abstract removeMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Attaches a pointer-release listener. */
-    abstract addMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Removes a pointer-release listener. */
-    abstract removeMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** Attaches a resize listener for host target size changes. */
-    abstract addResizeListener(callBack: () => void): void;
-    /** Removes the active resize listener, if any. */
-    abstract removeResizeListener(): void;
-    /** Begins a new path. */
-    abstract beginPath(): void;
-    /** Closes the active path. */
-    abstract closePath(): void;
-    /** Fills the active path with the current fill style. */
-    abstract fill(): void;
-    /** Strokes the active path with the current stroke style. */
-    abstract stroke(): void;
-    /** Adds a rectangle to the active path. */
-    abstract rect(x: number, y: number, width: number, height: number): void;
-    /** Clears a rectangle from the target. */
-    abstract clearRect(x: number, y: number, width: number, height: number): void;
-    /** Strokes a rectangle without requiring a separate path. */
-    abstract strokeRect(x: number, y: number, width: number, height: number): void;
-    /** Sets the current stroke line width. */
-    abstract setLineWidth(width: number): void;
-    /** Returns the current stroke line width. */
-    abstract getLineWidth(): number;
-    /** Returns the largest stroke width tracked for erase padding. */
-    abstract getMaxLineWidth(): number;
-    /** Sets the current line dash pattern. */
-    abstract setLineDash(segments: number[]): void;
-    /** Sets the current stroke style. */
-    abstract setStrokeStyle(strokeStyle: RenderPaint): void;
-    /** Sets the current fill style. */
-    abstract setFillStyle(fillStyle: RenderPaint): void;
-    /** Clips future drawing to the active path. */
-    abstract clip(): void;
-    /** Moves the active path cursor. */
-    abstract moveTo(x: number, y: number): void;
-    /** Adds a line from the current path cursor. */
-    abstract lineTo(x: number, y: number): void;
-    /** Sets the active platform-neutral font descriptor. */
-    abstract setFont(font: string): void;
-    /** Draws text at the given position. */
-    abstract fillText(text: string, x: number, y: number, maxWidth?: number, direction?: RenderTextDirection): void;
-    /** Measures text using the active font and returns normalized metrics. */
-    abstract measureText(text: string): {
-        width: number;
-        height: number;
-        fontAscent?: number;
-        fontDescent?: number;
-        fontLineGap?: number;
-    };
-    /** Reads raster pixels from the target. */
-    abstract getImageData(x: number, y: number, width: number, height: number): RenderImageData;
-    /** Writes raster pixels to the target. */
-    abstract putImageData(imageData: RenderImageData, x: number, y: number): void;
-    /** Draws an image at its natural size. */
-    abstract drawImage(image: RenderImageSource, x: number, y: number): void;
-    /** Draws an image into a destination rectangle. */
-    abstract drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number): void;
-    /** Draws a source image rectangle into a destination rectangle. */
-    abstract drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number, sx: number, sy: number, sWidth: number, sHeight: number): void;
-    /** Translates the current drawing transform. */
-    abstract translate(x: number, y: number): void;
-    /** Resets the current transform to the identity transform. */
-    abstract resetTransform(): void;
-    /** Replaces the current transform matrix. */
-    abstract setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
-    /** Creates a same-kind render context for an auxiliary render layer. */
-    abstract cloneNode(): RenderContext;
-    /** Creates a same-kind render context configured for hit testing. */
-    abstract createHitNode(): RenderContext;
-}
+/** Creates a validated workbook state using array order as the sheet tab order. */
+declare function createWorkbookDocumentState<SheetState = unknown>(input: CreateWorkbookDocumentStateInput<SheetState>): WorkbookDocumentState<SheetState>;
 
-/** Scroll offset snapshot published to render and coordinate subscribers. */
-interface ScrollManagerState {
-    /** Current horizontal scroll offset in world coordinates. */
-    x: number;
-    /** Current vertical scroll offset in world coordinates. */
-    y: number;
-    /** Horizontal input delta that produced the update. */
-    deltaX: number;
-    /** Vertical input delta that produced the update. */
-    deltaY: number;
-}
-/** Callback notified whenever ScrollManager commits a new scroll state. */
-type ScrollSubscriber = (state: ScrollManagerState) => void;
-/** Platform adapter that connects a scroll event source to ScrollManager. */
-type ScrollPublisher = (manager: ScrollManager, updateState: (newState: ScrollManagerState) => void) => () => void;
-/** Owns viewport scroll state and fans updates out to render subscribers. */
-declare class ScrollManager {
-    #private;
-    /** DI token for resolving the scroll manager. */
-    static readonly symbol: symbol;
-    /** Creates a scroll manager for a viewport of the given dimensions. */
-    constructor(width: number, height: number);
-    /** Closes direct viewport writes after the owning editor finishes restoration. */
-    enforceCommandBoundary(isExecuting: () => boolean): void;
-    /** Reserves publisher cleanup for the owning editor. */
-    enforceTeardownBoundary(ownerToken: object): void;
-    /** Returns the previous committed scroll state. */
-    getPreviousState(): ScrollManagerState | null;
-    /** Returns the viewport dimensions as `[width, height]`. */
-    getShape(): [number, number];
-    /** Returns the maximum logical scroll positions for platform adapters. */
-    getContentBoundary(): [number, number];
-    /** Updates viewport dimensions and clamps the current position without emitting a scroll render. */
-    resize(width: number, height: number): void;
-    /** Returns the current committed scroll state. */
-    getState(): ScrollManagerState;
-    /**
-     * Returns the scroll state that render strategies should use for viewport
-     * copy planning.
-     *
-     * `deltaX` and `deltaY` are computed from the last position marked as
-     * rendered to the current committed position. This keeps wheel scrolling and
-     * programmatic `scrollTo()` jumps on the same delta convention expected by
-     * `RasterCopyPlan`: previous minus current.
-     */
-    getRenderScrollState(): ScrollManagerState;
-    /** Returns whether the current scroll position has not yet been rendered. */
-    hasUnrenderedScroll(): boolean;
-    /** Marks the current committed scroll position as consumed by a render frame. */
-    markScrollStateRendered(): void;
-    /** Routes platform-originated viewport input through the host's action boundary. */
-    setInputUpdateExecutor(executor: (state: ScrollManagerState) => void): void;
-    /** Applies platform scroll data within the owning editor's command. */
-    applyInputScroll(state: ScrollManagerState): void;
-    /** Binds programmatic scroll requests to the owning editor's command bus. */
-    setScrollToExecutor(executor: (x: number, y: number) => void): void;
-    /** Requests an absolute scroll position through the owning editor. */
-    requestScrollTo(x: number, y: number): void;
-    /**
-     * Directly set the scroll position (x, y) in the manager's state.
-     *
-     * Useful for programmatic scroll jumps (e.g. "scroll to cell A1").
-     * For normal scroll events, use addPublisher + update() instead,
-     * which clamps the position to the content boundary.
-     */
-    setPosition(x: number, y: number): void;
-    /**
-     * Programmatically scroll to an absolute position, clamped to the content
-     * boundary, and notify all subscribers so the render pipeline re-draws.
-     */
-    scrollTo(x: number, y: number): void;
-    /**
-     * Set the content boundary for scroll clamping.
-     *
-     * @param maxWidth  Maximum scrollable x position (contentWidth - viewportWidth)
-     * @param maxHeight Maximum scrollable y position (contentHeight - viewportHeight)
-     *
-     * This should be called after initialization once the total sheet dimensions
-     * are known (e.g. by expandTreeBoundaryToSheetSize).
-     */
-    setContentBoundary(maxWidth: number, maxHeight: number): void;
-    /**
-     * Returns the viewport rectangle as (0, 0, width, height).
-     *
-     * The scroll position is NOT included in the returned rect.
-     * Consumers that need the world-coordinate viewport should construct
-     * their own rect using scrollState.x/y (available via getState()).
-     *
-     * Historically this method returned (state.x, state.y, width, height),
-     * but since ScrollManager.update() now clamps state.x/y in-place,
-     * including them caused double-offset bugs in render strategies that
-     * already add scrollState.x/y to compute world-coordinate query rects.
-     */
-    getPositionRect(): PositionRect<HexColor>;
-    /** Connects a scroll-event source and returns an idempotent disposer. */
-    addPublisher(publisher: ScrollPublisher): () => void;
-    /**
-     * Subscribes to scroll-state changes and returns an idempotent disposer.
-     * `prepend` is reserved for updates that must run before render strategies.
-     */
-    subscribeScroll(callback: ScrollSubscriber, prepend?: boolean): () => void;
-    /** Disconnects publishers and subscribers owned by this manager. */
-    destroy(ownerToken?: object): void;
-}
-
-/** Host-tunable parameters for Safari-style boundary resistance and return motion. */
-interface RubberBandConfig {
-    enabled: boolean;
-    /** Initial slope of the rubber-band curve. Lower values reduce sensitivity. */
-    resistance: number;
-    /** Fraction of touch resistance used for wheel input at a boundary. */
-    wheelResistanceScale?: number;
-    /** Wheel displacement limit as a multiple of the viewport size. */
-    wheelMaxViewportScale?: number;
-    /** Touch displacement limit in viewport pixels. */
-    maxOffset: number;
-    /** Default delay used when release is called without an explicit delay. */
-    returnDelay: number;
-    /** Spring mass used by the damped harmonic return motion. */
-    springMass: number;
-    /** Spring stiffness used by the damped harmonic return motion. */
-    springStiffness: number;
-    /** Viscous damping used by the damped harmonic return motion. */
-    springDamping: number;
-}
-
-/** Host-tunable direction-lock parameters for DOM scrolling gestures. */
-interface ScrollAxisLockConfig {
-    enabled: boolean;
-    /** Accumulated pixels required before selecting the dominant axis. */
-    activationThreshold: number;
-    /** Wheel silence in milliseconds that separates two gestures. */
-    wheelEndDelay: number;
-}
-
-/**
- * Base class for host scroll adapters.
- *
- * Concrete scrollers own platform scroll surfaces while ScrollManager owns the
- * platform-neutral viewport state.
- */
-declare abstract class Scroller {
-    /** DI token for resolving the active scroller adapter. */
-    static readonly symbol: symbol;
-    /** Configuration engine available to concrete scroller adapters. */
-    readonly configEngine: ConfigEngine;
-    /** DI token used by hosts that provide a scroller container. */
-    static readonly ContainerSymbol: symbol;
-    /** Constructs a scroller adapter. */
-    constructor();
-}
-
-/** Public contract for viewport/world/raster coordinate points. */
-interface CoordinatePoint$1 {
-    x: number;
-    y: number;
-}
-/** Single authority for host-view, world, and raster coordinate conversion. */
-declare class CoordinateTransformer {
-    #private;
-    /** DI token for resolving the host-neutral coordinate transformer. */
-    static readonly symbol: symbol;
-    /** Creates a CoordinateTransformer instance. */
-    constructor(scrollManager: ScrollManager, renderContext: RenderContext, hitRenderContext: RenderContext);
-    /** Converts a host-view point into world coordinates. */
-    viewToWorld(point: CoordinatePoint$1, scroll?: Pick<ScrollManagerState, 'x' | 'y'>): CoordinatePoint$1;
-    /** Converts a world point into host-view coordinates. */
-    worldToView(point: CoordinatePoint$1, scroll?: Pick<ScrollManagerState, 'x' | 'y'>): CoordinatePoint$1;
-    /** Converts a host-view point into raster coordinates for pixel reads. */
-    viewToRaster(point: CoordinatePoint$1): CoordinatePoint$1;
-    /** Returns the visible world rect. */
-    getVisibleWorldRect(): PositionRect<unknown>;
-}
-
-/** DataStorage public API. */
-declare abstract class DataStorage<U, T, S = Map<U, T>> {
-    /** DI token for resolving DataStorage. */
-    static readonly symbol: symbol;
-    protected data: S;
-    /** Creates a DataStorage instance. */
-    constructor(storage: S);
-    /** Returns the value. */
-    abstract get(key: U): T | undefined;
-    /** Updates the value. */
-    abstract set(key: U, value: T): void;
-    /** Deletes the requested entry. */
-    abstract delete(key: U): void;
-}
-
-/**
- * Clip region passed to `drawScene`.
- * - `PositionRect<HexColor>` — axis-aligned rectangle clip (common case).
- * - `Point[]` — arbitrary polygon clip; each element is an `[x, y]` vertex.
- */
-type ClipRegion = PositionRect<HexColor> | Point[];
-
-/**
- * Abstract base class for all nodes in the render tree.
- * Handles geometry, appearance, event management, and hierarchical relationships.
- */
-declare abstract class Node<T extends NodeProperties> extends EventListener<string> {
-    #private;
-    /** Render and event ordering depth for Node. */
-    depth: number;
-    /** Whether this node remains fixed while its scroll container moves. */
-    sticky: boolean;
-    /** Unique random color key used for hit detection. */
-    readonly randomColorKey: HitColorKey | null;
-    /** Stable key used by SceneGraph, DataStorage and spatial indexes. */
-    readonly nodeKey: RenderNodeKey;
-    /** Parent node's stable render key, used for tree relationships. */
-    parentKey: RenderNodeKey | null;
-    /** Keys of direct child nodes registered via add(), used for recursive cleanup. */
-    readonly childKeys: RenderNodeKey[];
-    /** Name of the node, defaults to the class name. */
-    name: string;
-    /** Visual and geometric properties of the node. */
-    properties: Partial<T>;
-    /** Rectangle representing the node's position and size. */
-    readonly positionRect: PositionRect<RenderNodeKey>;
-    /** Editor-local configuration for this node's owning scene graph. */
-    get configEngine(): ConfigEngine;
-    /**
-     * Constructs a new Node<T> instance with specified properties and position.
-     * Updates the boundary in the positionRectStorage if necessary.
-     * @param props - Partial properties and position for initialization.
-     */
-    constructor(positionRect?: PositionRectProps, props?: Partial<T>, runtime?: Container$1);
-    /** Binds this node tree to the editor-local services owned by one SceneGraph. */
-    bindRuntime(container: Container$1): void;
-    /** Hook for subclasses that need editor-local services after scene attachment. */
-    protected onRuntimeBound(): void;
-    /** Resolves one service from this node's editor-local runtime. */
-    protected resolveRuntime<Service>(identifier: string | symbol): Service;
-    /**
-     * Provides access to the node data storage for hit detection and lookup.
-     */
-    protected get dataStorage(): DataStorage<string, Node<T>, Map<string, Node<T>>>;
-    /** Provides access to hit-canvas color lookup storage. */
-    protected get hitColorRegistry(): HitColorRegistry;
-    /**
-     * Provides access to the spatial tree for position-based queries.
-     */
-    protected get positionRectStorage(): Tree<PositionRect<string>>;
-    /**
-     * Adds one or more child nodes to this node.
-     * Registers the child in the data storage and spatial tree.
-     * @param child - The child node to add.
-     * @returns The current node (for chaining).
-     */
-    add(child: Node<T>): Node<T>;
-    /** Adds multiple child nodes and returns this node for chaining. */
-    add(children: Node<T>[]): Node<T>;
-    /** Marks this node tree as sticky and applies the supplied affix axes to every descendant. */
-    setStickyTree(sticky: boolean, affix?: Pick<NodeProperties, 'top' | 'left'>): this;
-    /**
-     * Disposes this node and all of its descendants recursively.
-     * Removes nodes from DataStorage and positionRectStorage, and releases their hit color keys.
-     */
-    dispose(): void;
-    /** Detaches disposed children from both parent indexes in one pass. */
-    protected detachChildKeys(keys: ReadonlySet<RenderNodeKey>): void;
-    /** Hook for subclasses to release resources when removed with a parent node. */
-    protected onDisposed(): void;
-    /**
-     * Removes a child node from this node and disposes its entire subtree.
-     */
-    removeChild(child: Node<T>): void;
-    /** Clears state owned by Node. */
-    abstract clear(context: RenderContext): void;
-    /**
-     * Queries all nodes within a given rectangular range.
-     * @param range - The rectangle to query.
-     * @returns An array of nodes found within the range.
-     */
-    query(range: PositionRect<HexColor>): Node<T>[];
-    /** Gets the x-coordinate of the node. */
-    get x(): number;
-    /** Gets the y-coordinate of the node. */
-    get y(): number;
-    /** Gets the width of the node. */
-    get width(): number;
-    /** Gets the height of the node. */
-    get height(): number;
-    /** The upper boundary of this node in parent coordinates. */
-    get top(): T["top"] | undefined;
-    /** The lower boundary of this node in parent coordinates. */
-    get bottom(): T["bottom"] | undefined;
-    /** The left boundary of this node in parent coordinates. */
-    get left(): T["left"] | undefined;
-    /** The right boundary of this node in parent coordinates. */
-    get right(): T["right"] | undefined;
-    /** Horizontal alignment used when positioning this node. */
-    get horizontalAlign(): T["horizontalAlign"] | undefined;
-    /** Vertical alignment used when positioning this node. */
-    get verticalAlign(): T["verticalAlign"] | undefined;
-    /** Gets or sets the stroke color of the node. */
-    get stroke(): string;
-    /** Stroke width used when painting this node. */
-    get strokeWidth(): number;
-    /** Dash pattern used when stroking this node. */
-    get lineDash(): number[] | undefined;
-    /** Gets or sets the fill color of the node. */
-    get fill(): string;
-    /** Fills the current path or exposes the node fill paint, depending on the render contract. */
-    set fill(value: string);
-    /**
-     * Adds an event listener for the specified event type.
-     * @param type - The event type to listen for.
-     * @param handler - The function to handle the event.
-     */
-    addEventListener(type: string, handler: Function): void;
-    /**
-     * Removes an event listener for the specified event type.
-     * @param type - The event type to remove.
-     */
-    removeEventListener(type: string): void;
-    /**
-     * Draws the node in both the scene and hit detection contexts.
-     * @param sceneContext - The context for scene rendering.
-     * @param hitContext - The context for hit detection rendering.
-     */
-    draw(sceneContext: RenderContext, hitContext: RenderContext): void;
-    /**
-     * Abstract method to draw the node's scene representation.
-     * Must be implemented by subclasses.
-     * @param context - The rendering context.
-     * @param clipRegion - Optional clipping region: a `PositionRect` for axis-aligned rectangular clip,
-     *                     or a `Point[]` polygon (array of `[x, y]` vertices) for arbitrary shape clip.
-     */
-    abstract drawScene(context: RenderContext, clipRegion?: ClipRegion): void;
-    /**
-     * Abstract method to draw the node's hit detection representation.
-     * Must be implemented by subclasses.
-     * @param context - The rendering context.
-     */
-    abstract drawHit(context: RenderContext): void;
-    /**
-     * Converts the node and its properties to a JSON object.
-     * Can be extended to recursively serialize children.
-     */
-    toJSON(): {};
-    /**
-     * Finds a node by its random color key.
-     * @param key - The random color key to search for.
-     * @returns The node if found, otherwise null.
-     */
-    getNodeByRandomColorKey(key: HitColorKey): Node<T> | null;
-    /**
-     * Finds a node by its stable render-node key.
-     * @param key - The stable render node key.
-     * @returns The node if found, otherwise null.
-     */
-    getNodeByNodeKey(key: RenderNodeKey): Node<T> | null;
-    /** Emits a warning through this node's editor-local platform when available. */
-    protected warnThroughPlatform(message: string, ...details: unknown[]): void;
-}
-
-/** Maps hit-canvas color keys back to render nodes. */
-declare class HitColorRegistry {
-    #private;
-    /** DI token for resolving the hit-color registry. */
-    static readonly symbol: symbol;
-    /** Registers a node for hit-canvas color lookup. */
-    register<T extends NodeProperties>(key: HitColorKey, node: Node<T>): void;
-    /** Resolves the node currently associated with a hit-canvas color key. */
-    get<T extends NodeProperties>(key: HitColorKey): Node<T> | undefined;
-    /** Removes a hit-canvas color key mapping. */
-    delete(key: HitColorKey): void;
-    /** Clears all registered hit-color mappings. */
-    clear(): void;
-}
-
-/**
- * Editor-local scene tree assembled from plugin-owned render nodes.
- *
- * Each plugin registers its top-level nodes under a stable key. Replacing or
- * reconciling those nodes updates the tree and marks affected regions dirty;
- * the render engine then paints the current tree. Stable node keys allow
- * retained nodes to survive an update when their geometry has not changed.
- */
-declare class SceneGraph<T extends NodeProperties> extends Node<T> {
-    #private;
-    /** DI token for resolving the scene graph. */
-    static readonly symbol: symbol;
-    /** Creates a scene graph bound to one editor-local DI runtime. */
-    constructor(container: Container$1);
-    /** Returns the currently attached top-level nodes of one contribution. */
-    getPluginNodes(key: string): Node<T>[];
-    /**
-     * Replaces all scene nodes owned by one plugin.
-     * @param pluginKeyString - Stable plugin key.
-     * @param node - Node or nodes produced by the plugin render method.
-     */
-    addPluginNode(pluginKeyString: string, node: Node<T> | Node<T>[], options?: {
-        readonly markDirty?: boolean;
-    }): void;
-    /** Updates a scrolling viewport, preserving exactly the nodes returned by identity. */
-    updateViewportNodes(pluginKey: string, nodes: readonly Node<T>[]): void;
-    /**
-     * Reconciles one plugin's top-level nodes by stable node key.
-     *
-     * Existing nodes with keys that are still present can be retained, new keys
-     * are inserted, and keys no longer returned by the plugin are removed. This
-     * is the block-level retained path used by virtualized document rendering.
-     */
-    reconcilePluginNodes(pluginKeyString: string, node: Node<T> | Node<T>[], options?: {
-        readonly markDirty?: boolean;
-        readonly retainExisting?: boolean;
-        readonly updateRetainedGeometry?: boolean;
-        readonly replaceRetainedKeys?: ReadonlySet<RenderNodeKey>;
-        readonly replaceRetainedGeometryChanged?: boolean;
-    }): void;
-    /**
-     * Marks and removes all existing top-level nodes owned by one plugin.
-     * @param pluginKeyString - Stable plugin key.
-     */
-    markRemovePluginNode(pluginKeyString: string, options?: {
-        readonly markDirty?: boolean;
-    }): void;
-    /** SceneGraph is a root container and is not drawn directly. */
-    drawScene(context: RenderContext): void;
-    /** SceneGraph is a root container and is not drawn into the hit layer directly. */
-    drawHit(context: RenderContext): void;
-    /** SceneGraph is cleared through strategy-owned dirty regions. */
-    clear(context: RenderContext): void;
-}
-
-/** Direction of a shaped text run in logical document order. */
-type TextShapeDirection = RenderTextDirection;
-/** OpenType feature value accepted by a text-shaper adapter. */
-type TextShapeFeatureValue = boolean | number;
-/** Input passed to a text-shaper implementation. Offsets are UTF-16 offsets. */
-interface TextShapeInput {
-    readonly text: string;
-    /** Font descriptor understood by the selected shaping implementation. */
-    readonly font: string;
-    readonly direction?: TextShapeDirection;
-    /** ISO/BCP language tag, when known. */
-    readonly language?: string;
-    /** OpenType script tag, when known. */
-    readonly script?: string;
-    /** Explicit OpenType feature settings, for example `{ liga: true, kern: true }`. */
-    readonly features?: Readonly<Record<string, TextShapeFeatureValue>>;
-    /** Variation-axis values for variable fonts, keyed by four-character axis tag. */
-    readonly variations?: Readonly<Record<string, number>>;
-}
-/** One positioned glyph returned by a text-shaping implementation. */
-interface ShapedGlyph {
-    readonly glyphId: number;
-    /** UTF-16 offset of the source text cluster represented by this glyph. */
-    readonly cluster: number;
-    readonly xAdvance: number;
-    readonly yAdvance: number;
-    readonly xOffset: number;
-    readonly yOffset: number;
-}
-/** Mapping between source text and the glyph range generated for it. */
-interface ShapedTextCluster {
-    readonly textStart: number;
-    readonly textEnd: number;
-    readonly glyphStart: number;
-    readonly glyphEnd: number;
-}
-/** A logical caret boundary produced by the shaping implementation. */
-interface ShapedCaretStop {
-    /** UTF-16 source-text offset for this caret boundary. */
-    readonly textOffset: number;
-    /** Advance position in the shaped run's logical direction. */
-    readonly x: number;
-}
-/** Engine-neutral result of shaping one homogeneous text run. */
-interface TextShapeResult {
-    readonly glyphs: readonly ShapedGlyph[];
-    readonly clusters: readonly ShapedTextCluster[];
-    readonly caretStops: readonly ShapedCaretStop[];
-    /** Total horizontal advance of the shaped run. */
-    readonly width: number;
-    /** Total vertical advance, normally zero for horizontal text. */
-    readonly height: number;
-    readonly fontAscent?: number;
-    readonly fontDescent?: number;
-    readonly fontLineGap?: number;
-}
-
-/** Input shape passed from the base class to a concrete text-shaper adapter. */
-type NormalizedTextShapeInput = Required<TextShapeInput>;
-
-/**
- * Abstract adapter boundary for HarfBuzz, Skia, browser-native, or platform
- * text-shaping implementations.
- *
- * Concrete adapters translate the normalized request to their shaping library
- * and return engine-neutral glyph/cluster data.
- */
-declare abstract class TextShaper {
-    #private;
-    /** DI token for resolving the editor-local text-shaper provider. */
-    static readonly symbol: symbol;
-    /** Shapes one homogeneous text run, reusing an identical cached request. */
-    shape(input: TextShapeInput): TextShapeResult;
-    /** Clears all cached shaping results owned by this adapter. */
-    clearCache(): void;
-    /** Shapes one normalized request through the concrete engine adapter. */
-    protected abstract shapeText(input: NormalizedTextShapeInput): TextShapeResult;
-}
-
-/**
- * Base abstraction for all render strategies.
- *
- * A render strategy encapsulates one rendering concern (screen layer, hit layer,
- * sticky overlays, dirty-region redraw, etc.) and shares a common life-cycle:
- *
- * 1. Receive scroll updates from {@link ScrollManager}.
- * 2. Derive absolute scroll position and frame delta.
- * 3. Trigger strategy-specific rendering.
- * 4. Persist previous scroll state for the next frame comparison.
- *
- * Subclasses only need to implement how they render, which context they expose,
- * and how they perform coordinate-based node lookup for their layer.
- *
- * @template T Node property shape used by this strategy.
- */
-declare abstract class RenderStrategy<T extends NodeProperties> {
-    readonly renderContext: RenderContext;
-    readonly offScreenRenderContext: RenderContext;
-    readonly hitRenderContext: RenderContext;
-    readonly scrollManager: ScrollManager;
-    readonly stage: SceneGraph<T>;
-    readonly tree: Tree<PositionRect<HexColor>>;
-    readonly dirtyTree: FrameDirtyTracker;
-    /** Current absolute scroll state consumed by the strategy. */
-    protected scrollState: ScrollManagerState;
-    /** Previous frame scroll state used for delta and change detection. */
-    protected previousScrollState: ScrollManagerState;
-    /** Indicates whether at least one successful render has been completed. */
-    protected hasRendered: boolean;
-    /** Creates a RenderStrategy instance. */
-    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<T>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker);
-    /**
-     * Checks whether scroll coordinates changed since the previous frame.
-     */
-    protected get isScrollStateChanged(): boolean;
-    /**
-     * Shared scroll handler for all concrete strategies.
-     *
-     * The handler normalizes the next scroll position, clamps it to the renderable
-     * tree boundary, computes frame deltas, and then triggers rendering.
-     */
-    protected handleScroll(scrollManagerState: ScrollManagerState): void;
-    /** Subclasses may let another coordinator schedule their scroll redraw. */
-    protected shouldRenderOnScroll(): boolean;
-    /**
-     * Render contexts whose view scale is owned by this strategy.
-     *
-     * Strategies that introduce an additional layer can override this method
-     * and include its context. RenderStrategyManager de-duplicates shared
-     * contexts before applying a scale change.
-     */
-    getViewScaleContexts(): readonly RenderContext[];
-    /**
-     * Renders the target node tree according to the strategy semantics.
-     */
-    abstract render(node: Node<T>): void;
-    /**
-     * Returns the render context owned by this strategy.
-     */
-    abstract getContext(): RenderContext;
-    /**
-     * Resolves nodes around the provided coordinates for this strategy layer.
-     */
-    abstract getNodeByCoordinates(node: Node<T>, x: number, y: number): Node<T>[];
-}
-
-/**
- * Render strategy dedicated to event-layer integration.
- *
- * This strategy currently acts as a placeholder extension point. It shares the
- * same contract as all render strategies so event visualization can be added
- * later without changing orchestration code.
- *
- * @template NodeTypeProperties Node property shape used by the render tree.
- */
-declare class EventRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    /** DI token for resolving EventRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /**
-     * Executes event-layer rendering.
-     *
-     * Current implementation is intentionally a no-op.
-     */
-    render(node: Node<NodeTypeProperties>): void;
-    /**
-     * Returns the context used by this strategy.
-     */
-    getContext(): RenderContext;
-    /**
-     * Event-layer hit lookup is not implemented yet.
-     *
-     * @throws Error Always thrown until this API is implemented.
-     */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-}
-
-/**
- * Strategy for hit-testing rendering and coordinate-to-node lookup.
- *
- * The hit layer paints interactive nodes with unique colors on an off-screen
- * canvas. Pointer coordinates are then resolved by reading back pixel colors
- * and mapping them to scene nodes.
- *
- * @template NodeTypeProperties Node property shape used by the render tree.
- */
-declare class HitRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    #private;
-    protected readonly platform: Platform;
-    /** DI token for resolving HitRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /** Timer handle used to debounce hit-layer redraw requests. */
-    protected renderDebounceTimer: number | null;
-    /** Last node scheduled for debounce rendering. */
-    protected pendingNode: Node<NodeTypeProperties> | null;
-    /** Coalesces scroll-driven hit redraws to one per animation frame. */
-    protected scrollFrameHandle: number | null;
-    protected pendingScrollNode: Node<NodeTypeProperties> | null;
-    /** Creates a HitRenderStrategy instance. */
-    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<NodeTypeProperties>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker, platform: Platform);
-    /**
-     * Get all nodes at the given (x, y) coordinate by reading the hit-canvas pixel.
-     * @param node Root node to search from
-     * @param x X coordinate
-     * @param y Y coordinate
-     * @returns Array of nodes at the given coordinate
-     */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-    /**
-     * Debounced render entry. Only the last call within the delay will trigger rendering.
-     * @param node Node to render
-     * @param delay Debounce delay in ms
-     */
-    render(node: Node<NodeTypeProperties>, delay?: number): void;
-    /**
-     * Render the hit canvas immediately, bypassing the debounce timer.
-     *
-     * Used after viewport-culled plugins rebuild their scene nodes during scroll.
-     * Since new FixBoxNode instances get new random color keys, the hit canvas
-     * must be redrawn before the next click event. The normal debounced path
-     * would keep resetting the timer during continuous scrolling, leaving the
-     * hit canvas stale and clicks unresolvable.
-     */
-    renderImmediate(node: Node<NodeTypeProperties>): void;
-    /**
-     * Schedules a hit-layer refresh for the next frame.  Wheel events can be
-     * delivered many times per frame; only the newest rebuilt scene matters.
-     */
-    renderOnNextFrame(node: Node<NodeTypeProperties>): void;
-    /** Cancels deferred hit-layer work when the owning editor is destroyed. */
-    destroy(): void;
-    /**
-     * Ensures a pointer event never reads a hit layer from before the latest
-     * scroll-driven scene rebuild.  The normal path remains frame-coalesced;
-     * this only runs when the user interacts before that frame is delivered.
-     */
-    flushPendingScrollRender(): void;
-    /** Scroll redraws are coordinated by SearCoreSheet after it rebuilds culled nodes. */
-    protected shouldRenderOnScroll(): boolean;
-    /**
-     * Actually performs the hit-canvas rendering after debounce.
-     * @param node Node to render
-     */
-    debouncedRender(node: Node<NodeTypeProperties>): void;
-    /**
-     * Get the current rendering context.
-     * @returns RenderContext
-     */
-    getContext(): RenderContext;
-}
-
-/** Source and destination rectangles for one raster copy. */
-interface RasterCopyRect {
-    /** Source pixels inside the source render target, expressed in viewport coordinates. */
-    readonly source: PositionRectProps;
-    /** Destination pixels inside the destination render target, expressed in viewport coordinates. */
-    readonly destination: PositionRectProps;
-}
-
-interface BlockRasterCopyCandidate {
-    readonly source: PositionRectProps;
-    readonly destination: PositionRectProps;
-}
-interface BlockRasterCopyPlanInput {
-    readonly viewport: PositionRectProps;
-    readonly scrollState: Pick<ScrollManagerState, 'x' | 'y'>;
-    readonly clearWorldRects: readonly PositionRectProps[];
-    readonly copies: readonly BlockRasterCopyCandidate[];
-    readonly invalidWorldRects: readonly PositionRectProps[];
-}
-/** Raster-copy plan for layout shifts where unchanged blocks move within the viewport. */
-declare class BlockRasterCopyPlan {
-    readonly viewport: PositionRectProps;
-    readonly clearViewportRects: readonly PositionRect<HexColor>[];
-    readonly cacheToViewportCopies: readonly RasterCopyRect[];
-    readonly invalidWorldRects: readonly PositionRect<HexColor>[];
-    constructor(viewport: PositionRectProps, clearViewportRects: readonly PositionRect<HexColor>[], cacheToViewportCopies: readonly RasterCopyRect[], invalidWorldRects: readonly PositionRect<HexColor>[]);
-    static fromLayoutShift(input: BlockRasterCopyPlanInput): BlockRasterCopyPlan | null;
-}
-
-/**
- * Executes raster copies between render contexts with transform isolation.
- *
- * The executor owns the identity-transform save/restore wrapper used by Canvas
- * viewport copy paths. Retained targets can avoid this executor entirely by
- * selecting a full-frame rebuild through context capabilities.
- */
-declare class RasterCopyExecutor {
-    /** DI token for resolving RasterCopyExecutor. */
-    static readonly symbol: unique symbol;
-    /**
-     * Copies a rectangular pixel region from one render target into another.
-     *
-     * @param source Source render context.
-     * @param destination Destination render context.
-     * @param copy Source and destination rectangles in viewport coordinates.
-     */
-    copy(source: RenderContext, destination: RenderContext, copy: RasterCopyRect): void;
-    /**
-     * Copies the source target at its natural size to a viewport-space origin.
-     *
-     * This keeps initial off-screen cache priming compatible with existing Canvas
-     * behavior where the complete visible backing store is cloned after first
-     * paint.
-     *
-     * @param source Source render context.
-     * @param destination Destination render context.
-     * @param x Destination x-coordinate.
-     * @param y Destination y-coordinate.
-     */
-    copyNatural(source: RenderContext, destination: RenderContext, x?: number, y?: number): void;
-}
-
-/**
- * ScreenRenderStrategy handles rendering with an off-screen buffer to optimize scroll performance.
- * It minimizes redraws by copying unchanged regions and only re-rendering areas affected by scrolling.
- *
- * Rendering modes:
- * - First frame: full draw to screen, then clone into off-screen buffer.
- * - Stationary frame: restore the clean cached body before later passes composite overlays.
- * - Scroll frame: blit preserved region from off-screen, redraw only newly exposed strip,
- *   then sync back to off-screen.
- */
-type ScreenRenderFrameMode = 'rebuild' | 'full' | 'scroll' | 'block-copy';
-interface ScreenRenderStrategyRuntime<NodeTypeProperties extends NodeProperties> {
-    /** Returns the viewport-space rectangle covered by this screen layer. */
-    readonly getViewport?: () => PositionRect<HexColor>;
-    /** Returns the scroll state used for world queries and raster copy deltas. */
-    readonly getScrollState?: () => ScrollManagerState;
-    /** Returns whether the current scroll state requires a scroll-copy frame. */
-    readonly isScrollStateChanged?: (scrollState: ScrollManagerState) => boolean;
-    /** Forces a full visible body repaint even when the off-screen cache is ready. */
-    readonly forceFullRepaint?: () => boolean;
-    /** Returns whether this frame should rebuild a retained render target. */
-    readonly requiresFrameRebuild?: () => boolean;
-    /** Maps a viewport-space repaint rectangle to a world-space query rectangle. */
-    readonly toWorldRect?: (viewportRect: PositionRect<HexColor>, scrollState: ScrollManagerState) => PositionRect<HexColor>;
-    /** Returns screen-body nodes to draw for the supplied world-space rectangle. */
-    readonly queryNodes?: (root: Node<NodeTypeProperties>, worldRect: PositionRect<HexColor>) => readonly Node<NodeTypeProperties>[];
-    /** Draws already queried nodes into the visible render context. */
-    readonly drawNodes?: (input: {
-        readonly context: RenderContext;
-        readonly nodes: readonly Node<NodeTypeProperties>[];
-        readonly worldRect: PositionRect<HexColor>;
-        readonly scrollState: ScrollManagerState;
-    }) => void;
-    /** Consumes a pending block-copy plan for layout-shift frames, if the host has one. */
-    readonly consumeBlockRasterCopyPlan?: () => BlockRasterCopyPlan | null;
-    /** Called after a full, scroll, or rebuilt frame is rendered. */
-    readonly onFrameRendered?: (mode: ScreenRenderFrameMode) => void;
-}
-declare class ScreenRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    #private;
-    /** DI token for resolving ScreenRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /** Restores previously painted body pixels in visible viewport coordinates. */
-    restoreRegion(rect: PositionRect<HexColor>): void;
-    /** Creates a screen render strategy with injected render targets and copy executor. */
-    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<NodeTypeProperties>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker, rasterCopyExecutor: RasterCopyExecutor);
-    /** Configures host-specific viewport, query, and drawing semantics. */
-    configureRuntime(runtime: ScreenRenderStrategyRuntime<NodeTypeProperties>): void;
-    /**
-     * Renders the scene graph node using an off-screen buffer for efficient scrolling.
-     * @param node The root node to render.
-     */
-    render(node: Node<NodeTypeProperties>): void;
-    /** Lets SearCoreSheet batch scroll rendering with scene regeneration into one frame. */
-    protected shouldRenderOnScroll(): boolean;
-    /**
-     * Returns the current render context.
-     *
-     * The returned context targets the on-screen canvas.
-     */
-    getContext(): RenderContext;
-    /**
-     * Not implemented: Finds nodes at the given coordinates.
-     * @throws Error
-     */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-}
-
-/**
- * StickyRenderStrategy is responsible for rendering all StickyNode instances.
- * It should be used after the main render strategy to overlay sticky elements.
- */
-declare class StickyRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    #private;
-    /** DI token for resolving StickyRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /**
-     * Renders all StickyNode descendants of the given node.
-     * Sticky nodes are positioned according to their sticky logic (top/left).
-     * @param node The root node to search for StickyNode descendants.
-     */
-    render(node: Node<NodeTypeProperties>): void;
-    /** Lets SearCoreSheet paint sticky content after the batched base scroll frame. */
-    protected shouldRenderOnScroll(): boolean;
-    /**
-     * Returns the current render context.
-     */
-    getContext(): RenderContext;
-    /**
-     * Not implemented: Finds nodes at the given coordinates.
-     * @throws Error
-     */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-}
-
-/**
- * Render pass that paints editor overlays at the very end of the pipeline.
- *
- * This pass guarantees edit-mode visuals stay above sticky headers and any
- * other layers by drawing nodes with `isEdit` after StickyRenderStrategy.
- */
-declare class OverlayRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    #private;
-    /** DI token for resolving OverlayRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /** Renders OverlayRenderStrategy scene output. */
-    render(node: Node<NodeTypeProperties>): void;
-    /** Lets SearCoreSheet paint overlays after the batched base scroll frame. */
-    protected shouldRenderOnScroll(): boolean;
-    /** Returns the context. */
-    getContext(): RenderContext;
-    /** Returns the node by coordinates. */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-}
-
-/**
- * Registry and lookup manager for render strategies.
- *
- * The render engine uses this manager to compose a strategy pipeline by name.
- * Names can be string keys or symbols to avoid collisions in plugin scenarios.
- *
- * @template NodeTypeProperties Node property shape used by all strategies.
- */
-declare class RenderStrategyManager<NodeTypeProperties extends NodeProperties> {
-    #private;
-    /** DI token for resolving RenderStrategyManager. */
-    static readonly symbol: symbol;
-    /** Closes direct strategy and view-scale changes after Sheet startup. */
-    enforceCommandBoundary(isExecuting: () => boolean): void;
-    /**
-     * Registers or replaces a strategy under the provided key.
-     */
-    addStrategy(name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
-    /** Inserts a strategy immediately before an existing strategy. */
-    addStrategyBefore(reference: string | Symbol, name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
-    /** Inserts a strategy immediately after an existing strategy. */
-    addStrategyAfter(reference: string | Symbol, name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
-    /**
-     * Retrieves a strategy by key.
-     */
-    getStrategy(name: string | Symbol): RenderStrategy<NodeTypeProperties> | undefined;
-    /**
-     * Returns all currently registered strategies in insertion order.
-     */
-    getAllStrategy(): RenderStrategy<NodeTypeProperties>[];
-    /**
-     * Propagates view scale to every context contributed by registered
-     * strategies. Shared base/off-screen/hit contexts are updated once.
-     */
-    setViewScale(scale: number): void;
-}
-
-/**
- * Incremental renderer that redraws only dirty regions.
- *
- * It reads dirty rectangles from the registered dirty tracker, clears those
- * regions on both on-screen and off-screen contexts, redraws intersected nodes,
- * and finally resets the dirty tracker.
- *
- * @template NodeTypeProperties Node property shape used by the render tree.
- */
-declare class DirtyRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
-    /** DI token for resolving DirtyRenderStrategy. */
-    static readonly symbol: unique symbol;
-    /**
-     * Redraws all dirty regions for both render targets.
-     *
-     * Each dirty rect is processed atomically: clearRect followed immediately by
-     * redraw of intersecting nodes.  This guarantees that a later rect's clear
-     * can erase pixels re-painted by an earlier rect's redraw — critical for
-     * cases like cell-editor exit where the overflow area must stay clean
-     * despite the grid cell's TextNode redrawing overflow text into it.
-     */
-    render(node: Node<NodeTypeProperties>): void;
-    /** Composites cached decorations once inside the union of their visible damage. */
-    compositeViewportDamage(damage: readonly PositionRect<HexColor>[], composite: (regions: readonly PositionRect<HexColor>[]) => void): void;
-    /** Dirty work is consumed by the coordinated render frame, not by scroll events. */
-    protected shouldRenderOnScroll(): boolean;
-    /**
-     * Returns the screen render context used by this strategy.
-     */
-    getContext(): RenderContext;
-    /**
-     * Dirty strategy does not currently expose coordinate lookup.
-     *
-     * @throws Error Always thrown until this API is implemented.
-     */
-    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
-}
-
-/** Base registry for event names supported by one host event adapter. */
-declare abstract class EventRegistrar {
-    #private;
-    /** DI token for resolving the event registrar. */
-    static readonly symbol: symbol;
-    /** Normalized event names currently registered for dispatch. */
-    registeredEvents: string[];
-    /** Publishes a read-only event-name view after editor assembly. */
-    enforceCommandBoundary(assertWrite: () => void): void;
-    /**
-     * Registers an event name after normalizing platform casing.
-     * @param eventKey - Event name requested by a plugin.
-     */
-    register(eventKey: string): void;
-    /**
-     * Removes a registered event name.
-     * @param eventKey - Event name requested by a plugin.
-     */
-    unregister(eventKey: string): void;
-}
-
-/** Plugin event payload enriched with hit-tested scene target. */
-interface EventWithOffsetAndTarget<NodeTypeProperties extends NodeProperties> {
-    /** Original host event emitted by the render context. */
-    origin: EventWithOffset;
-    /** Topmost scene node hit by the event, or null when empty. */
-    target: Node<NodeTypeProperties> | null;
-    /** Consecutive click count for this pointer activation, when known. */
-    clickCount?: number;
-}
-/** Coordinates render-context events, hit testing and plugin event dispatch. */
-declare class EventEngine<NodeTypeProperties extends NodeProperties> extends EventListener<string> {
-    #private;
-    readonly scrollManager: ScrollManager;
-    readonly renderContext: RenderContext;
-    readonly stageNode: SceneGraph<NodeTypeProperties>;
-    readonly configEngine: ConfigEngine;
-    readonly eventRenderStrategy: EventRenderStrategy<NodeTypeProperties>;
-    readonly hitRenderStrategy: HitRenderStrategy<NodeTypeProperties>;
-    readonly eventRegistrar: EventRegistrar;
-    /** DI token for resolving the event engine. */
-    static readonly symbol: symbol;
-    /** Creates the event engine and installs built-in event strategies. */
-    constructor(scrollManager: ScrollManager, renderContext: RenderContext, stageNode: SceneGraph<NodeTypeProperties>, configEngine: ConfigEngine, eventRenderStrategy: EventRenderStrategy<NodeTypeProperties>, hitRenderStrategy: HitRenderStrategy<NodeTypeProperties>, eventRegistrar: EventRegistrar, coordinates: CoordinateTransformer);
-    /** Registers built-in strategies and attaches render-context listeners. */
-    initialize(): void;
-    /** Registers a named render strategy used by event handling. */
-    addStrategy(name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
-    /** Returns a previously registered event render strategy. */
-    getStrategy(name: string | Symbol): RenderStrategy<NodeTypeProperties> | undefined;
-    /** Rebuilds the hit layer for the given scene graph. */
-    render(node: Node<NodeTypeProperties>): void;
-    /**
-     * Render the hit canvas immediately, bypassing the debounce timer.
-     *
-     * See HitRenderStrategy.renderImmediate() for details.
-     */
-    renderImmediate(node: Node<NodeTypeProperties>): void;
-    /** Coalesces scroll-driven hit refreshes to at most one per animation frame. */
-    renderHitOnNextFrame(node: Node<NodeTypeProperties>): void;
-    /** Attaches platform event listeners to the underlying render context. */
-    registerEventListenersToRenderContext(): void;
-    /** Resolves a screen point through the same hit layer used by pointer events. */
-    getNodeAtViewPoint(x: number, y: number): Node<NodeTypeProperties> | null;
-    /** Registers a plugin event handler for a normalized event key. */
-    registerEvent<Event>(eventKey: string, handler: (event: Event) => void): () => void;
-    /** Clears plugin handlers so a destroyed sheet cannot react to host events. */
-    destroy(ownerToken?: object): void;
-}
-
-/** Explicit presentation role; state owners cannot register as views accidentally. */
-declare const ViewExtensionRole: unique symbol;
-/** Optional presentation of state read through a host-owned view context. */
-interface ViewExtension<Context, Properties extends NodeProperties> {
-    /** Identifies this contribution as presentation rather than a document state owner. */
-    readonly [ViewExtensionRole]: true;
-    /** Stable identity used to register and dispose this contribution within one editor. */
-    readonly key: StateOwnerKey;
-    /** Orders scene contributions; native input follows view registration order. */
-    readonly depth?: number;
-    /** Enables diagnostics when presentation priorities collide. */
-    readonly warnOnDuplicateDepth?: boolean;
-    /** Sole state owners whose commits leave this view's retained nodes valid. */
-    readonly retainOnOwnerChange?: readonly StateOwnerKey[];
-    /** True while this contribution changes the painting of other retained views on commit. */
-    readonly invalidatesRetainedViews?: boolean;
-    /** Rectangular, viewport-bounded decorations composited over the cached body. */
-    readonly rectangularOverlay?: boolean;
-    /** Supplies display defaults before the first scene is constructed. */
-    registerConfig?(): Array<{
-        /** Stable identity used to register and dispose this contribution within one editor. */
-        key: StateOwnerKey /** Editor-local defaults and configuration contributions. */;
-        config: object;
-    }>;
-    /** Binds presentation services after every view contribution has been registered. */
-    initializeView?(context: Context): void;
-    /** Synchronizes view-local resources after a successful state publication and before painting. */
-    onCommit?(context: Context): void;
-    /** Releases this presentation and its native listeners without changing document state. */
-    destroyView?(): void;
-    /** Reads committed state and returns retained nodes for the current viewport. */
-    render?(context: Context, offset?: {
-        x: number;
-        y: number;
-    }): Node<Properties> | Node<Properties>[] | null;
-    /** Returns the next viewport scene, optionally reusing attached nodes on a pure scroll. */
-    renderScrolled?(context: Context, previous: readonly Node<Properties>[]): Node<Properties>[];
-    /** Computes view-local damage from committed changes when partial repainting is supported. */
-    dirtyRect?(context: Context, transaction: Transaction): PositionRect<unknown> | null | undefined;
-    /** Refreshes view-local geometry after the host viewport changes. */
-    onResize?(): void;
-    /** Receives viewport movement without modifying document content. */
-    onScroll?(state: ScrollManagerState): void;
-    /** Translates a click into typed commands; false consumes the event. */
-    onClick?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
-    /** Translates a double click into typed commands; false consumes the event. */
-    onDblClick?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
-    /** Begins a pointer gesture through typed commands; false consumes the event. */
-    onMouseDown?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
-    /** Updates a view-owned pointer gesture; false consumes the event. */
-    onMouseMove?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
-    /** Ends a view-owned pointer gesture and releases capture; false consumes the event. */
-    onMouseUp?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
-}
-
-/** Editor-local presentation registrations, independent of state-owner registration. */
-declare class ViewExtensionRegistry<Context, Properties extends NodeProperties> {
-    #private;
-    static readonly symbol: unique symbol;
-    /** Registers one presentation and returns its owned disposer. */
-    register(extension: ViewExtension<Context, Properties>): () => void;
-    /** Resolves a view identity without accessing a state plugin. */
-    get(key: StateOwnerKey): ViewExtension<Context, Properties> | undefined;
-    /** Removes one view together with its owned listeners and retained scene output. */
-    unregister(key: StateOwnerKey): void;
-    /** Lists presentation contributions without exposing business state owners. */
-    getAll(): readonly ViewExtension<Context, Properties>[];
-    /** Lets a scene consumer release retained nodes and input bindings on removal. */
-    subscribeRemovals(listener: (extension: ViewExtension<Context, Properties>) => void): () => void;
-    /** Visits view extensions in drawing order. */
-    forEach(visit: (extension: ViewExtension<Context, Properties>) => void): void;
-    /** Dispatch order follows registration so input controllers can consume events before selection. */
-    forEachInput(visit: (extension: ViewExtension<Context, Properties>) => void): void;
-    /** Releases every presentation, including listeners and renderer registrations. */
-    destroy(): void;
-}
-
-/** Presentation identity and local lifecycle guards, without document state or reducers. */
-declare abstract class ViewExtensionBase<Context, Properties extends NodeProperties> implements ViewExtension<Context, Properties> {
-    #private;
-    /** Identifies this contribution as presentation rather than a document state owner. */
-    readonly [ViewExtensionRole]: true;
-    /** Stable identity used to register and dispose this contribution within one editor. */
-    readonly key: StateOwnerKey;
-    /** Orders scene contributions; lower values are drawn first. */
-    readonly depth: number;
-    /** Enables diagnostics when presentation priorities collide. */
-    readonly warnOnDuplicateDepth: boolean;
-    protected constructor(key: StateOwnerKey);
-    /** Installs the editor's authority check for view-local commands and session restoration. */
-    enforceRuntimeWriteBoundary(assertWrite: () => void): void;
-    protected assertRuntimeWriteAllowed(): void;
-    protected hasRuntimeWriteBoundary(): boolean;
-    protected registerOwnedSessionState(registry: SessionStateRegistry, register: () => void): void;
-    /** Default display configuration contributions for this view. */
-    registerConfig(): Array<{
-        /** Stable identity used to register and dispose this contribution within one editor. */
-        key: StateOwnerKey /** Editor-local defaults and configuration contributions. */;
-        config: object;
-    }>;
-}
-
-/**
- * Base class for host input adapters.
- *
- * Input adapters bridge platform events into the shared EventListener contract
- * and expose explicit listener lifecycle methods for assembly teardown.
- */
-declare abstract class Input extends EventListener {
-    /** Starts listening to the host input source. */
-    abstract startListener(): void;
-    /** Stops listening to the host input source. */
-    abstract stopListener(): void;
-}
-
-/** A cut keeps its deletion deferred until the native clipboard accepted all supplied formats. */
-interface TextClipboardWritePlan {
-    readonly data: TextClipboardData;
-    commit(): void;
-}
-/** Optional native clipboard stream, independent from printable text and IME subscribers. */
-interface TextClipboardHandlers {
-    readonly onCopy?: () => TextClipboardData | null;
-    readonly onCut?: () => TextClipboardWritePlan | null;
-    readonly onPaste?: (data: TextClipboardData) => void;
-}
-
-/** Portable text and selection-deletion subscriptions. */
-interface TextInputHandlers {
-    /** Receives committed text and composition updates through one ordered stream. */
-    onTextInput?: (event: TextInputEvent) => void;
-    /** Receives a clipboard cut as deletion of the current selection. */
-    onDelete?: () => void;
-    /** Supplies selected text for a host-native cut event. */
-    onCut?: () => string | null;
-    /** Returns true when a host handles a native paste as a committed grid operation. */
-    onPaste?: (text: string) => boolean;
-}
-
-/** Routes host text and composition input through portable subscriptions. */
-declare class TextInput extends Input {
-    /** DI token for resolving TextInput. */
-    static readonly symbol: symbol;
-    /** Classifies text events within a typed input-action union. */
-    static isTextInput<T extends {
-        readonly kind: string;
-    }>(event: T): event is T & TextInputEvent;
-    /** Creates a TextInput instance. */
-    constructor();
-    /** Starts forwarding host text and composition events. */
-    startListener(): void;
-    /** Stops forwarding host text and composition events. */
-    stopListener(): void;
-    /** Subscribes to state changes and returns an idempotent disposer. */
-    subscribe(_handlers: TextInputHandlers): void;
-    /** Subscribes to optional host-native clipboard events and releases this contribution on teardown. */
-    subscribeClipboard(_handlers: TextClipboardHandlers): () => void;
-    /** Updates the position. */
-    setPosition(_x: number, _y: number): void;
-    /** Restores focus to the hidden host text-input surface. */
-    refocus(): void;
-}
-
-/**
- * Callbacks for all keyboard-shortcut / action-key events that the editor needs
- * to intercept. These are intentionally separate from text composition events
- * (which remain the responsibility of `TextInput`).
- */
-interface KeyboardRouterHandlers {
-    /** Optional rich-text Shift+Enter intent, independent of Sheet Enter navigation. */
-    onTextLineBreak?: () => void;
-    /** Text navigation after host platform key mapping; installed only by text editor views. */
-    onTextNavigation?: (intent: DocNavigationIntent) => void;
-    /** Semantic text deletion after host platform key mapping. */
-    onTextDelete?: (intent: DocDeleteIntent) => void;
-    /** Backspace / Delete key, with its deletion direction and word modifier. */
-    onDelete?: (direction?: 'backward' | 'forward', byWord?: boolean) => void;
-    /** Enter key – commit the current edit. */
-    onEnter?: (shiftKey: boolean, primaryModifier?: boolean) => void;
-    /** Enters editing while retaining the selected cell's content. */
-    onEdit?: () => void;
-    /** Escape key – cancel the current edit; return false to leave the key to the host. */
-    onEscape?: () => boolean | void;
-    /** Escape not handled by a focused host control; return true only when consumed. */
-    onUnhandledEscape?: () => boolean;
-    /** Cycles the reference at the formula caret through relative and absolute modes. */
-    onToggleReference?: () => void;
-    onArrowLeft?: (shiftKey: boolean, metaKey: boolean, altKey?: boolean) => void;
-    onArrowRight?: (shiftKey: boolean, metaKey: boolean, altKey?: boolean) => void;
-    onArrowUp?: (shiftKey: boolean, metaKey: boolean) => void;
-    onArrowDown?: (shiftKey: boolean, metaKey: boolean) => void;
-    /** Ctrl/Cmd + A – select all content in the editor. */
-    onSelectAll?: () => void;
-    /** Moves to the start of the active row, or sheet with a primary modifier. */
-    onHome?: (primaryModifier: boolean, shiftKey: boolean) => void;
-    /** Moves to the last occupied cell of the sheet. */
-    onEnd?: (shiftKey: boolean) => void;
-    /** Moves the active text caret to the end of its line while editing. */
-    onLineEnd?: (shiftKey: boolean) => void;
-    /** Moves the active selection by roughly one viewport. */
-    onPage?: (direction: -1 | 1, shiftKey: boolean) => void;
-    /** Moves the active selection and viewport horizontally by one page. */
-    onHorizontalPage?: (direction: -1 | 1, shiftKey: boolean) => void;
-    /** Selects the entire active row. */
-    onSelectRow?: () => void;
-    /** Selects the entire active column. */
-    onSelectColumn?: () => void;
-    /** Hides the selected rows or columns in a sheet host. */
-    onHideRows?: () => void;
-    onHideColumns?: () => void;
-    /** Opens the selected-cell deletion choices. */
-    onDeleteCells?: () => void;
-    /** Ctrl/Cmd + B - toggle bold text in the active rich-text editor. */
-    onToggleBold?: () => void;
-    /** Ctrl/Cmd + I - toggle italic text in the active rich-text editor. */
-    onToggleItalic?: () => void;
-    /** Ctrl/Cmd + U - toggle underlined text in the active rich-text editor. */
-    onToggleUnderline?: () => void;
-    /** Ctrl/Cmd + Shift + X - toggle strikethrough text in the active rich-text editor. */
-    onToggleStrikethrough?: () => void;
-    /** Ctrl/Cmd + C - copy the active sheet selection. */
-    onCopy?: () => void;
-    /** Ctrl/Cmd + X - cut the active sheet selection. */
-    onCut?: () => void;
-    /** Ctrl/Cmd + V - paste from the host clipboard. */
-    onPaste?: (valuesOnly: boolean) => void;
-    /** Ctrl/Cmd + D/R - fill the selection from its top row/left column. */
-    onFillDown?: () => void;
-    onFillRight?: () => void;
-    /** Ctrl+' copies the formula above the active cell exactly. */
-    onCopyFormulaAbove?: () => void;
-    /** Ctrl+; inserts the current date as a static cell value. */
-    onInsertCurrentDate?: () => boolean;
-    /** Cmd+; inserts the current time as a static cell value. */
-    onInsertCurrentTime?: () => boolean;
-    /** Tab / Shift+Tab - move the active sheet selection horizontally. */
-    onTab?: (shiftKey: boolean) => void;
-    /** Alt/Option + Enter – insert a line break (soft enter) inside the cell. */
-    onSoftEnter?: () => void;
-    onZoomIn?: () => void;
-    onZoomOut?: () => void;
-    onZoomReset?: () => void;
-    /** Ctrl/Cmd + Z - undo the latest sheet mutation. */
-    onUndo?: () => void;
-    /** Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y - redo the latest undone mutation. */
-    onRedo?: () => void;
-}
-/**
- * Abstract keyboard-shortcut router.
- *
- * Implementations intercept action keys (arrows, Enter, Escape, Backspace,
- * Ctrl+A/B/C/V/X and Tab) and dispatch them to the registered handlers.  Unlike `TextInput`,
- * implementations MUST work regardless of which DOM element currently holds
- * focus – this is the key contract that fixes the "Ctrl+A lost after clicking
- * canvas" problem.
- *
- * Lifecycle:
- *   `startListener()` – attach the listener for the editor instance.
- *   `stopListener()`  – detach it when the editor is destroyed.
- */
-declare abstract class KeyboardRouter extends Input {
-    /** DI token for resolving KeyboardRouter. */
-    static readonly symbol: symbol;
-    /** Installs handlers; implementations may return a disposer that restores the previous handlers. */
-    abstract subscribe(handlers: KeyboardRouterHandlers): void | (() => void);
-}
-
-/** Pointer position normalized to the editor render root's view coordinates. */
-interface PointerCapturePoint {
-    readonly view: {
-        readonly x: number;
-        readonly y: number;
-    };
-}
-/** Callbacks active for one host-wide pointer capture session. */
-interface PointerCaptureHandlers {
-    /** Receives pointer movement while capture is active. */
-    readonly onMove?: (event: PointerCapturePoint) => void;
-    /** Receives the release that ends the capture session. */
-    readonly onRelease: (event: PointerCapturePoint) => void;
-}
-/** Platform-neutral, editor-local host-wide pointer capture contract. */
-declare abstract class PointerCapture {
-    /** DI token for resolving the pointer capture adapter. */
-    static readonly symbol: symbol;
-    /** Starts one capture session and returns a disposer for that session. */
-    abstract start(handlers: PointerCaptureHandlers): () => void;
-    /** Stops the active session without invoking its release callback. */
-    abstract stop(): void;
-}
-
-/**
- * Rendering boundary between the editor's scene and a host render context.
- *
- * A concrete engine chooses strategies for painting, dirty regions, and cache
- * reuse. The core supplies scene nodes after state commits; callers can mark
- * affected regions, resize the target, or invalidate cached pixels before the
- * next render. The abstract class does not select a browser drawing API.
- */
-declare abstract class RenderEngine<NodeType extends NodeProperties> {
-    readonly scrollManager: ScrollManager;
-    readonly renderContext: RenderContext;
-    readonly configEngine: ConfigEngine;
-    readonly renderStrategyManager: RenderStrategyManager<NodeType>;
-    /** DI token for resolving RenderEngine. */
-    static readonly symbol: symbol;
-    /** Creates a RenderEngine instance. */
-    constructor(scrollManager: ScrollManager, renderContext: RenderContext, configEngine: ConfigEngine, renderStrategyManager: RenderStrategyManager<NodeType>);
-    /** Initializes RenderEngine. */
-    abstract initialize(): void;
-    /** Renders RenderEngine scene output. */
-    abstract render(node: Node<NodeType>): void;
-    /** Resizes the render target and invalidates dependent frame state. */
-    abstract resize(width: number, height: number, scale: number): void;
-    /** Updates the view scale. */
-    abstract setViewScale(scale: number): void;
-    /** Discard pixel-cache reuse before the next render. */
-    abstract invalidateScreenCache(): void;
-    /** Marks a region or the current scene for rendering on the next frame. */
-    abstract markDirty(rect: PositionRect<HexColor>): void;
-}
-
-/**
- * Well-known regions used by sheet cells and their interaction handlers.
- *
- * Keep this as a runtime value as well as a type so producers and consumers
- * share the same identifiers instead of duplicating string literals.
- */
-declare const CellRegion: {
-    readonly Grid: "grid";
-    readonly RowHeader: "row-header";
-    readonly ColumnHeader: "column-header";
-    readonly Corner: "corner";
-};
-/** Type contract for CellRegion. */
-type CellRegion = (typeof CellRegion)[keyof typeof CellRegion];
-/** Type contract for CellProperties. */
-type CellProperties<T = unknown> = NodeProperties & {
-    type: string | symbol;
-    region?: CellRegion;
-    value?: T;
-    /** Number-format projection contributed by the cell-format state owner. */
-    format?: unknown;
-    isEdit?: boolean;
-    startRowIndex?: number;
-    startColIndex?: number;
-    endRowIndex?: number;
-    endColIndex?: number;
-};
-/**
- * Cell construction context injected by callers such as SheetGridRender and
- * SheetResizePlugin. It lets Cell subclasses access external services on demand
- * and avoids caller-side type switches.
- *
- * Design principle: adding a cell type or external service should not require
- * callers to add if/else branches. Callers add the service to CellContext, and
- * the corresponding Cell subclass reads it.
- *
- * The current capabilities are explicit read-only rendering dependencies. Do
- * not pass a DI container or generic service locator into Cell; that would make
- * Cell implicitly depend on the entire application service graph.
- */
-interface CellContext {
-    /** Current cell row index (0-based); optional for non-grid cells. */
-    row?: number;
-    /** Current cell column index (0-based); optional for non-grid cells. */
-    col?: number;
-    /** Read-only access to derived formula results; optional when formulas are disabled. */
-    formulaResultProvider?: IFormulaResultProvider;
-    /** Read-only metadata for host-rendered formula links and images. */
-    formulaRichResultProvider?: IFormulaRichResultProvider;
-    /** Sheet-local defaults for formatting numbers and date/time serials. */
-    cellFormatLocale?: CellFormatLocale;
-}
-/** Base render node for a projected Sheet cell. */
-declare abstract class Cell<T extends NodeProperties> {
-    readonly data: T;
-    readonly positionRect: PositionRectProps;
-    readonly properties: T;
-    readonly context: CellContext;
-    /** Creates a Cell instance. */
-    constructor(data: T, positionRect: PositionRectProps, properties: T, context?: CellContext);
-    /** Renders Cell scene output. */
-    abstract render(): Node<T> | Node<T>[];
-    /**
-     * Returns this cell's plain-text representation for:
-     * - Automatic column-width and row-height measurement (SheetResizePlugin).
-     * - Non-rendering workflows such as copy/paste and find/replace.
-     *
-     * Each subclass implements its own semantics, so callers do not need type switches.
-     */
-    abstract getDisplayText(): string;
-}
-
-/** Factory contract for creating renderable cell/node instances by data type. */
-declare abstract class NodeFactory<NodeType> {
-    /** DI token for resolving the active node factory. */
-    static readonly symbol: symbol;
-    /**
-     * Creates a node instance for typed data.
-     * @param data - Persisted or rendering-only cell data.
-     * @param positionRect - Node bounds.
-     * @param properties - Render properties passed to the node.
-     * @param context - Optional cell rendering context.
-     * @returns Created node instance.
-     */
-    abstract create<DataType extends {
-        type: symbol;
-    }, Properties>(data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext): NodeType;
-    /**
-     * Registers a constructor for a cell or node type.
-     * @param type - Type identifier used by incoming data.
-     * @param ctor - Constructor used to create the node.
-     * @returns Disposer that restores the previous registration.
-     */
-    abstract register<DataType, Properties>(type: string | symbol, ctor: new (data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext) => NodeType): () => void;
-}
-
-/** Default NodeFactory implementation for sheet cells. */
-declare class SheetNodeFactory implements NodeFactory<Cell<CellProperties<unknown>>> {
-    #private;
-    /**
-     * Registers a cell constructor for one sheet cell type.
-     * @param type - Cell type identifier.
-     * @param ctor - Cell constructor used to create render cells.
-     * @returns Disposer that restores the previous constructor for this type.
-     */
-    register<DataType, Properties>(type: string | symbol, ctor: new (data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext) => Cell<CellProperties<unknown>>): () => void;
-    /**
-     * Creates a registered sheet cell instance.
-     * @param data - Cell data carrying a type identifier.
-     * @param positionRect - Cell bounds.
-     * @param properties - Render properties.
-     * @param context - Optional cell rendering context.
-     * @returns Created Cell instance.
-     */
-    create<DataType extends {
-        type: string | symbol;
-    }, Properties>(data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext): Cell<CellProperties<unknown>>;
-}
-
-/** Registry contract for mapping typed render inputs to scene nodes. */
-declare abstract class RendererRegistry<RegistryProperties extends NodeProperties> {
-    /** DI token for resolving the active renderer registry. */
-    static readonly symbol: symbol;
-    /**
-     * Registers a renderer function for one input type.
-     * @param type - Type identifier owned by the cell or feature domain.
-     * @param rendererFn - Function that converts input into scene nodes.
-     * @returns Disposer that removes or restores the registration.
-     */
-    abstract registerRenderer(type: unknown, rendererFn: (input: unknown) => Node<RegistryProperties> | Node<RegistryProperties>[]): () => void;
-    /**
-     * Renders a registered input.
-     * @param input - Input accepted by the concrete registry implementation.
-     * @returns Scene node or nodes produced by the registered renderer.
-     */
-    abstract render(input: unknown): Node<RegistryProperties> | Node<RegistryProperties>[];
-}
-
-/** Renderer registry for sheet cell instances. */
-declare class SheetRendererRegistry<RegistryProperties extends NodeProperties> extends RendererRegistry<RegistryProperties> {
-    #private;
-    /**
-     * Registers a renderer for one sheet cell type.
-     * @param type - Cell type identifier.
-     * @param rendererFn - Function that renders matching cell instances.
-     * @returns Disposer that restores the previous renderer.
-     */
-    registerRenderer(type: CellProperties['type'], rendererFn: <T extends CellProperties>(input: Cell<T>) => Node<RegistryProperties> | Node<RegistryProperties>[]): () => void;
-    /**
-     * Renders a cell through its registered renderer.
-     * @param input - Cell instance to render.
-     * @returns Scene node or nodes produced by the renderer.
-     */
-    render<T extends CellProperties>(input: Cell<T>): Node<RegistryProperties> | Node<RegistryProperties>[];
-}
-
-/** Coordinates cell projection and rendering for a Sheet frame. */
-declare class SheetRenderCoordinatorManager {
-    #private;
-    readonly nodeFactory: SheetNodeFactory;
-    readonly rendererRegistry: SheetRendererRegistry<CellProperties>;
-    /** DI token for resolving SheetRenderCoordinatorManager. */
-    static readonly symbol: symbol;
-    /** Creates a SheetRenderCoordinatorManager instance. */
-    constructor(nodeFactory: SheetNodeFactory, rendererRegistry: SheetRendererRegistry<CellProperties>, formulaResultProvider: IFormulaResultProvider, platform?: Platform | undefined, cellFormatLocaleProvider?: ICellFormatLocaleProvider, formulaRichResultProvider?: IFormulaRichResultProvider);
-    /** Registers the stored value validator. */
-    registerStoredValueValidator(type: CellProperties['type'], validator: (cell: CellProperties) => boolean): () => void;
-    /** Registers the type. */
-    registerType<DataType extends CellProperties<unknown>, U>(type: CellProperties['type'], ctor: new (data: DataType, positionRect: PositionRectProps, properties: U, context?: CellContext) => Cell<DataType>): () => void;
-    /** Registers the renderer. */
-    registerRenderer<T extends CellProperties>(type: T['type'], renderer: <U extends CellProperties>(cell: Cell<U>) => Node<CellProperties> | Node<CellProperties>[]): () => void;
-    /** Registers a cell constructor and its default `Cell.render()` adapter together. */
-    registerCell<DataType extends CellProperties<unknown>, U>(type: CellProperties['type'], ctor: new (data: DataType, positionRect: PositionRectProps, properties: U, context?: CellContext) => Cell<DataType>): () => void;
-    /** Creates the value. */
-    create<T extends CellProperties>(data: T, positionRect: PositionRectProps, properties: CellProperties, context?: CellContext): Cell<T> | undefined;
-    /** Builds the explicit, read-only context shared by render and measurement paths. */
-    createCellContext(row?: number, col?: number): CellContext;
-    /** Projects and renders one visible Sheet cell. */
-    renderCell<T extends CellProperties>(data: T, positionRect: PositionRectProps, properties: CellProperties, context?: CellContext): Node<CellProperties> | Node<CellProperties>[];
-    /** Renders SheetRenderCoordinatorManager scene output. */
-    render<T extends CellProperties>(cell: Cell<T>): Node<CellProperties> | Node<CellProperties>[];
-}
-
-/** Coordinates supplied to one visual reader for a rendered Sheet cell. */
-interface SheetCellVisualReadPosition {
-    readonly rowIndex: number;
-    readonly columnIndex: number;
-}
-/** Plugin-owned reader declaring exclusive ownership of base visual properties. */
-interface SheetCellVisualReader {
-    readonly id: string;
-    readonly properties: readonly (keyof CellProperties)[];
-    read(position: SheetCellVisualReadPosition): Readonly<Partial<CellProperties>>;
-}
-/**
- * Conditional visual overrides applied after base readers, lowest priority first.
- * Omitted or undefined properties preserve the previously composed value.
- * Readers at the same priority must declare disjoint property sets.
- */
-interface SheetCellVisualOverride extends SheetCellVisualReader {
-    readonly priority: number;
-}
-/** A rectangle positioned within a cell using fractions of its width and height. */
-type SheetCellVisualLayer = CellVisualLayer;
-/** One matched conditional rule; higher priority wins for overlapping properties and layer slots. */
-interface SheetCellConditionalVisual {
-    readonly id: string;
-    readonly priority: number;
-    readonly properties?: Readonly<Partial<CellProperties>>;
-    readonly layers?: readonly SheetCellVisualLayer[];
-}
-interface SheetCellConditionalVisualReader {
-    readonly id: string;
-    readonly properties: readonly (keyof CellProperties)[];
-    /** Reads the owner's current rule order after staged transactions commit. */
-    readHighestPriority?(): number;
-    read(position: SheetCellVisualReadPosition): readonly SheetCellConditionalVisual[];
-}
-
-/** Composes editor-local, plugin-owned visual properties for Sheet cells. */
-declare class SheetCellVisualReaderRegistry {
-    #private;
-    /** DI token for the editor-local registry. */
-    static readonly symbol: unique symbol;
-    /** Registers one reader and rejects duplicate ids or property ownership. */
-    register(reader: SheetCellVisualReader): () => void;
-    /** Registers explicit-priority overrides without acquiring base property ownership. */
-    registerOverride(reader: SheetCellVisualOverride): () => void;
-    /** Registers a rule source whose matches are composed across feature plugins. */
-    registerConditional(reader: SheetCellConditionalVisualReader): () => void;
-    /** Allocates an order after every registered conditional rule owner. */
-    nextConditionalPriority(): number;
-    /** Reads and combines every registered visual contribution for one cell. */
-    read(position: SheetCellVisualReadPosition): Partial<CellProperties>;
-    /** Composes base properties, matched rules and visual layers in one pass. */
-    readVisual(position: SheetCellVisualReadPosition): {
-        properties: Partial<CellProperties>;
-        layers: readonly SheetCellVisualLayer[];
-    };
-    /** Removes all editor-local reader registrations. */
-    destroy(): void;
-}
-
-/** A document node exchanged between a Sheet cell and an embedded editor. */
-type SheetDocumentNode = Schema;
-/** A rich-document snapshot owned by the Sheet cell boundary. */
-type SheetDocument = readonly SheetDocumentNode[];
-/** A point in Sheet or editor-local coordinates. */
-interface SheetEditorPoint {
-    readonly x: number;
-    readonly y: number;
-}
-/** A rectangle in Sheet or editor-local coordinates. */
-interface SheetEditorRect {
-    readonly x: number;
-    readonly y: number;
-    readonly width: number;
-    readonly height: number;
-}
-/**
- * Cell geometry supplied by Sheet. The editor uses these functions for hit
- * testing and drawing without knowing how the Sheet viewport is implemented.
- */
-interface SheetEditorGeometry {
-    readonly cellRect: SheetEditorRect;
-    readonly clipRect?: SheetEditorRect | undefined;
-    readonly toLocalPoint: (point: SheetEditorPoint) => SheetEditorPoint;
-    readonly toSheetPoint: (point: SheetEditorPoint) => SheetEditorPoint;
-    readonly containsPoint?: ((point: SheetEditorPoint) => boolean) | undefined;
-}
-/** Reads a cell document and commits a new document through the Sheet boundary. */
-interface SheetDocumentAccessor {
-    read(): SheetDocument;
-    commit(document: SheetDocument): void;
-}
-/** A cursor rectangle in editor-local coordinates. */
-interface SheetCursorState {
-    readonly rect: SheetEditorRect;
-    readonly visible?: boolean | undefined;
-}
-/** Current IME composition state in editor-local coordinates. */
-interface SheetCompositionState {
-    readonly active: boolean;
-    readonly text: string;
-    readonly rect?: SheetEditorRect | undefined;
-}
-/** Result of pointer hit testing against the embedded document. */
-interface SheetPointerHit {
-    readonly position?: SheetTextPosition | undefined;
-    readonly selection?: SheetTextSelection | undefined;
-    readonly target: 'text' | 'empty' | 'outside';
-}
-/** Pointer input normalized by the Sheet host. */
-interface SheetPointerInput extends SheetInputModifiers {
-    readonly type: 'pointerDown' | 'pointerMove' | 'pointerUp';
-    readonly point: SheetEditorPoint;
-    readonly buttons?: number | undefined;
-    readonly clickCount?: number | undefined;
-}
-/** A rectangle or semantic reason that should be redrawn by Sheet. */
-interface SheetEditorInvalidation {
-    readonly kind: 'content' | 'selection' | 'cursor' | 'composition' | 'geometry' | 'all';
-    readonly rects?: readonly SheetEditorRect[] | undefined;
-    readonly reason?: string | undefined;
-}
-/** State returned after a render or edit operation. */
-interface SheetRenderUpdate {
-    readonly needsRedraw: boolean;
-    readonly invalidation?: SheetEditorInvalidation | undefined;
-    readonly selection?: SheetTextSelection | undefined;
-    readonly cursor?: SheetCursorState | undefined;
-    readonly composition?: SheetCompositionState | undefined;
-    readonly contentSize?: {
-        readonly width: number;
-        readonly height: number;
-    } | undefined;
-}
-/** Context in which a Sheet cell editor renders and edits one cell document. */
-interface SheetEmbeddedEditorContext {
-    readonly renderContext: RenderContext;
-    /** Present in assembled Sheets to require command dispatch for edit-session mutations. */
-    readonly isCommandExecuting?: (() => boolean) | undefined;
-    /** Host-selected default font size for read-only Sheet cell rendering. */
-    readonly defaultFontSize?: number | undefined;
-    /** Host-selected default font family for read-only Sheet cell rendering. */
-    readonly defaultFontFamily?: string | undefined;
-    readonly geometry: SheetEditorGeometry;
-    readonly documentAccessor: SheetDocumentAccessor;
-    readonly invalidate?: ((invalidation: SheetEditorInvalidation) => void) | undefined;
-}
-
-/** Per-frame options for painting an active Sheet edit session. */
-interface SheetEditRenderOptions {
-    /** Whether the caret should be painted during this frame. */
-    readonly cursorVisible?: boolean | undefined;
-}
-/** A retained render session for one Sheet cell document. */
-interface SheetRenderSession {
-    /** Paints the current document into the supplied render target. */
-    render(renderContext?: RenderContext): SheetRenderUpdate;
-    hitTest(input: SheetPointerInput): SheetPointerHit | null;
-    dispose(): void;
-}
-/** An active editing session for one Sheet cell document. */
-interface SheetEditSession {
-    getDocument(): readonly SheetDocumentNode[];
-    getSelection(): SheetTextSelection | null;
-    getCursor(): SheetCursorState | null;
-    getComposition(): SheetCompositionState | null;
-    /** Paints the current edited document, selection, cursor and composition. */
-    render(renderContext?: RenderContext, options?: SheetEditRenderOptions): SheetRenderUpdate;
-    handleInput(input: SheetEditInput): SheetRenderUpdate;
-    handlePointer(input: SheetPointerInput): SheetRenderUpdate;
-    setSelection(selection: SheetTextSelection): SheetRenderUpdate;
-    setInlineStyle(update: SheetInlineStyleUpdate): SheetRenderUpdate;
-    commit(): readonly SheetDocumentNode[];
-    cancel(): void;
-    dispose(): void;
-}
-/**
- * Stable Sheet-facing embedded editor contract. Implementations own rich-text
- * layout, painting, selection, cursor and IME behavior behind this boundary.
- */
-interface SheetEmbeddedEditor {
-    /** Typed editor-local state and event observations exposed to the host. */
-    readonly observations: ObservationRegistry;
-    /** Pure formatting projection; applying it returns a new snapshot without changing editor state. */
-    readonly formatting?: {
-        capture(document: readonly SheetDocumentNode[]): Readonly<Record<string, unknown>>;
-        apply(document: readonly SheetDocumentNode[], format: Readonly<Record<string, unknown>>): SheetDocumentNode[];
-    };
-    /** Measures persisted rich text with its actual inline styles, without changing the edit session. */
-    measureUnwrapped?(document: readonly SheetDocumentNode[], font: string): {
-        width: number;
-        height: number;
-    };
-    initialize(context: SheetEmbeddedEditorContext): void;
-    createRenderSession(context: SheetEmbeddedEditorContext): SheetRenderSession;
-    createEditSession(context: SheetEmbeddedEditorContext, model?: DocEditModel): SheetEditSession;
-    /** Restricts runtime teardown to the owning Sheet editor when supported. */
-    bindTeardownToken?(token: object): void;
-    dispose(ownerToken?: object): void;
-}
-/** Static DI token for the Sheet-facing editor abstraction. */
-declare namespace SheetEmbeddedEditor {
-    const symbol: symbol;
-}
-
-/**
- * Concrete Sheet renderer composed from screen, dirty, sticky, and overlay passes.
- *
- * The passes run in that order so sticky headers survive dirty-region redraws
- * and overlays remain visible above cell content. Resizing or changing the
- * view scale invalidates retained screen pixels; the next render repaints
- * through the configured render contexts.
- */
-declare class SheetRenderEngine extends RenderEngine<CellProperties> {
-    #private;
-    readonly scrollManager: ScrollManager;
-    readonly renderContext: RenderContext;
-    readonly configEngine: ConfigEngine;
-    readonly renderCoordinatorManager: SheetRenderCoordinatorManager;
-    readonly renderStrategyManager: RenderStrategyManager<CellProperties>;
-    /** Creates a SheetRenderEngine instance. */
-    constructor(scrollManager: ScrollManager, renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, configEngine: ConfigEngine, renderCoordinatorManager: SheetRenderCoordinatorManager, renderStrategyManager: RenderStrategyManager<CellProperties>, screenRenderStrategy: ScreenRenderStrategy<CellProperties>, dirtyRenderStrategy: DirtyRenderStrategy<CellProperties>, stickyRenderStrategy: StickyRenderStrategy<CellProperties>, overlayRenderStrategy: OverlayRenderStrategy<CellProperties>);
-    /** Initializes SheetRenderEngine. */
-    initialize(): void;
-    /** Handles the scroll lifecycle event. */
-    onScroll(scrollManagerState: ScrollManagerState): void;
-    /** Handles the click lifecycle event. */
-    onClick(): void;
-    /** Returns the stage. */
-    getStage(): void;
-    /** Returns the layer. */
-    getLayer(): void;
-    /** Marks a region or the current scene for rendering on the next frame. */
-    markDirty(rect: PositionRect<HexColor>): void;
-    /** Renders SheetRenderEngine scene output. */
-    render(node: Node<CellProperties>): void;
-    /** Whether only the final sticky and edit layers need to be recomposited. */
-    canRestoreOverlay(): boolean;
-    /** Composites all decorations once, clipped to the union of damaged viewport rectangles. */
-    renderOverlay(node: Node<CellProperties>, damage: readonly PositionRect<HexColor>[]): void;
-    /** Resizes every canvas layer and invalidates scroll optimization buffers. */
-    resize(width: number, height: number, scale: number): void;
-    /** Updates the view scale. */
-    setViewScale(scale: number): void;
-    /** Drops retained screen content so the next frame repaints it. */
-    invalidateScreenCache(): void;
-    /** Applies a transaction to SheetRenderEngine state. */
-    apply(operations: MatrixOTOperation<number>[]): void;
+/** Workbook access to independently owned Sheet command/query/subscription protocols. */
+interface WorkbookSheetClientsApi {
+    getActiveId(): WorkbookSheetId;
+    getActiveClient(): SheetCommandClient;
+    getClient(sheetId: WorkbookSheetId): SheetCommandClient | null;
 }
 
 interface CellFormatMatrixData {
@@ -6927,6 +4737,9 @@ declare class VerticalAlignmentMatrix extends CSRMatrix<string> {
     /** Stores an explicit non-default override, or removes it for centered alignment. */
     addItem(row: number, col: number, value: string): this;
 }
+
+/** Type contract for HexColor. */
+type HexColor = `#${string}`;
 
 /** A persisted cell fill color represented as a CSS-compatible hexadecimal color. */
 type SheetCellFill = HexColor;
@@ -7529,6 +5342,9 @@ declare class DocumentStateCodecRegistry<TState> {
 /** Deserializes one Sheet document state through registered state-owner codecs. */
 declare function deserializeSheetDocumentState<TSheetState extends SheetDocumentState = SheetDocumentState>(payload: unknown, registry?: DocumentStateCodecRegistry<TSheetState>, path?: string): TSheetState;
 
+/** Ordered sheet properties used by workbook navigation, published on document changes. */
+declare const WorkbookSheetListObservation: StateObservationDefinition<readonly Pick<WorkbookSheetDescriptor, "id" | "name" | "hidden" | "color">[]>;
+
 /** A host-owned confirmation with explicit, localizable presentation text. */
 interface UserConfirmationRequest {
     readonly title: string;
@@ -7947,6 +5763,2943 @@ interface SheetChangesEvent {
     readonly changes: readonly SheetOwnerChange[];
 }
 
+/** Controls whether a committed workbook transaction participates in structural history. */
+declare const WorkbookHistoryAction: {
+    readonly Ignore: "ignore";
+    readonly Record: "record";
+    readonly Undo: "undo";
+    readonly Redo: "redo";
+};
+/** History behavior attached to one workbook transaction. */
+type WorkbookHistoryAction = (typeof WorkbookHistoryAction)[keyof typeof WorkbookHistoryAction];
+/** Detached state staged by workbook transaction reducers. */
+interface WorkbookTransactionState {
+    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
+    readonly activeSheetId: WorkbookSheetId;
+}
+/** One pure staged workbook mutation. */
+type WorkbookTransactionReducer = (state: WorkbookTransactionState) => WorkbookTransactionState;
+/**
+ * Ordered, atomic workbook mutation assembled inside a typed command handler.
+ * Reducers stage state only; the WorkbookEditor owns validation and commit.
+ */
+declare class WorkbookTransaction {
+    #private;
+    readonly id: string;
+    readonly historyAction: WorkbookHistoryAction;
+    constructor(id: string, historyAction?: WorkbookHistoryAction,
+    /** Sheet states whose before/after snapshots belong to this history entry. */
+    contentSheetIds?: readonly WorkbookSheetId[]);
+    readonly contentSheetIds: readonly WorkbookSheetId[];
+    /** Adds one pure reducer to the staged transaction. */
+    addStep(name: string, reduce: WorkbookTransactionReducer): this;
+    /** @internal Applies every reducer without mutating the source snapshot. */
+    stage(initial: WorkbookTransactionState): WorkbookTransactionState;
+    /** Returns stable step names for diagnostics and tests. */
+    getStepNames(): readonly string[];
+}
+/** Immutable event delivered after a complete workbook transaction commits. */
+interface WorkbookTransactionCommittedEvent {
+    readonly transaction: WorkbookTransaction;
+    readonly before: WorkbookTransactionState;
+    readonly after: WorkbookTransactionState;
+}
+
+/** One successful document publication, sequenced within the live workbook. */
+type WorkbookChangesEvent = ({
+    readonly scope: 'sheet';
+    readonly sequence: number;
+    readonly sheetId: WorkbookSheetId;
+} & SheetChangesEvent) | {
+    readonly scope: 'workbook';
+    readonly sequence: number;
+    readonly transactionId: string;
+    readonly historyAction: WorkbookHistoryAction;
+    /** Ordered tab descriptors around this transaction, including names, visibility and stable IDs. */
+    readonly beforeSheets: readonly WorkbookSheetDescriptor[];
+    readonly afterSheets: readonly WorkbookSheetDescriptor[];
+    /** Added, removed or replaced sheet payloads. Retrieve their contents through the workbook export command. */
+    readonly changedSheetIds: readonly WorkbookSheetId[];
+    readonly metadataChanged: boolean;
+};
+/** Subscribe once for committed document edits across the lifetime of a workbook. */
+declare const WorkbookChangesObservation: EventObservationDefinition<WorkbookChangesEvent>;
+
+/** Stable workbook command identifier carrying its input and result contract. */
+type WorkbookCommandDefinition<Input, Result> = CommandDefinition<'workbook', Input, Result>;
+/** Extracts the input contract from a typed workbook command definition. */
+type WorkbookCommandInput<Definition> = Definition extends WorkbookCommandDefinition<infer Input, unknown> ? Input : never;
+/** Extracts the result contract from a typed workbook command definition. */
+type WorkbookCommandDefinitionResult<Definition> = Definition extends WorkbookCommandDefinition<unknown, infer Result> ? Result : never;
+
+/** Observer invoked when workbook command execution starts, completes or fails. */
+type WorkbookCommandListener = (event: WorkbookCommandEvent) => void;
+/** Lifecycle event emitted by the workbook command bus for diagnostics and host UI. */
+type WorkbookCommandEvent = CommandExecutionEvent;
+/** Factory installed by the workbook assembly to run one typed command. */
+type WorkbookCommandHandler<Definition extends WorkbookCommandDefinition<unknown, unknown>> = (input: WorkbookCommandInput<Definition>) => WorkbookCommandDefinitionResult<Definition>;
+/** Optional diagnostics hooks used by the workbook command bus. */
+interface WorkbookCommandBusOptions {
+    /** Receives non-fatal command-boundary diagnostics. */
+    readonly warn?: (message: string, ...details: unknown[]) => void;
+}
+/** Public workbook response. Asynchronous handlers expose success only after resolving. */
+type WorkbookCommandResponse<Value> = Value extends PromiseLike<infer Output> ? Promise<{
+    readonly success: true;
+    readonly result: Output;
+}> : {
+    readonly success: true;
+    readonly result: Value;
+};
+/** Editor-scoped command bus for workbook-level sheet-list actions. */
+declare class WorkbookCommandBus {
+    #private;
+    /** DI token for the command bus owned by one WorkbookEditor. */
+    static readonly symbol: unique symbol;
+    /** Creates an empty workbook command bus. */
+    constructor(options?: WorkbookCommandBusOptions);
+    /** Closes setup-time command registration after the editor is assembled. */
+    enforceRegistrationBoundary(assertWrite: () => void): void;
+    /**
+     * Registers one workbook command handler. The returned disposer removes the
+     * handler and is primarily useful for extension commands.
+     */
+    register<Definition extends WorkbookCommandDefinition<unknown, unknown>>(definition: Definition, handler: WorkbookCommandHandler<Definition>): () => void;
+    /** Executes a registered workbook command through its typed definition. */
+    run<Definition extends WorkbookCommandDefinition<unknown, unknown>>(definition: Definition, input: WorkbookCommandInput<Definition>): WorkbookCommandResponse<WorkbookCommandDefinitionResult<Definition>>;
+    /** Whether this WorkbookEditor is currently dispatching a command. */
+    isExecuting(): boolean;
+    /** Invokes external observers without inheriting this editor's command write authority. */
+    runWithoutMutationAuthority<Value>(callback: () => Value): Value;
+    /** Subscribes to command lifecycle events and returns an unsubscribe function. */
+    subscribe(listener: WorkbookCommandListener): () => void;
+    /** Returns whether this workbook editor currently exposes a command id. */
+    has(definition: WorkbookCommandDefinition<unknown, unknown> | string): boolean;
+    /** Returns the typed definitions registered on this workbook editor instance. */
+    getRegisteredCommands(): readonly WorkbookCommandDefinition<unknown, unknown>[];
+    /** Returns a stable snapshot of all workbook command ids exposed by this editor. */
+    getRegisteredCommandIds(): readonly string[];
+    /** Clears listeners and command registrations during teardown. */
+    destroy(): void;
+}
+
+/** Result returned by workbook-level sheet-list commands. */
+interface WorkbookCommandResult {
+    /** Latest workbook state after the command. */
+    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
+    /** Whether the live active SheetEditor instance was replaced. */
+    readonly activeSheetEditorChanged: boolean;
+}
+/** Input for adding a sheet to the workbook. */
+type AddWorkbookSheetCommandInput = AddWorkbookSheetInput<SheetDocumentState> & {
+    /** Whether the new sheet becomes locally active; defaults to true. */
+    readonly activate?: boolean;
+};
+/** Input for activating a workbook sheet. */
+interface ActivateWorkbookSheetCommandInput {
+    /** Sheet id to make active. */
+    readonly sheetId: WorkbookSheetId;
+}
+/** Official command for adding a sheet descriptor and sheet state payload. */
+declare const AddWorkbookSheetCommand: WorkbookCommandDefinition<AddWorkbookSheetCommandInput, WorkbookCommandResult>;
+/** Official command for activating a workbook sheet. */
+declare const ActivateWorkbookSheetCommand: WorkbookCommandDefinition<ActivateWorkbookSheetCommandInput, WorkbookCommandResult>;
+
+type WorkbookRuntimeCapabilityReader = RuntimeCapabilityReader;
+/** Editor-local capability registry exposed through WorkbookEditor.services. */
+declare class WorkbookRuntimeExtensionRegistry extends RuntimeCapabilityRegistry {
+    static readonly symbol: unique symbol;
+    constructor();
+}
+
+/** Read-only access to the document-owned state of one WorkbookEditor. */
+interface WorkbookDocumentApi {
+    /** Returns the current in-memory workbook document state. */
+    getState(): WorkbookDocumentState<SheetDocumentState>;
+}
+
+/** Resource disposer returned by Workbook plugin lifecycle hooks. */
+type WorkbookPluginDisposer = () => void;
+/** Runtime services exposed to Workbook plugins for one WorkbookEditor instance. */
+interface WorkbookPluginRuntime {
+    /** The owning typed dispatcher through which state mutations are executed. */
+    readonly commands: WorkbookCommandBus;
+    /** Typed state and event subscriptions; listeners receive no mutation authority. */
+    readonly observations: ObservationRegistry;
+    /** Capture and restoration registry for detachable local state. */
+    readonly session: SessionStateRegistry;
+    /** Editor-local registry of typed capabilities, without global mutable registrations. */
+    readonly extensions: WorkbookRuntimeExtensionRegistry;
+    readonly document: WorkbookDocumentApi;
+    readonly sheets: WorkbookSheetClientsApi;
+    /** Formula functions, sources, results and external data capabilities. */
+    readonly formula: {
+        /** Workbook-owned registry shared with every mounted Sheet editor. */
+        readonly functions: IFunctionRegistry;
+        /** Metadata and cached external text services used by formula evaluation. */
+        readonly textServices: IFormulaTextServiceProvider;
+        /** Asynchronous external data services used by formula evaluation. */
+        readonly externalServices: IFormulaExternalServiceProvider;
+        /** Host-provided XML parsing and XPath evaluation capability. */
+        readonly xmlXPath: XmlXPathEvaluator;
+        /** Host-provided asynchronous web-service transport. */
+        readonly webService: WebServiceClient;
+    };
+    /** Commits a transaction assembled inside a typed Workbook command. */
+    executeTransaction(transaction: WorkbookTransaction): WorkbookCommandResult;
+    /** Returns the current result shape for a command that performs no mutation. */
+    createCommandResult(activeSheetEditorChanged: boolean): WorkbookCommandResult;
+}
+/** Context passed to Workbook plugin lifecycle hooks. */
+interface WorkbookPluginContext {
+    /** Editor-local dependency container available only during composition. */
+    readonly container: Container$1;
+    /** Capabilities owned by the currently assembled editor instance. */
+    readonly runtime: WorkbookPluginRuntime;
+}
+/** Context used when a Workbook plugin contributes plugins to a mounted SheetEditor. */
+interface WorkbookCompanionSheetPluginContext extends WorkbookPluginContext {
+    readonly sheetId: WorkbookSheetId;
+    readonly sheetState: SheetDocumentState;
+}
+/** One typed service value contributed to a temporary child SheetEditor container. */
+interface WorkbookCompanionSheetService<Value = unknown> {
+    readonly token: symbol;
+    readonly value: Value;
+}
+/** Services available before a Workbook plugin is registered in its editor-local container. */
+interface WorkbookPluginServiceContext {
+    /** Editor-local dependency container available only during composition. */
+    readonly container: Container$1;
+}
+/** Base contract for plugins owned by createWorkbookEditor(). */
+declare abstract class WorkbookPlugin implements PluginExtension<WorkbookCommandBus, ObservationRegistry, SessionStateRegistry, WorkbookRuntimeExtensionRegistry> {
+    #private;
+    /** Closes plugin-owned runtime mutations after Workbook assembly. */
+    enforceRuntimeWriteBoundary(assertWrite: () => void): void;
+    /** Guards methods callable through a retained prototype reference. */
+    protected assertRuntimeWriteAllowed(): void;
+    /** Registers editor-local dependencies before this contribution is constructed. */
+    static registerServices?(context: WorkbookPluginServiceContext): void;
+    /** Registers typed commands; subsequent mutations run through the owning command bus. */
+    registerCommands?(commands: WorkbookCommandBus): void;
+    /** Registers state or event sources whose subscriptions are owned by this editor. */
+    registerObservations?(observations: ObservationRegistry): void;
+    /** Registers detachable local session state separately from durable document content. */
+    registerSessionState?(registry: SessionStateRegistry): void;
+    /** Publishes editor-local typed capabilities for other extensions. */
+    registerCapabilities?(registry: WorkbookRuntimeExtensionRegistry): void;
+    getSheetPlugins?(context: WorkbookCompanionSheetPluginContext): readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
+    /** Contributes parent-owned services without exposing the child editor container. */
+    getSheetServices?(context: WorkbookCompanionSheetPluginContext): readonly WorkbookCompanionSheetService[];
+    /** Completes setup after command, query and observation registrations are available. */
+    initialize?(context: WorkbookPluginContext): void | WorkbookPluginDisposer;
+    /** Runs inside the activation command before the source Sheet is captured. */
+    onBeforeSheetActivation?(input: ActivateWorkbookSheetCommandInput): void;
+    /** Restores plugin-local work if activation fails before commit. */
+    onSheetActivationFailed?(input: ActivateWorkbookSheetCommandInput): void;
+    onTransactionCommitted?(event: WorkbookTransactionCommittedEvent): void;
+    onWorkbookDestroy?(context: WorkbookPluginContext): void;
+}
+/** Injectable Workbook plugin class accepted by createWorkbookEditor(). */
+interface WorkbookPluginImplementation<TPlugin extends WorkbookPlugin = WorkbookPlugin> {
+    new (...args: never[]): TPlugin;
+    /** Dependency injection token for this editor-local implementation. */
+    readonly symbol: symbol;
+    /** Registers editor-local dependencies before this contribution is constructed. */
+    registerServices?(context: WorkbookPluginServiceContext): void;
+}
+
+/** Opaque editor-local workbook state keyed by contributor-owned definitions. */
+type WorkbookSessionState = SessionStateSnapshot;
+
+/** Logical or measured boundary used by document navigation and deletion. */
+declare const DocNavigationGranularity: {
+    readonly Grapheme: "grapheme";
+    readonly Word: "word";
+    readonly Line: "line";
+    readonly Paragraph: "paragraph";
+    readonly Document: "document";
+    readonly Page: "page";
+};
+/** Supported document navigation boundaries. */
+type DocNavigationGranularity = (typeof DocNavigationGranularity)[keyof typeof DocNavigationGranularity];
+/** Semantic cursor movement without platform key names. */
+interface DocNavigationIntent {
+    readonly direction: DocCursorDirection;
+    readonly granularity?: DocNavigationGranularity;
+    readonly shiftKey?: boolean;
+    /** Host viewport height used only for measured page movement. */
+    readonly pageHeight?: number;
+}
+/** Logical direction for deletion. */
+declare const DocDeleteDirection: {
+    readonly Backward: "backward";
+    readonly Forward: "forward";
+};
+/** Supported deletion directions. */
+type DocDeleteDirection = (typeof DocDeleteDirection)[keyof typeof DocDeleteDirection];
+/** Semantic content deletion; an existing nonempty selection takes precedence. */
+interface DocDeleteIntent {
+    readonly direction: DocDeleteDirection;
+    readonly granularity?: DocNavigationGranularity;
+}
+
+/** Cardinal directions accepted by rich-document cursor navigation commands. */
+declare const DocCursorDirection: {
+    readonly Up: "up";
+    readonly Down: "down";
+    readonly Left: "left";
+    readonly Right: "right";
+};
+/** Union of cursor directions accepted by rich-document navigation. */
+type DocCursorDirection = (typeof DocCursorDirection)[keyof typeof DocCursorDirection];
+
+/** Canonical kinds of portable text-input events. */
+declare const TextInputKind: {
+    readonly Text: "text";
+    readonly CompositionUpdate: "compositionUpdate";
+};
+/** Committed text or an in-flight composition update, including composition clearing. */
+type TextInputEvent = {
+    readonly kind: typeof TextInputKind.Text;
+    readonly text: string;
+} | {
+    readonly kind: typeof TextInputKind.CompositionUpdate;
+    readonly text: string;
+    readonly caretOffset: number;
+};
+
+/** Raw native clipboard formats; adapters transfer data without interpreting document semantics. */
+interface TextClipboardData {
+    readonly formats: Readonly<Record<string, string>>;
+}
+
+/** A position in the rich document represented by a node path and text offset. */
+interface SheetTextPosition {
+    readonly path: readonly (number | string)[];
+    readonly offset: number;
+}
+/** A text selection represented by anchor and head positions. */
+interface SheetTextSelection {
+    readonly anchor: SheetTextPosition;
+    readonly head: SheetTextPosition;
+}
+/** Modifier keys normalized by the Sheet host. */
+interface SheetInputModifiers {
+    readonly shiftKey?: boolean | undefined;
+    readonly metaKey?: boolean | undefined;
+    readonly ctrlKey?: boolean | undefined;
+    readonly altKey?: boolean | undefined;
+}
+/** Text insertion delivered by the Sheet input adapter. */
+interface SheetTextInput {
+    readonly type: 'insertText';
+    readonly text: string;
+}
+/** Text deletion delivered by the Sheet input adapter. */
+interface SheetDeleteInput {
+    readonly type: 'deleteContent';
+    readonly direction: 'backward' | 'forward';
+    readonly count?: number | undefined;
+}
+/** IME composition lifecycle input delivered by the Sheet input adapter. */
+interface SheetCompositionInput {
+    readonly type: 'compositionStart' | 'compositionUpdate' | 'compositionEnd';
+    readonly text?: string | undefined;
+}
+/** Keyboard input that the embedded editor may consume for navigation or editing. */
+interface SheetKeyInput extends SheetInputModifiers {
+    readonly type: 'keyDown';
+    readonly key: string;
+    readonly code?: string | undefined;
+}
+/** Input accepted by an active Sheet edit session. */
+type SheetEditInput = SheetTextInput | SheetDeleteInput | SheetCompositionInput | SheetKeyInput;
+/** An inline style patch applied to the active text selection. */
+interface SheetInlineStyleUpdate {
+    readonly attrs: Readonly<Record<string, unknown>>;
+}
+
+/** Semantic draft change delivered without a rendering lifecycle. */
+interface DocEditModelChange {
+    readonly kind: 'content' | 'selection' | 'composition';
+}
+interface DocEditModelUpdate {
+    readonly selection: SheetTextSelection;
+    readonly composition?: {
+        readonly active: boolean;
+        readonly text: string;
+    };
+}
+/** Owns one editable document, selection, composition, inline style and OT history without a view. */
+declare class DocEditModel {
+    #private;
+    /** Observes future changes and returns an idempotent subscription disposer. */
+    subscribe(listener: (change: DocEditModelChange) => void): () => void;
+    constructor(document: readonly RichDocNode[], assertWrite?: () => void, onListenerError?: (error: unknown) => void);
+    /** Returns a detached snapshot of the current editable document. */
+    getDocument(): readonly RichDocNode[];
+    /** Returns detached anchor and head positions within the editable document. */
+    getSelection(): SheetTextSelection;
+    /** Returns the transient composition text, or null outside composition. */
+    getComposition(): {
+        active: boolean;
+        text: string;
+    } | null;
+    /** Reports undo and redo availability for the active edit draft. */
+    getHistoryStatus(): {
+        canUndo: boolean;
+        canRedo: boolean;
+        editing: boolean;
+    };
+    /** Returns detached inline attributes to apply to subsequently inserted text. */
+    getTypingStyle(): Readonly<Record<string, unknown>>;
+    /** Supplies detached logical line geometry for vertical movement; this stores no renderer. */
+    setNavigationSnapshot(snapshot: LayoutSnapshot): void;
+    /** Applies one semantic editing input under the owning command authority. */
+    handleInput(input: SheetEditInput): DocEditModelUpdate;
+    /** Updates the editable document selection under the owning command authority. */
+    setSelection(selection: SheetTextSelection): DocEditModelUpdate;
+    /** Applies inline attributes to selected text or the active typing style. */
+    setInlineStyle(update: SheetInlineStyleUpdate): DocEditModelUpdate;
+    /** Finishes the draft and returns its detached document for atomic Sheet commit planning. */
+    commit(): readonly RichDocNode[];
+    /** Restores the original draft document without changing committed Sheet content. */
+    cancel(): void;
+    /** Releases draft listeners and prevents further model access. */
+    dispose(): void;
+}
+
+/** Enumerates SheetSelectionSource values. */
+declare enum SheetSelectionSource {
+    Pointer = "pointer",
+    Keyboard = "keyboard",
+    Api = "api"
+}
+
+/** How a selection command updates disjoint local selections. */
+declare enum SheetAdditionalSelectionMode {
+    AppendCurrent = "append-current",
+    Clear = "clear",
+    Preserve = "preserve"
+}
+/** Public programmatic input for selecting a rectangular sheet range. */
+interface SheetSelectRangeInput {
+    /** Final selected range anchor. */
+    readonly anchor: Point;
+    /** Final selected range focus. */
+    readonly focus: Point;
+    /** Optional active anchor stored for in-progress pointer or keyboard interactions. */
+    readonly activeAnchor?: Point;
+    /** Optional active focus stored for in-progress pointer or keyboard interactions. */
+    readonly activeFocus?: Point;
+    /** Origin of this selection change. */
+    readonly source?: SheetSelectionSource;
+    /** Whether the command should also scroll the selection into view. */
+    readonly ensureVisible?: boolean;
+    /** Transition applied to disjoint local selections at commit. */
+    readonly additionalSelectionMode?: SheetAdditionalSelectionMode;
+    /** Keyboard navigation anchor and cursor to publish with this selection. */
+    readonly navigation?: {
+        readonly origin: Point;
+        readonly cursor: Point;
+    };
+}
+declare const SelectRangeCommand: SheetCommandDefinition<SheetSelectRangeInput, SheetCommandResult>;
+/** Typed query for the active rectangular selection, independent of selection storage. */
+declare const GetSelection: SheetQueryDefinition<void, SheetRangeBounds | null>;
+
+/** Source text and transient edit selection for the active Sheet cell. */
+interface SheetFormulaBarState {
+    readonly cell: Point | null;
+    readonly range: {
+        readonly start: Point;
+        readonly end: Point;
+    } | null;
+    readonly text: string;
+    readonly editing: boolean;
+    readonly selectionStart: number;
+    readonly selectionEnd: number;
+}
+declare const SheetFormulaBarObservation: StateObservationDefinition<SheetFormulaBarState>;
+
+/** Reports whether an active cell edit must be committed before a host formatting action. */
+declare const IsCellEditingQuery: SheetQueryDefinition<void, boolean>;
+
+/** Read surface returned to plugins without graph mutation methods. */
+type WorkbookFormulaDependencyGraphReader = Pick<WorkbookFormulaDependencyGraph, 'getFormulaResult' | 'isDirty' | 'getDirtyFormulaCells' | 'hasFormulaCell' | 'getDependencies' | 'getBrokenReferences' | 'hasBrokenReferences' | 'getDependents' | 'getFormulaCells' | 'size' | 'dirtySize' | 'resultSize'>;
+/** Reason a workbook formula reference can no longer resolve. */
+declare const WorkbookFormulaBrokenReferenceReason: {
+    readonly SheetDeleted: "sheetDeleted";
+    readonly ReferenceDeleted: "referenceDeleted";
+};
+/** Reason a workbook formula reference can no longer resolve. */
+type WorkbookFormulaBrokenReferenceReason = (typeof WorkbookFormulaBrokenReferenceReason)[keyof typeof WorkbookFormulaBrokenReferenceReason];
+/** Dependency graph reference entry kinds that are not normal workbook formula references. */
+declare const WorkbookFormulaGraphReferenceKind: {
+    readonly Broken: "broken";
+};
+/** Dependency graph reference entry kind value. */
+type WorkbookFormulaGraphReferenceKind = (typeof WorkbookFormulaGraphReferenceKind)[keyof typeof WorkbookFormulaGraphReferenceKind];
+/** Dependency entry retained after a workbook formula reference becomes invalid. */
+interface WorkbookFormulaBrokenReference {
+    readonly kind: typeof WorkbookFormulaGraphReferenceKind.Broken;
+    readonly reason: WorkbookFormulaBrokenReferenceReason;
+    readonly sheetId: WorkbookSheetId;
+    readonly reference: WorkbookFormulaReference;
+}
+/** Dependency entry stored by the workbook formula graph. */
+type WorkbookFormulaGraphReference = WorkbookFormulaReference | WorkbookFormulaBrokenReference;
+/** Workbook-qualified dependency graph owned by WorkbookFormulaPlugin. */
+declare class WorkbookFormulaDependencyGraph {
+    #private;
+    /** Registers dependencies for one workbook-qualified formula cell. */
+    updateFormulaCell(formulaCell: WorkbookCellReference, dependencies: readonly WorkbookFormulaReference[]): void;
+    /** Registers graph references for one formula cell, including broken references. */
+    updateFormulaCellReferences(formulaCell: WorkbookCellReference, dependencies: readonly WorkbookFormulaGraphReference[]): void;
+    /** Removes one formula cell and every reverse edge it owns. */
+    removeFormulaCell(formulaCell: WorkbookCellReference): void;
+    /** Removes formulas on a deleted sheet and marks references to that sheet as broken. */
+    removeSheet(sheetId: WorkbookSheetId): void;
+    /** Marks formulas that depend on changed workbook cells as dirty, including transitive formula chains. */
+    markDirty(changedCells: readonly WorkbookCellReference[]): readonly WorkbookCellReference[];
+    /** Stores a derived workbook formula result and marks the formula clean. */
+    setFormulaResult(formulaCell: WorkbookCellReference, result: FormulaValue): void;
+    /** Returns a derived workbook formula result, or #REF! when references are broken. */
+    getFormulaResult(formulaCell: WorkbookCellReference): FormulaValue | undefined;
+    /** Reports whether one workbook formula cell needs recalculation. */
+    isDirty(formulaCell: WorkbookCellReference): boolean;
+    /** Returns every workbook-qualified formula cell currently marked dirty. */
+    getDirtyFormulaCells(): readonly WorkbookCellReference[];
+    /** Marks formula cells themselves dirty after an external evaluation service changes. */
+    markFormulaCellsDirty(formulaCells: readonly WorkbookCellReference[]): void;
+    /** Reports whether one workbook-qualified cell is registered as a formula cell. */
+    hasFormulaCell(formulaCell: WorkbookCellReference): boolean;
+    /** Returns workbook-qualified dependencies owned by one formula cell. */
+    getDependencies(formulaCell: WorkbookCellReference): readonly WorkbookFormulaGraphReference[];
+    /** Returns broken references owned by one formula cell. */
+    getBrokenReferences(formulaCell: WorkbookCellReference): readonly WorkbookFormulaBrokenReference[];
+    /** Reports whether one formula cell currently contains broken references. */
+    hasBrokenReferences(formulaCell: WorkbookCellReference): boolean;
+    /** Returns formula cells that currently depend on the given workbook cell. */
+    getDependents(cell: WorkbookCellReference): readonly WorkbookCellReference[];
+    /** Returns every workbook-qualified formula cell currently registered. */
+    getFormulaCells(): readonly WorkbookCellReference[];
+    /** Removes every formula and dependency edge. */
+    clear(): void;
+    /** Number of formula cells currently registered in the workbook graph. */
+    get size(): number;
+    /** Number of formula cells currently marked dirty. */
+    get dirtySize(): number;
+    /** Number of cached formula results currently retained by the workbook graph. */
+    get resultSize(): number;
+}
+
+/** Result returned after recalculating workbook-level dirty formulas. */
+interface RecalculateWorkbookFormulasCommandResult {
+    /** Formula cells recalculated by this command. */
+    readonly recalculatedCells: readonly WorkbookCellReference[];
+    /** Formula cells still dirty after the command completes. */
+    readonly remainingDirtyCells: readonly WorkbookCellReference[];
+}
+
+declare class WorkbookFormulaPlugin extends WorkbookPlugin {
+    #private;
+    static readonly symbol: unique symbol;
+    /** Registers one workbook-owned formula runtime shared by mounted Sheet editors. */
+    static registerServices({ container }: WorkbookPluginServiceContext): void;
+    /** Shares the workbook function registry with each mounted Sheet editor. */
+    getSheetServices(context: WorkbookCompanionSheetPluginContext): readonly {
+        token: symbol;
+        value: unknown;
+    }[];
+    /** Registers workbook formula commands. */
+    registerCommands(commands: WorkbookCommandBus): void;
+    /** Registers workbook formula diagnostic observations. */
+    registerObservations(observations: ObservationRegistry): void;
+    /** Contributes the active-sheet companion that forwards committed Sheet transactions. */
+    getSheetPlugins(context: WorkbookCompanionSheetPluginContext): readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
+    /** Starts observing workbook state for this WorkbookEditor instance. */
+    initialize(context: WorkbookPluginContext): () => void;
+    /** Returns the workbook-qualified dependency graph owned by this plugin instance. */
+    getDependencyGraph(): WorkbookFormulaDependencyGraphReader;
+    /** Parses a displayed cross-sheet reference against the latest workbook sheet names. */
+    parseReference(reference: string): ParsedWorkbookFormulaReference;
+    /** Formats a stable workbook reference with the latest workbook sheet name. */
+    formatReference(reference: ParsedWorkbookFormulaReference): string;
+    /** Registers workbook-qualified dependencies for one formula cell. */
+    updateFormulaCell(formulaCell: ParsedWorkbookFormulaReference, dependencies: readonly WorkbookFormulaReference[]): void;
+    /** Registers and compiles one workbook formula source. */
+    setFormulaCellFormula(formulaCell: ParsedWorkbookFormulaReference, formulaSource: string): void;
+    /** Removes workbook formula bookkeeping for one formula cell. */
+    removeFormulaCell(formulaCell: WorkbookCellReference): void;
+    /** Returns a workbook-level formula result when the skeleton can determine one. */
+    getFormulaResult(formulaCell: ParsedWorkbookFormulaReference): FormulaValue | undefined;
+    /** Returns the workbook-owned result for direct and transitive workbook references. */
+    getSheetFormulaResult(sheetId: WorkbookSheetId, row: number, col: number): FormulaValue | undefined;
+    /** Returns display-ready formula source for workbook formulas on one mounted sheet. */
+    getSheetFormulaSource(sheetId: WorkbookSheetId, row: number, col: number): string | undefined;
+    /** Rejects moves requiring reference edits outside the current Sheet transaction boundary. */
+    assertSheetRangeMoveSupported(sheetId: WorkbookSheetId, context: SheetRangeMoveContext): void;
+    /** Rejects qualified reference rewrites that cannot be persisted by a single Sheet transaction. */
+    assertSheetStructureMoveSupported(sheetId: WorkbookSheetId, context: SheetStructureMoveContext): void;
+    /** Stores a derived workbook formula result and marks the formula clean. */
+    setFormulaResult(formulaCell: ParsedWorkbookFormulaReference, result: FormulaValue): void;
+    /** Recalculates workbook formulas currently marked dirty. */
+    recalculateDirtyFormulas(): RecalculateWorkbookFormulasCommandResult;
+    /** Receives a committed Sheet transaction from the active SheetEditor companion. */
+    observeSheetTransaction(sheetId: WorkbookSheetId, transaction: Transaction): void;
+}
+
+/** Options for workbook document-state serialization. */
+interface WorkbookDocumentStateSerializationOptions<TSheetState extends SheetDocumentState = SheetDocumentState> {
+    /** Registry that owns Sheet document-state module serialization. */
+    readonly sheetRegistry?: DocumentStateCodecRegistry<TSheetState>;
+}
+/** Serializes a workbook document state into the stable SearSuite JSON format. */
+declare function serializeWorkbookDocumentState<TSheetState extends SheetDocumentState = SheetDocumentState>(documentState: WorkbookDocumentState<TSheetState>, options?: WorkbookDocumentStateSerializationOptions<TSheetState>): SearWorkbookFile<WorkbookSheetDescriptor>;
+/** Deserializes a stable SearSuite JSON workbook file into runtime document state. */
+declare function deserializeWorkbookDocumentState<TSheetState extends SheetDocumentState = SheetDocumentState>(payload: unknown, options?: WorkbookDocumentStateSerializationOptions<TSheetState>): WorkbookDocumentState<TSheetState>;
+
+/** Current live SheetEditor mounted by one WorkbookEditor instance. */
+interface WorkbookActiveSheetEditorSnapshot {
+    /** Stable id of the sheet mounted by the live editor. */
+    readonly sheetId: WorkbookSheetId;
+    /** Live editor owned by the workbook assembly. */
+    readonly editor: SheetEditor;
+}
+/** Current live active SheetEditor, updated only when the mounted editor changes. */
+declare const WorkbookActiveSheetEditorObservation: StateObservationDefinition<WorkbookActiveSheetEditorSnapshot>;
+
+/** Read-only access to SheetEditor instances owned by one WorkbookEditor. */
+interface WorkbookSheetsApi {
+    /** Returns the stable id of the active sheet. */
+    getActiveId(): WorkbookSheetId;
+    /** Returns the SheetEditor mounted for the active sheet. */
+    getActiveEditor(): SheetEditor;
+    /** Returns the mounted SheetEditor when sheetId is active; detached sheets return null. */
+    getEditor(sheetId: WorkbookSheetId): SheetEditor | null;
+}
+
+/** Input passed when the workbook assembly creates one active SheetEditor. */
+interface WorkbookSheetClientFactoryInput {
+    readonly sheetId: WorkbookSheetId;
+    readonly configuration: SheetKernelConfiguration;
+}
+type WorkbookSheetClientFactory = (input: WorkbookSheetClientFactoryInput) => SheetEditor;
+/** Read-only active SheetEditor capture hook used by custom hosts and focused tests. */
+interface WorkbookSheetStateCaptureInput {
+    readonly sheetId: WorkbookSheetId;
+    readonly editor: SheetEditor;
+    readonly sheetState: SheetDocumentState;
+    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
+}
+type WorkbookSheetStateCapture = (input: WorkbookSheetStateCaptureInput) => SheetDocumentState;
+/** Read-only active SheetEditor session capture hook. */
+interface WorkbookSheetSessionStateCaptureInput {
+    readonly sheetId: WorkbookSheetId;
+    readonly editor: SheetEditor;
+    readonly sessionState: SheetSessionState | undefined;
+}
+type WorkbookSheetSessionStateCapture = (input: WorkbookSheetSessionStateCaptureInput) => SheetSessionState | undefined;
+/** Public configuration accepted by createWorkbookEditor(). */
+interface WorkbookRuntimeConfiguration {
+    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
+    readonly sessionState?: WorkbookSessionState;
+    readonly adapters: SheetRuntimeAdapters;
+    readonly plugins?: readonly WorkbookPluginImplementation[];
+    readonly sheetPlugins?: readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
+    readonly sheetClientFactory?: WorkbookSheetClientFactory;
+    readonly captureSheetState?: WorkbookSheetStateCapture;
+    readonly captureSheetSessionState?: WorkbookSheetSessionStateCapture;
+    readonly warn?: (message: string, ...details: unknown[]) => void;
+    /** One-time assembly callback for registering host-owned commands. */
+    readonly onCreated?: (editor: WorkbookEditor) => void;
+}
+/** Public workbook facade returned by createWorkbookEditor(). */
+interface WorkbookEditor {
+    /** The supported command entry point for workbook user and program actions. */
+    readonly commands: WorkbookCommandBus;
+    /** Typed editor-local state and event observations exposed to the host. */
+    readonly observations: ObservationRegistry;
+    /** Read-only access to typed services owned by this editor's isolated runtime. */
+    readonly services: WorkbookRuntimeCapabilityReader;
+    /** Read-only access to document-owned workbook state. */
+    readonly document: WorkbookDocumentApi;
+    /** Read-only access to the active and mounted SheetEditor. */
+    readonly sheets: WorkbookSheetsApi;
+    /** Releases the active SheetEditor, plugins, observations, commands, and editor-local services. */
+    destroy(): void;
+}
+
+/** Current workbook-owned document snapshot. */
+interface ExportWorkbookStateCommandResult {
+    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
+}
+declare const ExportWorkbookStateCommand: WorkbookCommandDefinition<void, ExportWorkbookStateCommandResult>;
+
+/**
+ * Browser platform implementation that delegates to window / performance /
+ * queueMicrotask global APIs.
+ *
+ * Instantiate only in browser environments. Other platforms such as Node, mini
+ * apps, and React Native should provide their own Platform implementations.
+ */
+declare class BrowserPlatform extends Platform {
+    /** DI token for resolving BrowserPlatform. */
+    static readonly symbol: symbol;
+    /** Schedules a callback for the next host animation frame. */
+    requestAnimationFrame(callback: PlatformFrameRequestCallback): number;
+    /** Cancels a previously scheduled host animation frame. */
+    cancelAnimationFrame(handle: number): void;
+    /** Updates the timeout. */
+    setTimeout(callback: () => void, ms: number): number;
+    /** Cancels a one-shot host timer. */
+    clearTimeout(handle: number): void;
+    /** Updates the interval. */
+    setInterval(callback: () => void, ms: number): number;
+    /** Cancels a repeating host timer. */
+    clearInterval(handle: number): void;
+    /** Returns the host's monotonic time in milliseconds. */
+    now(): number;
+    /** Returns the host wall-clock time as Unix milliseconds. */
+    currentDateTime(): number;
+    /** Schedules a callback in the host microtask queue. */
+    queueMicrotask(callback: () => void): void;
+    /** Reports a non-fatal diagnostic through the host warning channel. */
+    warn(message: string, ...details: unknown[]): void;
+    /** Creates a Web-platform client/runtime identifier. */
+    createId(prefix?: string): string;
+    /** Registers a host event listener and returns an idempotent disposer. */
+    addEventListener(target: unknown, type: string, listener: (event: unknown) => void, options?: PlatformEventListenerOptions): () => void;
+    /** Observes host-view size changes and returns an idempotent disposer. */
+    observeResize(target: unknown, callback: (size: {
+        width: number;
+        height: number;
+    }) => void): () => void;
+    /** Reads an element's document-relative viewport offset. */
+    readViewOffset(target: unknown): PlatformViewOffset;
+}
+
+/** Browser XML parser backed by the native DOMParser. */
+declare class WebXmlDocumentParser extends XmlDocumentParser {
+    static readonly symbol: symbol;
+    parse(xml: string): Document;
+}
+
+/** Browser XPath engine backed by the native XPathEvaluator. */
+declare class WebXmlXPathEngine extends XmlXPathEngine {
+    static readonly symbol: symbol;
+    evaluate(document: unknown, xpath: string, options: XmlXPathOptions): XmlXPathEvaluation;
+}
+
+/** Browser fetch adapter. CORS and host security policy remain browser-owned concerns. */
+declare class WebFetchServiceClient extends WebServiceClient {
+    static readonly symbol: symbol;
+    request(url: string, options?: WebServiceRequestOptions): Promise<WebServiceResponse>;
+}
+
+/** Web file-save adapter; native elements and object URLs never enter the neutral contract. */
+declare class WebFileDownload extends FileDownload {
+    #private;
+    /** Receives the owning host's timer adapter explicitly. */
+    constructor(platform: Platform);
+    /** Initiates a native file save and tracks its delayed resource release. */
+    download(request: FileDownloadRequest): void;
+    /** Cancels pending release callbacks and revokes every retained object URL. */
+    destroy(): void;
+}
+
+/** Browser dialog adapter for explicit user confirmations. */
+declare class WebUserInteractionService extends UserInteractionService {
+    #private;
+    constructor(documentRef?: Pick<Document, 'body' | 'createElement'>);
+    confirm(request: UserConfirmationRequest): Promise<boolean>;
+    destroy(): void;
+}
+
+/** Semantic ownership metadata attached to drawing for retained targets and diagnostics. */
+interface RenderNodeSemantics {
+    /** Plugin or scene owner responsible for the drawn node. */
+    readonly owner?: string | undefined;
+    /** Semantic role of the drawn node, such as cell, header or overlay. */
+    readonly role?: string | undefined;
+}
+/** Pointer event shape shared by renderers without requiring host-native event types. */
+interface RenderPointerEvent {
+    /** Normalized button index: zero is the primary pointer button. */
+    readonly button?: number;
+    readonly clientX?: number;
+    readonly clientY?: number;
+    readonly offsetX: number;
+    readonly offsetY: number;
+    readonly detail?: number;
+    readonly target?: unknown;
+    readonly clickCount?: number;
+    readonly shiftKey?: boolean;
+    readonly metaKey?: boolean;
+    readonly ctrlKey?: boolean;
+    readonly altKey?: boolean;
+    preventDefault(): void;
+    stopPropagation(): void;
+}
+/** Opaque paint handles supplied by a concrete renderer. */
+type RenderGradient = object;
+/** Opaque pattern handles supplied by a concrete renderer. */
+type RenderPattern = object;
+type RenderPaint = string | RenderGradient | RenderPattern;
+type RenderImageSource = unknown;
+/** Logical direction of one homogeneous text run. */
+type RenderTextDirection = 'ltr' | 'rtl';
+interface RenderImageData {
+    readonly data: [number, number, number, number][];
+    readonly width: number;
+    readonly height: number;
+}
+/**
+ * Host pointer event carrying offsets in view coordinates.
+ *
+ * Host adapters translate their native pointer event into the same offset
+ * contract and optionally provide a normalized click count.
+ */
+interface EventWithOffset extends RenderPointerEvent {
+    /** Consecutive click count normalized by host adapters when available. */
+    readonly clickCount?: number;
+}
+/**
+ * Platform-neutral immediate-mode drawing contract used by render strategies.
+ *
+ * Concrete render targets implement this shape so scene nodes and strategies
+ * can draw without depending on host-specific APIs.
+ */
+declare abstract class RenderContext {
+    /** DI token for the primary visible render layer. */
+    static readonly symbol: symbol;
+    /** DI token for the scroll-optimization render layer. */
+    static readonly offScreenSymbol: symbol;
+    /** DI token for the hit-test render layer. */
+    static readonly hitSymbol: symbol;
+    /** Whether the target has received at least one draw operation. */
+    isDrawn: boolean;
+    /** Starts a new render frame when the target rebuilds its visual state. */
+    beginFrame(): void;
+    /** Whether the target must rebuild a complete visual frame instead of reusing a pixel cache. */
+    requiresFrameRebuild(): boolean;
+    /** Whether the target can apply a redraw to only its accumulated dirty regions. */
+    supportsDirtyRedraw(): boolean;
+    /** Whether an existing node must erase its prior output before it is redrawn. */
+    requiresExplicitNodeClear(): boolean;
+    /** Supports restoring clipped raster regions from the current body cache. */
+    supportsCachedOverlayRedraw(): boolean;
+    /** Resets the complete hit-test frame using the target's native lifecycle. */
+    resetHitFrame(width: number, height: number): void;
+    /** Marks subsequent drawing operations as belonging to one semantic scene node. */
+    beginNodeSemantics(_semantics: RenderNodeSemantics): void;
+    /** Ends the semantic scene-node boundary started by beginNodeSemantics. */
+    endNodeSemantics(): void;
+    /** Returns the native backing target owned by this render context. */
+    abstract getRenderTarget(): unknown;
+    /** Sets a host-visible attribute on the backing target. */
+    abstract setAttribute(name: string, value: string): void;
+    /** Reads a host-visible attribute from the backing target. */
+    abstract getAttribute(name: string): string;
+    /** Initializes target sizing and adapter-specific state. */
+    abstract initialize(scale?: number): void;
+    /** Resizes the backing render target to the host view's logical size and raster scale. */
+    abstract resize(width: number, height: number, scale?: number): void;
+    /** Logical view scale (distinct from device pixel ratio). */
+    abstract setViewScale(scale: number): void;
+    /** Returns the current logical view scale. */
+    abstract getViewScale(): number;
+    /** Raster units represented by one host-view unit for this context. */
+    abstract getRasterScale(): number;
+    /** Saves the current drawing state. */
+    abstract save(): void;
+    /** Restores the most recently saved drawing state. */
+    abstract restore(): void;
+    /** Returns the event root associated with this render context. */
+    abstract getRoot(): unknown;
+    /** Attaches a normalized event listener and returns an idempotent disposer. */
+    abstract addEventListener(type: string, callBack: (event: EventWithOffset) => void): () => void;
+    /** Attaches a click listener. */
+    abstract addClickEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Removes a click listener. */
+    abstract removeClickEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Attaches a pointer-press listener. */
+    abstract addMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Removes a pointer-press listener. */
+    abstract removeMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Attaches a pointer-move listener. */
+    abstract addMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Removes a pointer-move listener. */
+    abstract removeMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Attaches a pointer-release listener. */
+    abstract addMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Removes a pointer-release listener. */
+    abstract removeMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** Attaches a resize listener for host target size changes. */
+    abstract addResizeListener(callBack: () => void): void;
+    /** Removes the active resize listener, if any. */
+    abstract removeResizeListener(): void;
+    /** Begins a new path. */
+    abstract beginPath(): void;
+    /** Closes the active path. */
+    abstract closePath(): void;
+    /** Fills the active path with the current fill style. */
+    abstract fill(): void;
+    /** Strokes the active path with the current stroke style. */
+    abstract stroke(): void;
+    /** Adds a rectangle to the active path. */
+    abstract rect(x: number, y: number, width: number, height: number): void;
+    /** Clears a rectangle from the target. */
+    abstract clearRect(x: number, y: number, width: number, height: number): void;
+    /** Strokes a rectangle without requiring a separate path. */
+    abstract strokeRect(x: number, y: number, width: number, height: number): void;
+    /** Sets the current stroke line width. */
+    abstract setLineWidth(width: number): void;
+    /** Returns the current stroke line width. */
+    abstract getLineWidth(): number;
+    /** Returns the largest stroke width tracked for erase padding. */
+    abstract getMaxLineWidth(): number;
+    /** Sets the current line dash pattern. */
+    abstract setLineDash(segments: number[]): void;
+    /** Sets the current stroke style. */
+    abstract setStrokeStyle(strokeStyle: RenderPaint): void;
+    /** Sets the current fill style. */
+    abstract setFillStyle(fillStyle: RenderPaint): void;
+    /** Clips future drawing to the active path. */
+    abstract clip(): void;
+    /** Moves the active path cursor. */
+    abstract moveTo(x: number, y: number): void;
+    /** Adds a line from the current path cursor. */
+    abstract lineTo(x: number, y: number): void;
+    /** Sets the active platform-neutral font descriptor. */
+    abstract setFont(font: string): void;
+    /** Draws text at the given position. */
+    abstract fillText(text: string, x: number, y: number, maxWidth?: number, direction?: RenderTextDirection): void;
+    /** Measures text using the active font and returns normalized metrics. */
+    abstract measureText(text: string): {
+        width: number;
+        height: number;
+        fontAscent?: number;
+        fontDescent?: number;
+        fontLineGap?: number;
+    };
+    /** Reads raster pixels from the target. */
+    abstract getImageData(x: number, y: number, width: number, height: number): RenderImageData;
+    /** Writes raster pixels to the target. */
+    abstract putImageData(imageData: RenderImageData, x: number, y: number): void;
+    /** Draws an image at its natural size. */
+    abstract drawImage(image: RenderImageSource, x: number, y: number): void;
+    /** Draws an image into a destination rectangle. */
+    abstract drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number): void;
+    /** Draws a source image rectangle into a destination rectangle. */
+    abstract drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number, sx: number, sy: number, sWidth: number, sHeight: number): void;
+    /** Translates the current drawing transform. */
+    abstract translate(x: number, y: number): void;
+    /** Resets the current transform to the identity transform. */
+    abstract resetTransform(): void;
+    /** Replaces the current transform matrix. */
+    abstract setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
+    /** Creates a same-kind render context for an auxiliary render layer. */
+    abstract cloneNode(): RenderContext;
+    /** Creates a same-kind render context configured for hit testing. */
+    abstract createHitNode(): RenderContext;
+}
+
+/** Scroll offset snapshot published to render and coordinate subscribers. */
+interface ScrollManagerState {
+    /** Current horizontal scroll offset in world coordinates. */
+    x: number;
+    /** Current vertical scroll offset in world coordinates. */
+    y: number;
+    /** Horizontal input delta that produced the update. */
+    deltaX: number;
+    /** Vertical input delta that produced the update. */
+    deltaY: number;
+}
+/** Callback notified whenever ScrollManager commits a new scroll state. */
+type ScrollSubscriber = (state: ScrollManagerState) => void;
+/** Platform adapter that connects a scroll event source to ScrollManager. */
+type ScrollPublisher = (manager: ScrollManager, updateState: (newState: ScrollManagerState) => void) => () => void;
+/** Owns viewport scroll state and fans updates out to render subscribers. */
+declare class ScrollManager {
+    #private;
+    /** DI token for resolving the scroll manager. */
+    static readonly symbol: symbol;
+    /** Creates a scroll manager for a viewport of the given dimensions. */
+    constructor(width: number, height: number);
+    /** Closes direct viewport writes after the owning editor finishes restoration. */
+    enforceCommandBoundary(isExecuting: () => boolean): void;
+    /** Reserves publisher cleanup for the owning editor. */
+    enforceTeardownBoundary(ownerToken: object): void;
+    /** Returns the previous committed scroll state. */
+    getPreviousState(): ScrollManagerState | null;
+    /** Returns the viewport dimensions as `[width, height]`. */
+    getShape(): [number, number];
+    /** Returns the maximum logical scroll positions for platform adapters. */
+    getContentBoundary(): [number, number];
+    /** Updates viewport dimensions and clamps the current position without emitting a scroll render. */
+    resize(width: number, height: number): void;
+    /** Returns the current committed scroll state. */
+    getState(): ScrollManagerState;
+    /**
+     * Returns the scroll state that render strategies should use for viewport
+     * copy planning.
+     *
+     * `deltaX` and `deltaY` are computed from the last position marked as
+     * rendered to the current committed position. This keeps wheel scrolling and
+     * programmatic `scrollTo()` jumps on the same delta convention expected by
+     * `RasterCopyPlan`: previous minus current.
+     */
+    getRenderScrollState(): ScrollManagerState;
+    /** Returns whether the current scroll position has not yet been rendered. */
+    hasUnrenderedScroll(): boolean;
+    /** Marks the current committed scroll position as consumed by a render frame. */
+    markScrollStateRendered(): void;
+    /** Routes platform-originated viewport input through the host's action boundary. */
+    setInputUpdateExecutor(executor: (state: ScrollManagerState) => void): void;
+    /** Applies platform scroll data within the owning editor's command. */
+    applyInputScroll(state: ScrollManagerState): void;
+    /** Binds programmatic scroll requests to the owning editor's command bus. */
+    setScrollToExecutor(executor: (x: number, y: number) => void): void;
+    /** Requests an absolute scroll position through the owning editor. */
+    requestScrollTo(x: number, y: number): void;
+    /**
+     * Directly set the scroll position (x, y) in the manager's state.
+     *
+     * Useful for programmatic scroll jumps (e.g. "scroll to cell A1").
+     * For normal scroll events, use addPublisher + update() instead,
+     * which clamps the position to the content boundary.
+     */
+    setPosition(x: number, y: number): void;
+    /**
+     * Programmatically scroll to an absolute position, clamped to the content
+     * boundary, and notify all subscribers so the render pipeline re-draws.
+     */
+    scrollTo(x: number, y: number): void;
+    /**
+     * Set the content boundary for scroll clamping.
+     *
+     * @param maxWidth  Maximum scrollable x position (contentWidth - viewportWidth)
+     * @param maxHeight Maximum scrollable y position (contentHeight - viewportHeight)
+     *
+     * This should be called after initialization once the total sheet dimensions
+     * are known (e.g. by expandTreeBoundaryToSheetSize).
+     */
+    setContentBoundary(maxWidth: number, maxHeight: number): void;
+    /**
+     * Returns the viewport rectangle as (0, 0, width, height).
+     *
+     * The scroll position is NOT included in the returned rect.
+     * Consumers that need the world-coordinate viewport should construct
+     * their own rect using scrollState.x/y (available via getState()).
+     *
+     * Historically this method returned (state.x, state.y, width, height),
+     * but since ScrollManager.update() now clamps state.x/y in-place,
+     * including them caused double-offset bugs in render strategies that
+     * already add scrollState.x/y to compute world-coordinate query rects.
+     */
+    getPositionRect(): PositionRect<HexColor>;
+    /** Connects a scroll-event source and returns an idempotent disposer. */
+    addPublisher(publisher: ScrollPublisher): () => void;
+    /**
+     * Subscribes to scroll-state changes and returns an idempotent disposer.
+     * `prepend` is reserved for updates that must run before render strategies.
+     */
+    subscribeScroll(callback: ScrollSubscriber, prepend?: boolean): () => void;
+    /** Disconnects publishers and subscribers owned by this manager. */
+    destroy(ownerToken?: object): void;
+}
+
+/** Host-tunable parameters for Safari-style boundary resistance and return motion. */
+interface RubberBandConfig {
+    enabled: boolean;
+    /** Initial slope of the rubber-band curve. Lower values reduce sensitivity. */
+    resistance: number;
+    /** Fraction of touch resistance used for wheel input at a boundary. */
+    wheelResistanceScale?: number;
+    /** Wheel displacement limit as a multiple of the viewport size. */
+    wheelMaxViewportScale?: number;
+    /** Touch displacement limit in viewport pixels. */
+    maxOffset: number;
+    /** Default delay used when release is called without an explicit delay. */
+    returnDelay: number;
+    /** Spring mass used by the damped harmonic return motion. */
+    springMass: number;
+    /** Spring stiffness used by the damped harmonic return motion. */
+    springStiffness: number;
+    /** Viscous damping used by the damped harmonic return motion. */
+    springDamping: number;
+}
+
+/** Host-tunable direction-lock parameters for DOM scrolling gestures. */
+interface ScrollAxisLockConfig {
+    enabled: boolean;
+    /** Accumulated pixels required before selecting the dominant axis. */
+    activationThreshold: number;
+    /** Wheel silence in milliseconds that separates two gestures. */
+    wheelEndDelay: number;
+}
+
+/**
+ * Base class for host scroll adapters.
+ *
+ * Concrete scrollers own platform scroll surfaces while ScrollManager owns the
+ * platform-neutral viewport state.
+ */
+declare abstract class Scroller {
+    /** DI token for resolving the active scroller adapter. */
+    static readonly symbol: symbol;
+    /** Configuration engine available to concrete scroller adapters. */
+    readonly configEngine: ConfigEngine;
+    /** DI token used by hosts that provide a scroller container. */
+    static readonly ContainerSymbol: symbol;
+    /** Constructs a scroller adapter. */
+    constructor();
+}
+
+/** Public contract for viewport/world/raster coordinate points. */
+interface CoordinatePoint$1 {
+    x: number;
+    y: number;
+}
+/** Single authority for host-view, world, and raster coordinate conversion. */
+declare class CoordinateTransformer {
+    #private;
+    /** DI token for resolving the host-neutral coordinate transformer. */
+    static readonly symbol: symbol;
+    /** Creates a CoordinateTransformer instance. */
+    constructor(scrollManager: ScrollManager, renderContext: RenderContext, hitRenderContext: RenderContext);
+    /** Converts a host-view point into world coordinates. */
+    viewToWorld(point: CoordinatePoint$1, scroll?: Pick<ScrollManagerState, 'x' | 'y'>): CoordinatePoint$1;
+    /** Converts a world point into host-view coordinates. */
+    worldToView(point: CoordinatePoint$1, scroll?: Pick<ScrollManagerState, 'x' | 'y'>): CoordinatePoint$1;
+    /** Converts a host-view point into raster coordinates for pixel reads. */
+    viewToRaster(point: CoordinatePoint$1): CoordinatePoint$1;
+    /** Returns the visible world rect. */
+    getVisibleWorldRect(): PositionRect<unknown>;
+}
+
+/**
+ * Browser Canvas2D implementation of the platform-neutral RenderContext.
+ *
+ * The context keeps device-pixel-ratio and logical view scale separate so
+ * render strategies can work in shared world/view coordinates while the canvas
+ * writes to the correct raster backing store.
+ */
+declare class WebCanvasRenderContext extends RenderContext {
+    #private;
+    /** DI token for resolving the visible canvas render context. */
+    static readonly symbol: symbol;
+    /** Canvas2D preserves a clip across the sticky and overlay drawing passes. */
+    supportsCachedOverlayRedraw(): boolean;
+    /**
+     * Constructs a Canvas render context from a host canvas.
+     * @param renderTarget - HTMLCanvasElement supplied by the host adapter.
+     */
+    constructor(renderTarget: unknown, readbackOptimized?: boolean, platform?: Platform);
+    /**
+     * Initializes canvas sizing and marks the canvas with the shared render-context token.
+     * @param scale - Device pixel ratio used for backing-store dimensions.
+     */
+    initialize(scale: number): void;
+    /**
+     * Resizes the canvas backing store for a logical host viewport.
+     * @param width - Host-view width.
+     * @param height - Host-view height.
+     * @param scale - Raster scale to apply to the backing store.
+     */
+    resize(width: number, height: number, scale?: number): void;
+    /**
+     * Updates the logical view scale used by sheet zoom.
+     * @param scale - New view scale.
+     */
+    setViewScale(scale: number): void;
+    /** Returns the logical view scale. */
+    getViewScale(): number;
+    /** Returns the host-view to raster scale, excluding logical sheet zoom. */
+    getRasterScale(): number;
+    /** @inheritdoc */
+    moveTo(x: number, y: number): void;
+    /** @inheritdoc */
+    lineTo(x: number, y: number): void;
+    /** @inheritdoc */
+    clip(): void;
+    /** @inheritdoc */
+    drawImage(image: RenderImageSource, x: number, y: number): void;
+    /** @inheritdoc */
+    drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number): void;
+    /** @inheritdoc */
+    drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number, sx: number, sy: number, sWidth: number, sHeight: number): void;
+    /**
+     * Writes raw pixel data to the backing context.
+     * @param imageData - Compact image data shape used by RenderContext.
+     * @param x - Raster x-coordinate.
+     * @param y - Raster y-coordinate.
+     */
+    putImageData(imageData: RenderImageData, x: number, y: number): void;
+    /**
+     * Applies a transform in shared view coordinates.
+     *
+     * Translation and scale are multiplied by raster and view scale so callers do
+     * not need to reason about canvas backing-store pixels.
+     */
+    setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
+    /** @inheritdoc */
+    translate(x: number, y: number): void;
+    /** @inheritdoc */
+    resetTransform(): void;
+    /** @inheritdoc */
+    getRenderTarget(): HTMLCanvasElement;
+    /** @inheritdoc */
+    setAttribute(name: string, value: string): void;
+    /** @inheritdoc */
+    getAttribute(name: string): string;
+    /** @inheritdoc */
+    getRoot(): HTMLCanvasElement;
+    /** @inheritdoc */
+    save(): void;
+    /** @inheritdoc */
+    restore(): void;
+    /** @inheritdoc */
+    setFont(font: string): void;
+    /** @inheritdoc */
+    fillText(text: string, x: number, y: number, maxWidth?: number, direction?: RenderTextDirection): void;
+    /** @inheritdoc */
+    measureText(text: string): {
+        width: number;
+        height: number;
+        fontAscent?: number;
+        fontDescent?: number;
+    };
+    /** @inheritdoc */
+    beginPath(): void;
+    /** @inheritdoc */
+    closePath(): void;
+    /** @inheritdoc */
+    fill(): void;
+    /** @inheritdoc */
+    setLineWidth(width: number): void;
+    /** @inheritdoc */
+    getLineWidth(): number;
+    /** @inheritdoc */
+    getMaxLineWidth(): number;
+    /** @inheritdoc */
+    setLineDash(segments: number[]): void;
+    /** @inheritdoc */
+    stroke(): void;
+    /** @inheritdoc */
+    rect(x: number, y: number, width: number, height: number): void;
+    /** @inheritdoc */
+    clearRect(x: number, y: number, width: number, height: number): void;
+    /** @inheritdoc */
+    strokeRect(x: number, y: number, width: number, height: number): void;
+    /** @inheritdoc */
+    setStrokeStyle(strokeStyle: RenderPaint): void;
+    /** @inheritdoc */
+    setFillStyle(fillStyle: RenderPaint): void;
+    /** @inheritdoc */
+    getImageData(x: number, y: number, width: number, height: number): {
+        data: [number, number, number, number][];
+        width: number;
+        height: number;
+    };
+    /** Creates a detached render context used by hit rendering. */
+    createHitNode(): WebCanvasRenderContext;
+    /** Clones the backing canvas dimensions into a detached WebCanvasRenderContext. */
+    cloneNode(): WebCanvasRenderContext;
+    /** Registers a host pointer event listener on the canvas root. */
+    addEventListener(type: string, callBack: (event: EventWithOffset) => void): () => void;
+    /** @inheritdoc */
+    addClickEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    removeClickEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    addMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    removeMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    addMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    removeMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    addMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    removeMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
+    /** @inheritdoc */
+    addResizeListener(callBack: () => void): void;
+    /** @inheritdoc */
+    removeResizeListener(): void;
+}
+
+/** Built-in logical cursor names, unbound to any rendering technology. */
+declare const CursorToken: {
+    readonly Default: "default";
+    readonly Cell: "cell";
+    readonly FillHandle: "fill-handle";
+    readonly Text: "text";
+    readonly RowSelect: "row-select";
+    readonly ColumnSelect: "col-select";
+    readonly RowResize: "row-resize";
+    readonly ColumnResize: "col-resize";
+    readonly Move: "move";
+    readonly Grab: "grab";
+    readonly Grabbing: "grabbing";
+    readonly NotAllowed: "not-allowed";
+    readonly Pointer: "pointer";
+    readonly Copy: "copy";
+};
+/** Built-in tokens plus an extension point for third-party plugins. */
+type CursorToken = (typeof CursorToken)[keyof typeof CursorToken] | (string & {});
+
+/**
+ * Abstract cursor presentation layer.
+ *
+ * Responsibilities: translate a logical CursorToken into a concrete presentation
+ * (CSS cursor, Canvas sprite, Electron native cursor, test stub, …).
+ * Fully decoupled from the Plugin system and the rule system.
+ *
+ * Contract:
+ * - mount()   called once during plugin initialization, receives the render target.
+ * - apply()   called on every cursor change; implementations must be idempotent.
+ * - unmount() called during plugin destruction; must clean up all side-effects.
+ */
+declare abstract class CursorEngine {
+    /** DI token for resolving CursorEngine. */
+    static readonly symbol: symbol;
+    /** Attaches this adapter to its host surface. */
+    abstract mount(target: unknown): void;
+    /** Applies a transaction to CursorEngine state. */
+    abstract apply(token: CursorToken): void;
+    /** Lock the cursor to a fixed token (e.g. during cell editing). Pass null to release. */
+    abstract override(token: CursorToken | null): void;
+    /** Detaches this adapter from its host surface. */
+    abstract unmount(): void;
+}
+
+/**
+ * Represents an event listener system that allows adding, removing, and managing event handlers.
+ * Supports default event types and allows extension with custom event types.
+ */
+declare class EventListener<CustomEventTypes extends string = never> {
+    #private;
+    /** Closes registration changes after an owning runtime has assembled. */
+    enforceWriteBoundary(assertWrite: () => void, teardownToken: object): void;
+    /** Allows the owning runtime to release listeners during teardown. */
+    protected beginTeardown(ownerToken?: object): void;
+    protected finishTeardown(): void;
+    protected assertWriteAllowed(): void;
+    /**
+     * Registers an event handler for a specific event.
+     * @param eventString - The name of the event to listen for.
+     * @param handler - The function to be called when the event is triggered.
+     * @returns The current instance to allow method chaining.
+     */
+    on(eventString: CustomEventTypes, handler: Function): this;
+    /**
+     * Removes event handlers for a specific event or all events.
+     * @param eventString - The name of the event to remove handlers for. If not provided, all event handlers are removed.
+     */
+    off(eventString?: CustomEventTypes, handler?: Function): void;
+    /**
+     * Triggers an event, calling all associated handlers in registration order.
+     *
+     * Propagation control:
+     * If any handler synchronously returns `false`, dispatch to subsequent handlers stops.
+     * Returning `true` / `undefined` / `void` means dispatch continues.
+     *
+     * This enables ordered plugin suppression for the same event (for example, a cell
+     * editor can block a selection plugin on `dblClick`) without direct plugin-to-plugin
+     * state mutation.
+     *
+     * @param eventString - The name of the event to trigger.
+     * @param args - Arguments to pass to the event handlers.
+     * @returns `false` if a handler actively stopped propagation; otherwise `true`.
+     */
+    emit(eventString: CustomEventTypes, ...args: unknown[]): boolean;
+}
+
+/** Scene node that owns, queries, and serializes an ordered child collection. */
+declare class Container extends EventListener<string> {
+    #private;
+    /** Unique random color key for hit detection. */
+    readonly randomColorKey: HexColor | null;
+    /** The direct scene children in paint order. */
+    get children(): HexColor[];
+    /** Creates a Container instance. */
+    constructor();
+    /** Iterates every descendant in scene order. */
+    descendants(): never[];
+    /** Adds the value. */
+    add(child: Container): this;
+    /** Adds the value. */
+    add(children: Container[]): this;
+    /** Removes the value. */
+    remove(): void;
+    /** Returns descendants whose boundaries intersect the supplied rectangle. */
+    query(): void;
+    /** Updates the indexed boundary after geometry changes. */
+    updateBoundary(): void;
+    /** Serializes this scene structure into diagnostic JSON. */
+    toJSON(): {};
+}
+
+/** Stable key used by SceneGraph, Tree and DataStorage to identify render nodes. */
+type RenderNodeKey = string;
+/** Color key used only by hit-canvas rendering and pixel-to-node lookup. */
+type HitColorKey = HexColor;
+/** Primitive shapes available to feature-contributed cell layers. */
+declare const CellVisualLayerShape: {
+    readonly Rectangle: "rectangle";
+    readonly TopLeftTriangle: "topLeftTriangle";
+};
+type CellVisualLayerShape = (typeof CellVisualLayerShape)[keyof typeof CellVisualLayerShape];
+/** One text label drawn within a feature-contributed visual layer. */
+interface CellVisualLabel {
+    readonly text: string;
+    readonly fill: string;
+    readonly color?: string;
+}
+/** A visual rectangle, icon or sequence of labels within its cell bounds. */
+interface CellVisualLayer {
+    readonly slot: string;
+    /** Paint order among visual layers; use values from 0 to 1, with higher values drawn later. */
+    readonly zIndex?: number;
+    readonly shape?: CellVisualLayerShape;
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+    readonly fill?: string | {
+        readonly start: string;
+        readonly end: string;
+    };
+    /** Ordered labels, clipped to the layer bounds without changing the cell value. */
+    readonly labels?: readonly CellVisualLabel[];
+    readonly icon?: {
+        readonly shape: CellVisualIconShape;
+        readonly color: string;
+        readonly level?: number;
+        readonly totalLevels?: number;
+    };
+}
+/** Type contract for NodeProperties. */
+type NodeProperties = {
+    /**
+     * Stable render-node key.
+     *
+     * When omitted, Node falls back to its generated hit color key for backwards
+     * compatibility. Semantic render nodes should provide stable ids such as
+     * block ids here instead of using hit colors as identity.
+     */
+    nodeKey?: RenderNodeKey | undefined;
+    top?: number | undefined;
+    left?: number | undefined;
+    right?: number | undefined;
+    bottom?: number | undefined;
+    depth?: number | undefined;
+    fill?: string | undefined;
+    /** Foreground color used by text-rendering nodes. */
+    textStyle?: SheetCellTextStyle | undefined;
+    textColor?: string | undefined;
+    /** Suppresses projected text while preserving its underlying value. */
+    hideText?: boolean | undefined;
+    /** Space reserved before projected text for a cell visual. */
+    contentInsetStart?: number | undefined;
+    /** Space reserved after projected text for a cell visual. */
+    contentInsetEnd?: number | undefined;
+    /** Maximum width available to single-line text across adjacent empty cells. */
+    textOverflowWidth?: number | undefined;
+    /** Character repeated to fill the remaining inline width of formatted text. */
+    textFillCharacter?: string | undefined;
+    /** Raw General-format number fitted against the actual render width. */
+    fitNumberValue?: number | undefined;
+    stroke?: string | undefined;
+    strokeWidth?: number | undefined;
+    lineDash?: number[] | undefined;
+    cornerRadius?: [number, number, number, number] | undefined;
+    horizontalAlign?: SheetHorizontalAlignment | undefined;
+    verticalAlign?: SheetVerticalAlignment | undefined;
+    isEdit?: boolean | undefined;
+    /** Stable semantic ownership exposed by retained render targets. */
+    semanticOwner?: string | undefined;
+    /** Stable semantic role exposed by retained render targets. */
+    semanticRole?: string | undefined;
+    /**
+     * Optional world-coordinate clip applied by OverlayRenderStrategy.
+     * Overlay nodes normally render above sticky UI; this lets a visual stay
+     * within a host-defined content region instead (for example, a sheet
+     * selection must not draw over row/column headers).
+     */
+    overlayClipRect?: PositionRectProps | undefined;
+    /**
+     * Visual-only nodes do not participate in hit canvas.
+     *
+     * Background: `FixBoxNode.drawHit` fills the entire rect with random color for Hit Canvas lookup.
+     * But once visual-only nodes (such as selection strokes and header highlight backgrounds)
+     * enter the Hit Canvas,
+     * they can cover underlying cell hit colors and block click-through.
+     * Setting `skipHit: true` in properties makes `drawHit` skip directly.
+     */
+    skipHit?: boolean | undefined;
+    /**
+     * Business marker: true when selection represents a whole row or whole column range.
+     * Dirty render may use this to choose a different redraw shape.
+     */
+    shouldBeClipInDirtyRender?: boolean | undefined;
+};
+
+/** Shared spatial-index contract. The item shape is owned by each index. */
+declare abstract class Tree<T> {
+    /** DI token for resolving Tree. */
+    static readonly symbol: symbol;
+    /** The parent spatial node, or null at the root. */
+    parent: Tree<T> | null;
+    protected boundary: PositionRect<HexColor>;
+    /** The maximum number of entries retained by this spatial node. */
+    readonly capacity: number;
+    /** Creates a Tree instance. */
+    constructor(boundary: PositionRect<HexColor>, capacity: number);
+    /** Inserts a bounded entry into the spatial index. */
+    abstract insert(item: T): boolean;
+    /** Removes the value. */
+    abstract remove(item: T, predicate?: (rect: PositionRect<HexColor>) => boolean): boolean;
+    /** Clears state owned by Tree. */
+    abstract clear(): void;
+    /** Returns indexed entries whose boundaries intersect the supplied rectangle. */
+    abstract query(range: PositionRect<HexColor>): T[];
+    /** Returns the boundary. */
+    abstract getBoundary(): PositionRect<HexColor>;
+    /** Updates the indexed boundary after geometry changes. */
+    abstract updateBoundary(boundary: PositionRect<HexColor>): void;
+    /** Serializes this scene structure into diagnostic JSON. */
+    abstract toJSON?(): object;
+}
+
+/**
+ * Frame-scoped dirty-region tracker.
+ *
+ * A scene mutation may replace several view extensions before the render pass starts.
+ * Every affected region must therefore remain recorded until
+ * DirtyRenderStrategy has consumed the frame.  In particular, node replacement
+ * must never clear regions recorded by an earlier replacement in that frame.
+ *
+ */
+declare class FrameDirtyTracker {
+    #private;
+    /** DI token for resolving FrameDirtyTracker. */
+    static readonly symbol: symbol;
+    /** Creates a FrameDirtyTracker instance. */
+    constructor(tree: Tree<PositionRect<HexColor>>);
+    /** Pending body damage must be consumed before reusing cached body pixels. */
+    get hasDamage(): boolean;
+    /** Records a region until the current dirty render pass finishes. */
+    mark(rect: PositionRect<HexColor>): void;
+    /**
+     * Frame-end full cleanup (called by DirtyRenderStrategy.render()).
+     * All items are removed regardless of generation.
+     */
+    clear(): void;
+    /** Returns dirty regions intersecting the supplied frame bounds. */
+    query(range: PositionRect<HexColor>): PositionRect<HexColor>[];
+    /** Returns the boundary. */
+    getBoundary(): PositionRect<HexColor>;
+}
+
+/** DataStorage public API. */
+declare abstract class DataStorage<U, T, S = Map<U, T>> {
+    /** DI token for resolving DataStorage. */
+    static readonly symbol: symbol;
+    protected data: S;
+    /** Creates a DataStorage instance. */
+    constructor(storage: S);
+    /** Returns the value. */
+    abstract get(key: U): T | undefined;
+    /** Updates the value. */
+    abstract set(key: U, value: T): void;
+    /** Deletes the requested entry. */
+    abstract delete(key: U): void;
+}
+
+/**
+ * Clip region passed to `drawScene`.
+ * - `PositionRect<HexColor>` — axis-aligned rectangle clip (common case).
+ * - `Point[]` — arbitrary polygon clip; each element is an `[x, y]` vertex.
+ */
+type ClipRegion = PositionRect<HexColor> | Point[];
+
+/**
+ * Abstract base class for all nodes in the render tree.
+ * Handles geometry, appearance, event management, and hierarchical relationships.
+ */
+declare abstract class Node<T extends NodeProperties> extends EventListener<string> {
+    #private;
+    /** Render and event ordering depth for Node. */
+    depth: number;
+    /** Whether this node remains fixed while its scroll container moves. */
+    sticky: boolean;
+    /** Unique random color key used for hit detection. */
+    readonly randomColorKey: HitColorKey | null;
+    /** Stable key used by SceneGraph, DataStorage and spatial indexes. */
+    readonly nodeKey: RenderNodeKey;
+    /** Parent node's stable render key, used for tree relationships. */
+    parentKey: RenderNodeKey | null;
+    /** Keys of direct child nodes registered via add(), used for recursive cleanup. */
+    readonly childKeys: RenderNodeKey[];
+    /** Name of the node, defaults to the class name. */
+    name: string;
+    /** Visual and geometric properties of the node. */
+    properties: Partial<T>;
+    /** Rectangle representing the node's position and size. */
+    readonly positionRect: PositionRect<RenderNodeKey>;
+    /** Editor-local configuration for this node's owning scene graph. */
+    get configEngine(): ConfigEngine;
+    /**
+     * Constructs a new Node<T> instance with specified properties and position.
+     * Updates the boundary in the positionRectStorage if necessary.
+     * @param props - Partial properties and position for initialization.
+     */
+    constructor(positionRect?: PositionRectProps, props?: Partial<T>, runtime?: Container$1);
+    /** Binds this node tree to the editor-local services owned by one SceneGraph. */
+    bindRuntime(container: Container$1): void;
+    /** Hook for subclasses that need editor-local services after scene attachment. */
+    protected onRuntimeBound(): void;
+    /** Resolves one service from this node's editor-local runtime. */
+    protected resolveRuntime<Service>(identifier: string | symbol): Service;
+    /**
+     * Provides access to the node data storage for hit detection and lookup.
+     */
+    protected get dataStorage(): DataStorage<string, Node<T>, Map<string, Node<T>>>;
+    /** Provides access to hit-canvas color lookup storage. */
+    protected get hitColorRegistry(): HitColorRegistry;
+    /**
+     * Provides access to the spatial tree for position-based queries.
+     */
+    protected get positionRectStorage(): Tree<PositionRect<string>>;
+    /**
+     * Adds one or more child nodes to this node.
+     * Registers the child in the data storage and spatial tree.
+     * @param child - The child node to add.
+     * @returns The current node (for chaining).
+     */
+    add(child: Node<T>): Node<T>;
+    /** Adds multiple child nodes and returns this node for chaining. */
+    add(children: Node<T>[]): Node<T>;
+    /** Marks this node tree as sticky and applies the supplied affix axes to every descendant. */
+    setStickyTree(sticky: boolean, affix?: Pick<NodeProperties, 'top' | 'left'>): this;
+    /**
+     * Disposes this node and all of its descendants recursively.
+     * Removes nodes from DataStorage and positionRectStorage, and releases their hit color keys.
+     */
+    dispose(): void;
+    /** Detaches disposed children from both parent indexes in one pass. */
+    protected detachChildKeys(keys: ReadonlySet<RenderNodeKey>): void;
+    /** Hook for subclasses to release resources when removed with a parent node. */
+    protected onDisposed(): void;
+    /**
+     * Removes a child node from this node and disposes its entire subtree.
+     */
+    removeChild(child: Node<T>): void;
+    /** Clears state owned by Node. */
+    abstract clear(context: RenderContext): void;
+    /**
+     * Queries all nodes within a given rectangular range.
+     * @param range - The rectangle to query.
+     * @returns An array of nodes found within the range.
+     */
+    query(range: PositionRect<HexColor>): Node<T>[];
+    /** Gets the x-coordinate of the node. */
+    get x(): number;
+    /** Gets the y-coordinate of the node. */
+    get y(): number;
+    /** Gets the width of the node. */
+    get width(): number;
+    /** Gets the height of the node. */
+    get height(): number;
+    /** The upper boundary of this node in parent coordinates. */
+    get top(): T["top"] | undefined;
+    /** The lower boundary of this node in parent coordinates. */
+    get bottom(): T["bottom"] | undefined;
+    /** The left boundary of this node in parent coordinates. */
+    get left(): T["left"] | undefined;
+    /** The right boundary of this node in parent coordinates. */
+    get right(): T["right"] | undefined;
+    /** Horizontal alignment used when positioning this node. */
+    get horizontalAlign(): T["horizontalAlign"] | undefined;
+    /** Vertical alignment used when positioning this node. */
+    get verticalAlign(): T["verticalAlign"] | undefined;
+    /** Gets or sets the stroke color of the node. */
+    get stroke(): string;
+    /** Stroke width used when painting this node. */
+    get strokeWidth(): number;
+    /** Dash pattern used when stroking this node. */
+    get lineDash(): number[] | undefined;
+    /** Gets or sets the fill color of the node. */
+    get fill(): string;
+    /** Fills the current path or exposes the node fill paint, depending on the render contract. */
+    set fill(value: string);
+    /**
+     * Adds an event listener for the specified event type.
+     * @param type - The event type to listen for.
+     * @param handler - The function to handle the event.
+     */
+    addEventListener(type: string, handler: Function): void;
+    /**
+     * Removes an event listener for the specified event type.
+     * @param type - The event type to remove.
+     */
+    removeEventListener(type: string): void;
+    /**
+     * Draws the node in both the scene and hit detection contexts.
+     * @param sceneContext - The context for scene rendering.
+     * @param hitContext - The context for hit detection rendering.
+     */
+    draw(sceneContext: RenderContext, hitContext: RenderContext): void;
+    /**
+     * Abstract method to draw the node's scene representation.
+     * Must be implemented by subclasses.
+     * @param context - The rendering context.
+     * @param clipRegion - Optional clipping region: a `PositionRect` for axis-aligned rectangular clip,
+     *                     or a `Point[]` polygon (array of `[x, y]` vertices) for arbitrary shape clip.
+     */
+    abstract drawScene(context: RenderContext, clipRegion?: ClipRegion): void;
+    /**
+     * Abstract method to draw the node's hit detection representation.
+     * Must be implemented by subclasses.
+     * @param context - The rendering context.
+     */
+    abstract drawHit(context: RenderContext): void;
+    /**
+     * Converts the node and its properties to a JSON object.
+     * Can be extended to recursively serialize children.
+     */
+    toJSON(): {};
+    /**
+     * Finds a node by its random color key.
+     * @param key - The random color key to search for.
+     * @returns The node if found, otherwise null.
+     */
+    getNodeByRandomColorKey(key: HitColorKey): Node<T> | null;
+    /**
+     * Finds a node by its stable render-node key.
+     * @param key - The stable render node key.
+     * @returns The node if found, otherwise null.
+     */
+    getNodeByNodeKey(key: RenderNodeKey): Node<T> | null;
+    /** Emits a warning through this node's editor-local platform when available. */
+    protected warnThroughPlatform(message: string, ...details: unknown[]): void;
+}
+
+/** Maps hit-canvas color keys back to render nodes. */
+declare class HitColorRegistry {
+    #private;
+    /** DI token for resolving the hit-color registry. */
+    static readonly symbol: symbol;
+    /** Registers a node for hit-canvas color lookup. */
+    register<T extends NodeProperties>(key: HitColorKey, node: Node<T>): void;
+    /** Resolves the node currently associated with a hit-canvas color key. */
+    get<T extends NodeProperties>(key: HitColorKey): Node<T> | undefined;
+    /** Removes a hit-canvas color key mapping. */
+    delete(key: HitColorKey): void;
+    /** Clears all registered hit-color mappings. */
+    clear(): void;
+}
+
+/**
+ * Editor-local scene tree assembled from plugin-owned render nodes.
+ *
+ * Each plugin registers its top-level nodes under a stable key. Replacing or
+ * reconciling those nodes updates the tree and marks affected regions dirty;
+ * the render engine then paints the current tree. Stable node keys allow
+ * retained nodes to survive an update when their geometry has not changed.
+ */
+declare class SceneGraph<T extends NodeProperties> extends Node<T> {
+    #private;
+    /** DI token for resolving the scene graph. */
+    static readonly symbol: symbol;
+    /** Creates a scene graph bound to one editor-local DI runtime. */
+    constructor(container: Container$1);
+    /** Returns the currently attached top-level nodes of one contribution. */
+    getPluginNodes(key: string): Node<T>[];
+    /**
+     * Replaces all scene nodes owned by one plugin.
+     * @param pluginKeyString - Stable plugin key.
+     * @param node - Node or nodes produced by the plugin render method.
+     */
+    addPluginNode(pluginKeyString: string, node: Node<T> | Node<T>[], options?: {
+        readonly markDirty?: boolean;
+    }): void;
+    /** Updates a scrolling viewport, preserving exactly the nodes returned by identity. */
+    updateViewportNodes(pluginKey: string, nodes: readonly Node<T>[]): void;
+    /**
+     * Reconciles one plugin's top-level nodes by stable node key.
+     *
+     * Existing nodes with keys that are still present can be retained, new keys
+     * are inserted, and keys no longer returned by the plugin are removed. This
+     * is the block-level retained path used by virtualized document rendering.
+     */
+    reconcilePluginNodes(pluginKeyString: string, node: Node<T> | Node<T>[], options?: {
+        readonly markDirty?: boolean;
+        readonly retainExisting?: boolean;
+        readonly updateRetainedGeometry?: boolean;
+        readonly replaceRetainedKeys?: ReadonlySet<RenderNodeKey>;
+        readonly replaceRetainedGeometryChanged?: boolean;
+    }): void;
+    /**
+     * Marks and removes all existing top-level nodes owned by one plugin.
+     * @param pluginKeyString - Stable plugin key.
+     */
+    markRemovePluginNode(pluginKeyString: string, options?: {
+        readonly markDirty?: boolean;
+    }): void;
+    /** SceneGraph is a root container and is not drawn directly. */
+    drawScene(context: RenderContext): void;
+    /** SceneGraph is a root container and is not drawn into the hit layer directly. */
+    drawHit(context: RenderContext): void;
+    /** SceneGraph is cleared through strategy-owned dirty regions. */
+    clear(context: RenderContext): void;
+}
+
+/** Direction of a shaped text run in logical document order. */
+type TextShapeDirection = RenderTextDirection;
+/** OpenType feature value accepted by a text-shaper adapter. */
+type TextShapeFeatureValue = boolean | number;
+/** Input passed to a text-shaper implementation. Offsets are UTF-16 offsets. */
+interface TextShapeInput {
+    readonly text: string;
+    /** Font descriptor understood by the selected shaping implementation. */
+    readonly font: string;
+    readonly direction?: TextShapeDirection;
+    /** ISO/BCP language tag, when known. */
+    readonly language?: string;
+    /** OpenType script tag, when known. */
+    readonly script?: string;
+    /** Explicit OpenType feature settings, for example `{ liga: true, kern: true }`. */
+    readonly features?: Readonly<Record<string, TextShapeFeatureValue>>;
+    /** Variation-axis values for variable fonts, keyed by four-character axis tag. */
+    readonly variations?: Readonly<Record<string, number>>;
+}
+/** One positioned glyph returned by a text-shaping implementation. */
+interface ShapedGlyph {
+    readonly glyphId: number;
+    /** UTF-16 offset of the source text cluster represented by this glyph. */
+    readonly cluster: number;
+    readonly xAdvance: number;
+    readonly yAdvance: number;
+    readonly xOffset: number;
+    readonly yOffset: number;
+}
+/** Mapping between source text and the glyph range generated for it. */
+interface ShapedTextCluster {
+    readonly textStart: number;
+    readonly textEnd: number;
+    readonly glyphStart: number;
+    readonly glyphEnd: number;
+}
+/** A logical caret boundary produced by the shaping implementation. */
+interface ShapedCaretStop {
+    /** UTF-16 source-text offset for this caret boundary. */
+    readonly textOffset: number;
+    /** Advance position in the shaped run's logical direction. */
+    readonly x: number;
+}
+/** Engine-neutral result of shaping one homogeneous text run. */
+interface TextShapeResult {
+    readonly glyphs: readonly ShapedGlyph[];
+    readonly clusters: readonly ShapedTextCluster[];
+    readonly caretStops: readonly ShapedCaretStop[];
+    /** Total horizontal advance of the shaped run. */
+    readonly width: number;
+    /** Total vertical advance, normally zero for horizontal text. */
+    readonly height: number;
+    readonly fontAscent?: number;
+    readonly fontDescent?: number;
+    readonly fontLineGap?: number;
+}
+
+/** Input shape passed from the base class to a concrete text-shaper adapter. */
+type NormalizedTextShapeInput = Required<TextShapeInput>;
+
+/**
+ * Abstract adapter boundary for HarfBuzz, Skia, browser-native, or platform
+ * text-shaping implementations.
+ *
+ * Concrete adapters translate the normalized request to their shaping library
+ * and return engine-neutral glyph/cluster data.
+ */
+declare abstract class TextShaper {
+    #private;
+    /** DI token for resolving the editor-local text-shaper provider. */
+    static readonly symbol: symbol;
+    /** Shapes one homogeneous text run, reusing an identical cached request. */
+    shape(input: TextShapeInput): TextShapeResult;
+    /** Clears all cached shaping results owned by this adapter. */
+    clearCache(): void;
+    /** Shapes one normalized request through the concrete engine adapter. */
+    protected abstract shapeText(input: NormalizedTextShapeInput): TextShapeResult;
+}
+
+/**
+ * Well-known regions used by sheet cells and their interaction handlers.
+ *
+ * Keep this as a runtime value as well as a type so producers and consumers
+ * share the same identifiers instead of duplicating string literals.
+ */
+declare const CellRegion: {
+    readonly Grid: "grid";
+    readonly RowHeader: "row-header";
+    readonly ColumnHeader: "column-header";
+    readonly Corner: "corner";
+};
+/** Type contract for CellRegion. */
+type CellRegion = (typeof CellRegion)[keyof typeof CellRegion];
+/** Type contract for CellProperties. */
+type CellProperties<T = unknown> = NodeProperties & {
+    type: string | symbol;
+    region?: CellRegion;
+    value?: T;
+    /** Number-format projection contributed by the cell-format state owner. */
+    format?: unknown;
+    isEdit?: boolean;
+    startRowIndex?: number;
+    startColIndex?: number;
+    endRowIndex?: number;
+    endColIndex?: number;
+};
+/**
+ * Cell construction context injected by callers such as SheetGridRender and
+ * SheetResizePlugin. It lets Cell subclasses access external services on demand
+ * and avoids caller-side type switches.
+ *
+ * Design principle: adding a cell type or external service should not require
+ * callers to add if/else branches. Callers add the service to CellContext, and
+ * the corresponding Cell subclass reads it.
+ *
+ * The current capabilities are explicit read-only rendering dependencies. Do
+ * not pass a DI container or generic service locator into Cell; that would make
+ * Cell implicitly depend on the entire application service graph.
+ */
+interface CellContext {
+    /** Current cell row index (0-based); optional for non-grid cells. */
+    row?: number;
+    /** Current cell column index (0-based); optional for non-grid cells. */
+    col?: number;
+    /** Read-only access to derived formula results; optional when formulas are disabled. */
+    formulaResultProvider?: IFormulaResultProvider;
+    /** Read-only metadata for host-rendered formula links and images. */
+    formulaRichResultProvider?: IFormulaRichResultProvider;
+    /** Sheet-local defaults for formatting numbers and date/time serials. */
+    cellFormatLocale?: CellFormatLocale;
+}
+/** Base render node for a projected Sheet cell. */
+declare abstract class Cell<T extends NodeProperties> {
+    readonly data: T;
+    readonly positionRect: PositionRectProps;
+    readonly properties: T;
+    readonly context: CellContext;
+    /** Creates a Cell instance. */
+    constructor(data: T, positionRect: PositionRectProps, properties: T, context?: CellContext);
+    /** Renders Cell scene output. */
+    abstract render(): Node<T> | Node<T>[];
+    /**
+     * Returns this cell's plain-text representation for:
+     * - Automatic column-width and row-height measurement (SheetResizePlugin).
+     * - Non-rendering workflows such as copy/paste and find/replace.
+     *
+     * Each subclass implements its own semantics, so callers do not need type switches.
+     */
+    abstract getDisplayText(): string;
+}
+
+/** Factory contract for creating renderable cell/node instances by data type. */
+declare abstract class NodeFactory<NodeType> {
+    /** DI token for resolving the active node factory. */
+    static readonly symbol: symbol;
+    /**
+     * Creates a node instance for typed data.
+     * @param data - Persisted or rendering-only cell data.
+     * @param positionRect - Node bounds.
+     * @param properties - Render properties passed to the node.
+     * @param context - Optional cell rendering context.
+     * @returns Created node instance.
+     */
+    abstract create<DataType extends {
+        type: symbol;
+    }, Properties>(data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext): NodeType;
+    /**
+     * Registers a constructor for a cell or node type.
+     * @param type - Type identifier used by incoming data.
+     * @param ctor - Constructor used to create the node.
+     * @returns Disposer that restores the previous registration.
+     */
+    abstract register<DataType, Properties>(type: string | symbol, ctor: new (data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext) => NodeType): () => void;
+}
+
+/** Default NodeFactory implementation for sheet cells. */
+declare class SheetNodeFactory implements NodeFactory<Cell<CellProperties<unknown>>> {
+    #private;
+    /**
+     * Registers a cell constructor for one sheet cell type.
+     * @param type - Cell type identifier.
+     * @param ctor - Cell constructor used to create render cells.
+     * @returns Disposer that restores the previous constructor for this type.
+     */
+    register<DataType, Properties>(type: string | symbol, ctor: new (data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext) => Cell<CellProperties<unknown>>): () => void;
+    /**
+     * Creates a registered sheet cell instance.
+     * @param data - Cell data carrying a type identifier.
+     * @param positionRect - Cell bounds.
+     * @param properties - Render properties.
+     * @param context - Optional cell rendering context.
+     * @returns Created Cell instance.
+     */
+    create<DataType extends {
+        type: string | symbol;
+    }, Properties>(data: DataType, positionRect: PositionRectProps, properties: Properties, context?: CellContext): Cell<CellProperties<unknown>>;
+}
+
+/** Registry contract for mapping typed render inputs to scene nodes. */
+declare abstract class RendererRegistry<RegistryProperties extends NodeProperties> {
+    /** DI token for resolving the active renderer registry. */
+    static readonly symbol: symbol;
+    /**
+     * Registers a renderer function for one input type.
+     * @param type - Type identifier owned by the cell or feature domain.
+     * @param rendererFn - Function that converts input into scene nodes.
+     * @returns Disposer that removes or restores the registration.
+     */
+    abstract registerRenderer(type: unknown, rendererFn: (input: unknown) => Node<RegistryProperties> | Node<RegistryProperties>[]): () => void;
+    /**
+     * Renders a registered input.
+     * @param input - Input accepted by the concrete registry implementation.
+     * @returns Scene node or nodes produced by the registered renderer.
+     */
+    abstract render(input: unknown): Node<RegistryProperties> | Node<RegistryProperties>[];
+}
+
+/** Renderer registry for sheet cell instances. */
+declare class SheetRendererRegistry<RegistryProperties extends NodeProperties> extends RendererRegistry<RegistryProperties> {
+    #private;
+    /**
+     * Registers a renderer for one sheet cell type.
+     * @param type - Cell type identifier.
+     * @param rendererFn - Function that renders matching cell instances.
+     * @returns Disposer that restores the previous renderer.
+     */
+    registerRenderer(type: CellProperties['type'], rendererFn: <T extends CellProperties>(input: Cell<T>) => Node<RegistryProperties> | Node<RegistryProperties>[]): () => void;
+    /**
+     * Renders a cell through its registered renderer.
+     * @param input - Cell instance to render.
+     * @returns Scene node or nodes produced by the renderer.
+     */
+    render<T extends CellProperties>(input: Cell<T>): Node<RegistryProperties> | Node<RegistryProperties>[];
+}
+
+/** Coordinates cell projection and rendering for a Sheet frame. */
+declare class SheetRenderCoordinatorManager {
+    #private;
+    readonly nodeFactory: SheetNodeFactory;
+    readonly rendererRegistry: SheetRendererRegistry<CellProperties>;
+    /** DI token for resolving SheetRenderCoordinatorManager. */
+    static readonly symbol: symbol;
+    /** Creates a SheetRenderCoordinatorManager instance. */
+    constructor(nodeFactory: SheetNodeFactory, rendererRegistry: SheetRendererRegistry<CellProperties>, formulaResultProvider: IFormulaResultProvider, platform?: Platform | undefined, cellFormatLocaleProvider?: ICellFormatLocaleProvider, formulaRichResultProvider?: IFormulaRichResultProvider);
+    /** Registers the stored value validator. */
+    registerStoredValueValidator(type: CellProperties['type'], validator: (cell: CellProperties) => boolean): () => void;
+    /** Registers the type. */
+    registerType<DataType extends CellProperties<unknown>, U>(type: CellProperties['type'], ctor: new (data: DataType, positionRect: PositionRectProps, properties: U, context?: CellContext) => Cell<DataType>): () => void;
+    /** Registers the renderer. */
+    registerRenderer<T extends CellProperties>(type: T['type'], renderer: <U extends CellProperties>(cell: Cell<U>) => Node<CellProperties> | Node<CellProperties>[]): () => void;
+    /** Registers a cell constructor and its default `Cell.render()` adapter together. */
+    registerCell<DataType extends CellProperties<unknown>, U>(type: CellProperties['type'], ctor: new (data: DataType, positionRect: PositionRectProps, properties: U, context?: CellContext) => Cell<DataType>): () => void;
+    /** Creates the value. */
+    create<T extends CellProperties>(data: T, positionRect: PositionRectProps, properties: CellProperties, context?: CellContext): Cell<T> | undefined;
+    /** Builds the explicit, read-only context shared by render and measurement paths. */
+    createCellContext(row?: number, col?: number): CellContext;
+    /** Projects and renders one visible Sheet cell. */
+    renderCell<T extends CellProperties>(data: T, positionRect: PositionRectProps, properties: CellProperties, context?: CellContext): Node<CellProperties> | Node<CellProperties>[];
+    /** Renders SheetRenderCoordinatorManager scene output. */
+    render<T extends CellProperties>(cell: Cell<T>): Node<CellProperties> | Node<CellProperties>[];
+}
+
+/** Coordinates supplied to one visual reader for a rendered Sheet cell. */
+interface SheetCellVisualReadPosition {
+    readonly rowIndex: number;
+    readonly columnIndex: number;
+}
+/** Plugin-owned reader declaring exclusive ownership of base visual properties. */
+interface SheetCellVisualReader {
+    readonly id: string;
+    readonly properties: readonly (keyof CellProperties)[];
+    read(position: SheetCellVisualReadPosition): Readonly<Partial<CellProperties>>;
+}
+/**
+ * Conditional visual overrides applied after base readers, lowest priority first.
+ * Omitted or undefined properties preserve the previously composed value.
+ * Readers at the same priority must declare disjoint property sets.
+ */
+interface SheetCellVisualOverride extends SheetCellVisualReader {
+    readonly priority: number;
+}
+/** A rectangle positioned within a cell using fractions of its width and height. */
+type SheetCellVisualLayer = CellVisualLayer;
+/** One matched conditional rule; higher priority wins for overlapping properties and layer slots. */
+interface SheetCellConditionalVisual {
+    readonly id: string;
+    readonly priority: number;
+    readonly properties?: Readonly<Partial<CellProperties>>;
+    readonly layers?: readonly SheetCellVisualLayer[];
+}
+interface SheetCellConditionalVisualReader {
+    readonly id: string;
+    readonly properties: readonly (keyof CellProperties)[];
+    /** Reads the owner's current rule order after staged transactions commit. */
+    readHighestPriority?(): number;
+    read(position: SheetCellVisualReadPosition): readonly SheetCellConditionalVisual[];
+}
+
+/** Composes editor-local, plugin-owned visual properties for Sheet cells. */
+declare class SheetCellVisualReaderRegistry {
+    #private;
+    /** DI token for the editor-local registry. */
+    static readonly symbol: unique symbol;
+    /** Registers one reader and rejects duplicate ids or property ownership. */
+    register(reader: SheetCellVisualReader): () => void;
+    /** Registers explicit-priority overrides without acquiring base property ownership. */
+    registerOverride(reader: SheetCellVisualOverride): () => void;
+    /** Registers a rule source whose matches are composed across feature plugins. */
+    registerConditional(reader: SheetCellConditionalVisualReader): () => void;
+    /** Allocates an order after every registered conditional rule owner. */
+    nextConditionalPriority(): number;
+    /** Reads and combines every registered visual contribution for one cell. */
+    read(position: SheetCellVisualReadPosition): Partial<CellProperties>;
+    /** Composes base properties, matched rules and visual layers in one pass. */
+    readVisual(position: SheetCellVisualReadPosition): {
+        properties: Partial<CellProperties>;
+        layers: readonly SheetCellVisualLayer[];
+    };
+    /** Removes all editor-local reader registrations. */
+    destroy(): void;
+}
+
+/** A document node exchanged between a Sheet cell and an embedded editor. */
+type SheetDocumentNode = Schema;
+/** A rich-document snapshot owned by the Sheet cell boundary. */
+type SheetDocument = readonly SheetDocumentNode[];
+/** A point in Sheet or editor-local coordinates. */
+interface SheetEditorPoint {
+    readonly x: number;
+    readonly y: number;
+}
+/** A rectangle in Sheet or editor-local coordinates. */
+interface SheetEditorRect {
+    readonly x: number;
+    readonly y: number;
+    readonly width: number;
+    readonly height: number;
+}
+/**
+ * Cell geometry supplied by Sheet. The editor uses these functions for hit
+ * testing and drawing without knowing how the Sheet viewport is implemented.
+ */
+interface SheetEditorGeometry {
+    readonly cellRect: SheetEditorRect;
+    readonly clipRect?: SheetEditorRect | undefined;
+    readonly toLocalPoint: (point: SheetEditorPoint) => SheetEditorPoint;
+    readonly toSheetPoint: (point: SheetEditorPoint) => SheetEditorPoint;
+    readonly containsPoint?: ((point: SheetEditorPoint) => boolean) | undefined;
+}
+/** Reads a cell document and commits a new document through the Sheet boundary. */
+interface SheetDocumentAccessor {
+    read(): SheetDocument;
+    commit(document: SheetDocument): void;
+}
+/** A cursor rectangle in editor-local coordinates. */
+interface SheetCursorState {
+    readonly rect: SheetEditorRect;
+    readonly visible?: boolean | undefined;
+}
+/** Current IME composition state in editor-local coordinates. */
+interface SheetCompositionState {
+    readonly active: boolean;
+    readonly text: string;
+    readonly rect?: SheetEditorRect | undefined;
+}
+/** Result of pointer hit testing against the embedded document. */
+interface SheetPointerHit {
+    readonly position?: SheetTextPosition | undefined;
+    readonly selection?: SheetTextSelection | undefined;
+    readonly target: 'text' | 'empty' | 'outside';
+}
+/** Pointer input normalized by the Sheet host. */
+interface SheetPointerInput extends SheetInputModifiers {
+    readonly type: 'pointerDown' | 'pointerMove' | 'pointerUp';
+    readonly point: SheetEditorPoint;
+    readonly buttons?: number | undefined;
+    readonly clickCount?: number | undefined;
+}
+/** A rectangle or semantic reason that should be redrawn by Sheet. */
+interface SheetEditorInvalidation {
+    readonly kind: 'content' | 'selection' | 'cursor' | 'composition' | 'geometry' | 'all';
+    readonly rects?: readonly SheetEditorRect[] | undefined;
+    readonly reason?: string | undefined;
+}
+/** State returned after a render or edit operation. */
+interface SheetRenderUpdate {
+    readonly needsRedraw: boolean;
+    readonly invalidation?: SheetEditorInvalidation | undefined;
+    readonly selection?: SheetTextSelection | undefined;
+    readonly cursor?: SheetCursorState | undefined;
+    readonly composition?: SheetCompositionState | undefined;
+    readonly contentSize?: {
+        readonly width: number;
+        readonly height: number;
+    } | undefined;
+}
+/** Context in which a Sheet cell editor renders and edits one cell document. */
+interface SheetEmbeddedEditorContext {
+    readonly renderContext: RenderContext;
+    /** Present in assembled Sheets to require command dispatch for edit-session mutations. */
+    readonly isCommandExecuting?: (() => boolean) | undefined;
+    /** Host-selected default font size for read-only Sheet cell rendering. */
+    readonly defaultFontSize?: number | undefined;
+    /** Host-selected default font family for read-only Sheet cell rendering. */
+    readonly defaultFontFamily?: string | undefined;
+    readonly geometry: SheetEditorGeometry;
+    readonly documentAccessor: SheetDocumentAccessor;
+    readonly invalidate?: ((invalidation: SheetEditorInvalidation) => void) | undefined;
+}
+
+/** Per-frame options for painting an active Sheet edit session. */
+interface SheetEditRenderOptions {
+    /** Whether the caret should be painted during this frame. */
+    readonly cursorVisible?: boolean | undefined;
+}
+/** A retained render session for one Sheet cell document. */
+interface SheetRenderSession {
+    /** Paints the current document into the supplied render target. */
+    render(renderContext?: RenderContext): SheetRenderUpdate;
+    hitTest(input: SheetPointerInput): SheetPointerHit | null;
+    dispose(): void;
+}
+/** An active editing session for one Sheet cell document. */
+interface SheetEditSession {
+    getDocument(): readonly SheetDocumentNode[];
+    getSelection(): SheetTextSelection | null;
+    getCursor(): SheetCursorState | null;
+    getComposition(): SheetCompositionState | null;
+    /** Paints the current edited document, selection, cursor and composition. */
+    render(renderContext?: RenderContext, options?: SheetEditRenderOptions): SheetRenderUpdate;
+    handleInput(input: SheetEditInput): SheetRenderUpdate;
+    handlePointer(input: SheetPointerInput): SheetRenderUpdate;
+    setSelection(selection: SheetTextSelection): SheetRenderUpdate;
+    setInlineStyle(update: SheetInlineStyleUpdate): SheetRenderUpdate;
+    commit(): readonly SheetDocumentNode[];
+    cancel(): void;
+    dispose(): void;
+}
+/**
+ * Stable Sheet-facing embedded editor contract. Implementations own rich-text
+ * layout, painting, selection, cursor and IME behavior behind this boundary.
+ */
+interface SheetEmbeddedEditor {
+    /** Typed editor-local state and event observations exposed to the host. */
+    readonly observations: ObservationRegistry;
+    /** Pure formatting projection; applying it returns a new snapshot without changing editor state. */
+    readonly formatting?: {
+        capture(document: readonly SheetDocumentNode[]): Readonly<Record<string, unknown>>;
+        apply(document: readonly SheetDocumentNode[], format: Readonly<Record<string, unknown>>): SheetDocumentNode[];
+    };
+    /** Measures persisted rich text with its actual inline styles, without changing the edit session. */
+    measureUnwrapped?(document: readonly SheetDocumentNode[], font: string): {
+        width: number;
+        height: number;
+    };
+    initialize(context: SheetEmbeddedEditorContext): void;
+    createRenderSession(context: SheetEmbeddedEditorContext): SheetRenderSession;
+    createEditSession(context: SheetEmbeddedEditorContext, model?: DocEditModel): SheetEditSession;
+    /** Restricts runtime teardown to the owning Sheet editor when supported. */
+    bindTeardownToken?(token: object): void;
+    dispose(ownerToken?: object): void;
+}
+/** Static DI token for the Sheet-facing editor abstraction. */
+declare namespace SheetEmbeddedEditor {
+    const symbol: symbol;
+}
+
+/**
+ * Base abstraction for all render strategies.
+ *
+ * A render strategy encapsulates one rendering concern (screen layer, hit layer,
+ * sticky overlays, dirty-region redraw, etc.) and shares a common life-cycle:
+ *
+ * 1. Receive scroll updates from {@link ScrollManager}.
+ * 2. Derive absolute scroll position and frame delta.
+ * 3. Trigger strategy-specific rendering.
+ * 4. Persist previous scroll state for the next frame comparison.
+ *
+ * Subclasses only need to implement how they render, which context they expose,
+ * and how they perform coordinate-based node lookup for their layer.
+ *
+ * @template T Node property shape used by this strategy.
+ */
+declare abstract class RenderStrategy<T extends NodeProperties> {
+    readonly renderContext: RenderContext;
+    readonly offScreenRenderContext: RenderContext;
+    readonly hitRenderContext: RenderContext;
+    readonly scrollManager: ScrollManager;
+    readonly stage: SceneGraph<T>;
+    readonly tree: Tree<PositionRect<HexColor>>;
+    readonly dirtyTree: FrameDirtyTracker;
+    /** Current absolute scroll state consumed by the strategy. */
+    protected scrollState: ScrollManagerState;
+    /** Previous frame scroll state used for delta and change detection. */
+    protected previousScrollState: ScrollManagerState;
+    /** Indicates whether at least one successful render has been completed. */
+    protected hasRendered: boolean;
+    /** Creates a RenderStrategy instance. */
+    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<T>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker);
+    /**
+     * Checks whether scroll coordinates changed since the previous frame.
+     */
+    protected get isScrollStateChanged(): boolean;
+    /**
+     * Shared scroll handler for all concrete strategies.
+     *
+     * The handler normalizes the next scroll position, clamps it to the renderable
+     * tree boundary, computes frame deltas, and then triggers rendering.
+     */
+    protected handleScroll(scrollManagerState: ScrollManagerState): void;
+    /** Subclasses may let another coordinator schedule their scroll redraw. */
+    protected shouldRenderOnScroll(): boolean;
+    /**
+     * Render contexts whose view scale is owned by this strategy.
+     *
+     * Strategies that introduce an additional layer can override this method
+     * and include its context. RenderStrategyManager de-duplicates shared
+     * contexts before applying a scale change.
+     */
+    getViewScaleContexts(): readonly RenderContext[];
+    /**
+     * Renders the target node tree according to the strategy semantics.
+     */
+    abstract render(node: Node<T>): void;
+    /**
+     * Returns the render context owned by this strategy.
+     */
+    abstract getContext(): RenderContext;
+    /**
+     * Resolves nodes around the provided coordinates for this strategy layer.
+     */
+    abstract getNodeByCoordinates(node: Node<T>, x: number, y: number): Node<T>[];
+}
+
+/**
+ * Render strategy dedicated to event-layer integration.
+ *
+ * This strategy currently acts as a placeholder extension point. It shares the
+ * same contract as all render strategies so event visualization can be added
+ * later without changing orchestration code.
+ *
+ * @template NodeTypeProperties Node property shape used by the render tree.
+ */
+declare class EventRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    /** DI token for resolving EventRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /**
+     * Executes event-layer rendering.
+     *
+     * Current implementation is intentionally a no-op.
+     */
+    render(node: Node<NodeTypeProperties>): void;
+    /**
+     * Returns the context used by this strategy.
+     */
+    getContext(): RenderContext;
+    /**
+     * Event-layer hit lookup is not implemented yet.
+     *
+     * @throws Error Always thrown until this API is implemented.
+     */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+}
+
+/**
+ * Strategy for hit-testing rendering and coordinate-to-node lookup.
+ *
+ * The hit layer paints interactive nodes with unique colors on an off-screen
+ * canvas. Pointer coordinates are then resolved by reading back pixel colors
+ * and mapping them to scene nodes.
+ *
+ * @template NodeTypeProperties Node property shape used by the render tree.
+ */
+declare class HitRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    #private;
+    protected readonly platform: Platform;
+    /** DI token for resolving HitRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /** Timer handle used to debounce hit-layer redraw requests. */
+    protected renderDebounceTimer: number | null;
+    /** Last node scheduled for debounce rendering. */
+    protected pendingNode: Node<NodeTypeProperties> | null;
+    /** Coalesces scroll-driven hit redraws to one per animation frame. */
+    protected scrollFrameHandle: number | null;
+    protected pendingScrollNode: Node<NodeTypeProperties> | null;
+    /** Creates a HitRenderStrategy instance. */
+    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<NodeTypeProperties>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker, platform: Platform);
+    /**
+     * Get all nodes at the given (x, y) coordinate by reading the hit-canvas pixel.
+     * @param node Root node to search from
+     * @param x X coordinate
+     * @param y Y coordinate
+     * @returns Array of nodes at the given coordinate
+     */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+    /**
+     * Debounced render entry. Only the last call within the delay will trigger rendering.
+     * @param node Node to render
+     * @param delay Debounce delay in ms
+     */
+    render(node: Node<NodeTypeProperties>, delay?: number): void;
+    /**
+     * Render the hit canvas immediately, bypassing the debounce timer.
+     *
+     * Used after viewport-culled plugins rebuild their scene nodes during scroll.
+     * Since new FixBoxNode instances get new random color keys, the hit canvas
+     * must be redrawn before the next click event. The normal debounced path
+     * would keep resetting the timer during continuous scrolling, leaving the
+     * hit canvas stale and clicks unresolvable.
+     */
+    renderImmediate(node: Node<NodeTypeProperties>): void;
+    /**
+     * Schedules a hit-layer refresh for the next frame.  Wheel events can be
+     * delivered many times per frame; only the newest rebuilt scene matters.
+     */
+    renderOnNextFrame(node: Node<NodeTypeProperties>): void;
+    /** Cancels deferred hit-layer work when the owning editor is destroyed. */
+    destroy(): void;
+    /**
+     * Ensures a pointer event never reads a hit layer from before the latest
+     * scroll-driven scene rebuild.  The normal path remains frame-coalesced;
+     * this only runs when the user interacts before that frame is delivered.
+     */
+    flushPendingScrollRender(): void;
+    /** Scroll redraws are coordinated by SearCoreSheet after it rebuilds culled nodes. */
+    protected shouldRenderOnScroll(): boolean;
+    /**
+     * Actually performs the hit-canvas rendering after debounce.
+     * @param node Node to render
+     */
+    debouncedRender(node: Node<NodeTypeProperties>): void;
+    /**
+     * Get the current rendering context.
+     * @returns RenderContext
+     */
+    getContext(): RenderContext;
+}
+
+/** Source and destination rectangles for one raster copy. */
+interface RasterCopyRect {
+    /** Source pixels inside the source render target, expressed in viewport coordinates. */
+    readonly source: PositionRectProps;
+    /** Destination pixels inside the destination render target, expressed in viewport coordinates. */
+    readonly destination: PositionRectProps;
+}
+
+interface BlockRasterCopyCandidate {
+    readonly source: PositionRectProps;
+    readonly destination: PositionRectProps;
+}
+interface BlockRasterCopyPlanInput {
+    readonly viewport: PositionRectProps;
+    readonly scrollState: Pick<ScrollManagerState, 'x' | 'y'>;
+    readonly clearWorldRects: readonly PositionRectProps[];
+    readonly copies: readonly BlockRasterCopyCandidate[];
+    readonly invalidWorldRects: readonly PositionRectProps[];
+}
+/** Raster-copy plan for layout shifts where unchanged blocks move within the viewport. */
+declare class BlockRasterCopyPlan {
+    readonly viewport: PositionRectProps;
+    readonly clearViewportRects: readonly PositionRect<HexColor>[];
+    readonly cacheToViewportCopies: readonly RasterCopyRect[];
+    readonly invalidWorldRects: readonly PositionRect<HexColor>[];
+    constructor(viewport: PositionRectProps, clearViewportRects: readonly PositionRect<HexColor>[], cacheToViewportCopies: readonly RasterCopyRect[], invalidWorldRects: readonly PositionRect<HexColor>[]);
+    static fromLayoutShift(input: BlockRasterCopyPlanInput): BlockRasterCopyPlan | null;
+}
+
+/**
+ * Executes raster copies between render contexts with transform isolation.
+ *
+ * The executor owns the identity-transform save/restore wrapper used by Canvas
+ * viewport copy paths. Retained targets can avoid this executor entirely by
+ * selecting a full-frame rebuild through context capabilities.
+ */
+declare class RasterCopyExecutor {
+    /** DI token for resolving RasterCopyExecutor. */
+    static readonly symbol: unique symbol;
+    /**
+     * Copies a rectangular pixel region from one render target into another.
+     *
+     * @param source Source render context.
+     * @param destination Destination render context.
+     * @param copy Source and destination rectangles in viewport coordinates.
+     */
+    copy(source: RenderContext, destination: RenderContext, copy: RasterCopyRect): void;
+    /**
+     * Copies the source target at its natural size to a viewport-space origin.
+     *
+     * This keeps initial off-screen cache priming compatible with existing Canvas
+     * behavior where the complete visible backing store is cloned after first
+     * paint.
+     *
+     * @param source Source render context.
+     * @param destination Destination render context.
+     * @param x Destination x-coordinate.
+     * @param y Destination y-coordinate.
+     */
+    copyNatural(source: RenderContext, destination: RenderContext, x?: number, y?: number): void;
+}
+
+/**
+ * ScreenRenderStrategy handles rendering with an off-screen buffer to optimize scroll performance.
+ * It minimizes redraws by copying unchanged regions and only re-rendering areas affected by scrolling.
+ *
+ * Rendering modes:
+ * - First frame: full draw to screen, then clone into off-screen buffer.
+ * - Stationary frame: restore the clean cached body before later passes composite overlays.
+ * - Scroll frame: blit preserved region from off-screen, redraw only newly exposed strip,
+ *   then sync back to off-screen.
+ */
+type ScreenRenderFrameMode = 'rebuild' | 'full' | 'scroll' | 'block-copy';
+interface ScreenRenderStrategyRuntime<NodeTypeProperties extends NodeProperties> {
+    /** Returns the viewport-space rectangle covered by this screen layer. */
+    readonly getViewport?: () => PositionRect<HexColor>;
+    /** Returns the scroll state used for world queries and raster copy deltas. */
+    readonly getScrollState?: () => ScrollManagerState;
+    /** Returns whether the current scroll state requires a scroll-copy frame. */
+    readonly isScrollStateChanged?: (scrollState: ScrollManagerState) => boolean;
+    /** Forces a full visible body repaint even when the off-screen cache is ready. */
+    readonly forceFullRepaint?: () => boolean;
+    /** Returns whether this frame should rebuild a retained render target. */
+    readonly requiresFrameRebuild?: () => boolean;
+    /** Maps a viewport-space repaint rectangle to a world-space query rectangle. */
+    readonly toWorldRect?: (viewportRect: PositionRect<HexColor>, scrollState: ScrollManagerState) => PositionRect<HexColor>;
+    /** Returns screen-body nodes to draw for the supplied world-space rectangle. */
+    readonly queryNodes?: (root: Node<NodeTypeProperties>, worldRect: PositionRect<HexColor>) => readonly Node<NodeTypeProperties>[];
+    /** Draws already queried nodes into the visible render context. */
+    readonly drawNodes?: (input: {
+        readonly context: RenderContext;
+        readonly nodes: readonly Node<NodeTypeProperties>[];
+        readonly worldRect: PositionRect<HexColor>;
+        readonly scrollState: ScrollManagerState;
+    }) => void;
+    /** Consumes a pending block-copy plan for layout-shift frames, if the host has one. */
+    readonly consumeBlockRasterCopyPlan?: () => BlockRasterCopyPlan | null;
+    /** Called after a full, scroll, or rebuilt frame is rendered. */
+    readonly onFrameRendered?: (mode: ScreenRenderFrameMode) => void;
+}
+declare class ScreenRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    #private;
+    /** DI token for resolving ScreenRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /** Restores previously painted body pixels in visible viewport coordinates. */
+    restoreRegion(rect: PositionRect<HexColor>): void;
+    /** Creates a screen render strategy with injected render targets and copy executor. */
+    constructor(renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, scrollManager: ScrollManager, configEngine: ConfigEngine, stage: SceneGraph<NodeTypeProperties>, tree: Tree<PositionRect<HexColor>>, dirtyTree: FrameDirtyTracker, rasterCopyExecutor: RasterCopyExecutor);
+    /** Configures host-specific viewport, query, and drawing semantics. */
+    configureRuntime(runtime: ScreenRenderStrategyRuntime<NodeTypeProperties>): void;
+    /**
+     * Renders the scene graph node using an off-screen buffer for efficient scrolling.
+     * @param node The root node to render.
+     */
+    render(node: Node<NodeTypeProperties>): void;
+    /** Lets SearCoreSheet batch scroll rendering with scene regeneration into one frame. */
+    protected shouldRenderOnScroll(): boolean;
+    /**
+     * Returns the current render context.
+     *
+     * The returned context targets the on-screen canvas.
+     */
+    getContext(): RenderContext;
+    /**
+     * Not implemented: Finds nodes at the given coordinates.
+     * @throws Error
+     */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+}
+
+/**
+ * StickyRenderStrategy is responsible for rendering all StickyNode instances.
+ * It should be used after the main render strategy to overlay sticky elements.
+ */
+declare class StickyRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    #private;
+    /** DI token for resolving StickyRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /**
+     * Renders all StickyNode descendants of the given node.
+     * Sticky nodes are positioned according to their sticky logic (top/left).
+     * @param node The root node to search for StickyNode descendants.
+     */
+    render(node: Node<NodeTypeProperties>): void;
+    /** Lets SearCoreSheet paint sticky content after the batched base scroll frame. */
+    protected shouldRenderOnScroll(): boolean;
+    /**
+     * Returns the current render context.
+     */
+    getContext(): RenderContext;
+    /**
+     * Not implemented: Finds nodes at the given coordinates.
+     * @throws Error
+     */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+}
+
+/**
+ * Render pass that paints editor overlays at the very end of the pipeline.
+ *
+ * This pass guarantees edit-mode visuals stay above sticky headers and any
+ * other layers by drawing nodes with `isEdit` after StickyRenderStrategy.
+ */
+declare class OverlayRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    #private;
+    /** DI token for resolving OverlayRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /** Renders OverlayRenderStrategy scene output. */
+    render(node: Node<NodeTypeProperties>): void;
+    /** Lets SearCoreSheet paint overlays after the batched base scroll frame. */
+    protected shouldRenderOnScroll(): boolean;
+    /** Returns the context. */
+    getContext(): RenderContext;
+    /** Returns the node by coordinates. */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+}
+
+/**
+ * Registry and lookup manager for render strategies.
+ *
+ * The render engine uses this manager to compose a strategy pipeline by name.
+ * Names can be string keys or symbols to avoid collisions in plugin scenarios.
+ *
+ * @template NodeTypeProperties Node property shape used by all strategies.
+ */
+declare class RenderStrategyManager<NodeTypeProperties extends NodeProperties> {
+    #private;
+    /** DI token for resolving RenderStrategyManager. */
+    static readonly symbol: symbol;
+    /** Closes direct strategy and view-scale changes after Sheet startup. */
+    enforceCommandBoundary(isExecuting: () => boolean): void;
+    /**
+     * Registers or replaces a strategy under the provided key.
+     */
+    addStrategy(name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
+    /** Inserts a strategy immediately before an existing strategy. */
+    addStrategyBefore(reference: string | Symbol, name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
+    /** Inserts a strategy immediately after an existing strategy. */
+    addStrategyAfter(reference: string | Symbol, name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
+    /**
+     * Retrieves a strategy by key.
+     */
+    getStrategy(name: string | Symbol): RenderStrategy<NodeTypeProperties> | undefined;
+    /**
+     * Returns all currently registered strategies in insertion order.
+     */
+    getAllStrategy(): RenderStrategy<NodeTypeProperties>[];
+    /**
+     * Propagates view scale to every context contributed by registered
+     * strategies. Shared base/off-screen/hit contexts are updated once.
+     */
+    setViewScale(scale: number): void;
+}
+
+/**
+ * Incremental renderer that redraws only dirty regions.
+ *
+ * It reads dirty rectangles from the registered dirty tracker, clears those
+ * regions on both on-screen and off-screen contexts, redraws intersected nodes,
+ * and finally resets the dirty tracker.
+ *
+ * @template NodeTypeProperties Node property shape used by the render tree.
+ */
+declare class DirtyRenderStrategy<NodeTypeProperties extends NodeProperties> extends RenderStrategy<NodeTypeProperties> {
+    /** DI token for resolving DirtyRenderStrategy. */
+    static readonly symbol: unique symbol;
+    /**
+     * Redraws all dirty regions for both render targets.
+     *
+     * Each dirty rect is processed atomically: clearRect followed immediately by
+     * redraw of intersecting nodes.  This guarantees that a later rect's clear
+     * can erase pixels re-painted by an earlier rect's redraw — critical for
+     * cases like cell-editor exit where the overflow area must stay clean
+     * despite the grid cell's TextNode redrawing overflow text into it.
+     */
+    render(node: Node<NodeTypeProperties>): void;
+    /** Composites cached decorations once inside the union of their visible damage. */
+    compositeViewportDamage(damage: readonly PositionRect<HexColor>[], composite: (regions: readonly PositionRect<HexColor>[]) => void): void;
+    /** Dirty work is consumed by the coordinated render frame, not by scroll events. */
+    protected shouldRenderOnScroll(): boolean;
+    /**
+     * Returns the screen render context used by this strategy.
+     */
+    getContext(): RenderContext;
+    /**
+     * Dirty strategy does not currently expose coordinate lookup.
+     *
+     * @throws Error Always thrown until this API is implemented.
+     */
+    getNodeByCoordinates(node: Node<NodeTypeProperties>, x: number, y: number): Node<NodeTypeProperties>[];
+}
+
+/**
+ * Rendering boundary between the editor's scene and a host render context.
+ *
+ * A concrete engine chooses strategies for painting, dirty regions, and cache
+ * reuse. The core supplies scene nodes after state commits; callers can mark
+ * affected regions, resize the target, or invalidate cached pixels before the
+ * next render. The abstract class does not select a browser drawing API.
+ */
+declare abstract class RenderEngine<NodeType extends NodeProperties> {
+    readonly scrollManager: ScrollManager;
+    readonly renderContext: RenderContext;
+    readonly configEngine: ConfigEngine;
+    readonly renderStrategyManager: RenderStrategyManager<NodeType>;
+    /** DI token for resolving RenderEngine. */
+    static readonly symbol: symbol;
+    /** Creates a RenderEngine instance. */
+    constructor(scrollManager: ScrollManager, renderContext: RenderContext, configEngine: ConfigEngine, renderStrategyManager: RenderStrategyManager<NodeType>);
+    /** Initializes RenderEngine. */
+    abstract initialize(): void;
+    /** Renders RenderEngine scene output. */
+    abstract render(node: Node<NodeType>): void;
+    /** Resizes the render target and invalidates dependent frame state. */
+    abstract resize(width: number, height: number, scale: number): void;
+    /** Updates the view scale. */
+    abstract setViewScale(scale: number): void;
+    /** Discard pixel-cache reuse before the next render. */
+    abstract invalidateScreenCache(): void;
+    /** Marks a region or the current scene for rendering on the next frame. */
+    abstract markDirty(rect: PositionRect<HexColor>): void;
+}
+
+/**
+ * Concrete Sheet renderer composed from screen, dirty, sticky, and overlay passes.
+ *
+ * The passes run in that order so sticky headers survive dirty-region redraws
+ * and overlays remain visible above cell content. Resizing or changing the
+ * view scale invalidates retained screen pixels; the next render repaints
+ * through the configured render contexts.
+ */
+declare class SheetRenderEngine extends RenderEngine<CellProperties> {
+    #private;
+    readonly scrollManager: ScrollManager;
+    readonly renderContext: RenderContext;
+    readonly configEngine: ConfigEngine;
+    readonly renderCoordinatorManager: SheetRenderCoordinatorManager;
+    readonly renderStrategyManager: RenderStrategyManager<CellProperties>;
+    /** Creates a SheetRenderEngine instance. */
+    constructor(scrollManager: ScrollManager, renderContext: RenderContext, offScreenRenderContext: RenderContext, hitRenderContext: RenderContext, configEngine: ConfigEngine, renderCoordinatorManager: SheetRenderCoordinatorManager, renderStrategyManager: RenderStrategyManager<CellProperties>, screenRenderStrategy: ScreenRenderStrategy<CellProperties>, dirtyRenderStrategy: DirtyRenderStrategy<CellProperties>, stickyRenderStrategy: StickyRenderStrategy<CellProperties>, overlayRenderStrategy: OverlayRenderStrategy<CellProperties>);
+    /** Initializes SheetRenderEngine. */
+    initialize(): void;
+    /** Handles the scroll lifecycle event. */
+    onScroll(scrollManagerState: ScrollManagerState): void;
+    /** Handles the click lifecycle event. */
+    onClick(): void;
+    /** Returns the stage. */
+    getStage(): void;
+    /** Returns the layer. */
+    getLayer(): void;
+    /** Marks a region or the current scene for rendering on the next frame. */
+    markDirty(rect: PositionRect<HexColor>): void;
+    /** Renders SheetRenderEngine scene output. */
+    render(node: Node<CellProperties>): void;
+    /** Whether only the final sticky and edit layers need to be recomposited. */
+    canRestoreOverlay(): boolean;
+    /** Composites all decorations once, clipped to the union of damaged viewport rectangles. */
+    renderOverlay(node: Node<CellProperties>, damage: readonly PositionRect<HexColor>[]): void;
+    /** Resizes every canvas layer and invalidates scroll optimization buffers. */
+    resize(width: number, height: number, scale: number): void;
+    /** Updates the view scale. */
+    setViewScale(scale: number): void;
+    /** Drops retained screen content so the next frame repaints it. */
+    invalidateScreenCache(): void;
+    /** Applies a transaction to SheetRenderEngine state. */
+    apply(operations: MatrixOTOperation<number>[]): void;
+}
+
+/** Base registry for event names supported by one host event adapter. */
+declare abstract class EventRegistrar {
+    #private;
+    /** DI token for resolving the event registrar. */
+    static readonly symbol: symbol;
+    /** Normalized event names currently registered for dispatch. */
+    registeredEvents: string[];
+    /** Publishes a read-only event-name view after editor assembly. */
+    enforceCommandBoundary(assertWrite: () => void): void;
+    /**
+     * Registers an event name after normalizing platform casing.
+     * @param eventKey - Event name requested by a plugin.
+     */
+    register(eventKey: string): void;
+    /**
+     * Removes a registered event name.
+     * @param eventKey - Event name requested by a plugin.
+     */
+    unregister(eventKey: string): void;
+}
+
+/** Plugin event payload enriched with hit-tested scene target. */
+interface EventWithOffsetAndTarget<NodeTypeProperties extends NodeProperties> {
+    /** Original host event emitted by the render context. */
+    origin: EventWithOffset;
+    /** Topmost scene node hit by the event, or null when empty. */
+    target: Node<NodeTypeProperties> | null;
+    /** Consecutive click count for this pointer activation, when known. */
+    clickCount?: number;
+}
+/** Coordinates render-context events, hit testing and plugin event dispatch. */
+declare class EventEngine<NodeTypeProperties extends NodeProperties> extends EventListener<string> {
+    #private;
+    readonly scrollManager: ScrollManager;
+    readonly renderContext: RenderContext;
+    readonly stageNode: SceneGraph<NodeTypeProperties>;
+    readonly configEngine: ConfigEngine;
+    readonly eventRenderStrategy: EventRenderStrategy<NodeTypeProperties>;
+    readonly hitRenderStrategy: HitRenderStrategy<NodeTypeProperties>;
+    readonly eventRegistrar: EventRegistrar;
+    /** DI token for resolving the event engine. */
+    static readonly symbol: symbol;
+    /** Creates the event engine and installs built-in event strategies. */
+    constructor(scrollManager: ScrollManager, renderContext: RenderContext, stageNode: SceneGraph<NodeTypeProperties>, configEngine: ConfigEngine, eventRenderStrategy: EventRenderStrategy<NodeTypeProperties>, hitRenderStrategy: HitRenderStrategy<NodeTypeProperties>, eventRegistrar: EventRegistrar, coordinates: CoordinateTransformer);
+    /** Registers built-in strategies and attaches render-context listeners. */
+    initialize(): void;
+    /** Registers a named render strategy used by event handling. */
+    addStrategy(name: string | Symbol, strategy: RenderStrategy<NodeTypeProperties>): void;
+    /** Returns a previously registered event render strategy. */
+    getStrategy(name: string | Symbol): RenderStrategy<NodeTypeProperties> | undefined;
+    /** Rebuilds the hit layer for the given scene graph. */
+    render(node: Node<NodeTypeProperties>): void;
+    /**
+     * Render the hit canvas immediately, bypassing the debounce timer.
+     *
+     * See HitRenderStrategy.renderImmediate() for details.
+     */
+    renderImmediate(node: Node<NodeTypeProperties>): void;
+    /** Coalesces scroll-driven hit refreshes to at most one per animation frame. */
+    renderHitOnNextFrame(node: Node<NodeTypeProperties>): void;
+    /** Attaches platform event listeners to the underlying render context. */
+    registerEventListenersToRenderContext(): void;
+    /** Resolves a screen point through the same hit layer used by pointer events. */
+    getNodeAtViewPoint(x: number, y: number): Node<NodeTypeProperties> | null;
+    /** Registers a plugin event handler for a normalized event key. */
+    registerEvent<Event>(eventKey: string, handler: (event: Event) => void): () => void;
+    /** Clears plugin handlers so a destroyed sheet cannot react to host events. */
+    destroy(ownerToken?: object): void;
+}
+
+/** Explicit presentation role; state owners cannot register as views accidentally. */
+declare const ViewExtensionRole: unique symbol;
+/** Optional presentation of state read through a host-owned view context. */
+interface ViewExtension<Context, Properties extends NodeProperties> {
+    /** Identifies this contribution as presentation rather than a document state owner. */
+    readonly [ViewExtensionRole]: true;
+    /** Stable identity used to register and dispose this contribution within one editor. */
+    readonly key: StateOwnerKey;
+    /** Orders scene contributions; native input follows view registration order. */
+    readonly depth?: number;
+    /** Enables diagnostics when presentation priorities collide. */
+    readonly warnOnDuplicateDepth?: boolean;
+    /** Sole state owners whose commits leave this view's retained nodes valid. */
+    readonly retainOnOwnerChange?: readonly StateOwnerKey[];
+    /** True while this contribution changes the painting of other retained views on commit. */
+    readonly invalidatesRetainedViews?: boolean;
+    /** Rectangular, viewport-bounded decorations composited over the cached body. */
+    readonly rectangularOverlay?: boolean;
+    /** Supplies display defaults before the first scene is constructed. */
+    registerConfig?(): Array<{
+        /** Stable identity used to register and dispose this contribution within one editor. */
+        key: StateOwnerKey /** Editor-local defaults and configuration contributions. */;
+        config: object;
+    }>;
+    /** Binds presentation services after every view contribution has been registered. */
+    initializeView?(context: Context): void;
+    /** Synchronizes view-local resources after a successful state publication and before painting. */
+    onCommit?(context: Context): void;
+    /** Releases this presentation and its native listeners without changing document state. */
+    destroyView?(): void;
+    /** Reads committed state and returns retained nodes for the current viewport. */
+    render?(context: Context, offset?: {
+        x: number;
+        y: number;
+    }): Node<Properties> | Node<Properties>[] | null;
+    /** Returns the next viewport scene, optionally reusing attached nodes on a pure scroll. */
+    renderScrolled?(context: Context, previous: readonly Node<Properties>[]): Node<Properties>[];
+    /** Computes view-local damage from committed changes when partial repainting is supported. */
+    dirtyRect?(context: Context, transaction: Transaction): PositionRect<unknown> | null | undefined;
+    /** Refreshes view-local geometry after the host viewport changes. */
+    onResize?(): void;
+    /** Receives viewport movement without modifying document content. */
+    onScroll?(state: ScrollManagerState): void;
+    /** Translates a click into typed commands; false consumes the event. */
+    onClick?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
+    /** Translates a double click into typed commands; false consumes the event. */
+    onDblClick?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
+    /** Begins a pointer gesture through typed commands; false consumes the event. */
+    onMouseDown?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
+    /** Updates a view-owned pointer gesture; false consumes the event. */
+    onMouseMove?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
+    /** Ends a view-owned pointer gesture and releases capture; false consumes the event. */
+    onMouseUp?(context: Context, event: EventWithOffsetAndTarget<Properties>): boolean | void;
+}
+
+/** Editor-local presentation registrations, independent of state-owner registration. */
+declare class ViewExtensionRegistry<Context, Properties extends NodeProperties> {
+    #private;
+    static readonly symbol: unique symbol;
+    /** Registers one presentation and returns its owned disposer. */
+    register(extension: ViewExtension<Context, Properties>): () => void;
+    /** Resolves a view identity without accessing a state plugin. */
+    get(key: StateOwnerKey): ViewExtension<Context, Properties> | undefined;
+    /** Removes one view together with its owned listeners and retained scene output. */
+    unregister(key: StateOwnerKey): void;
+    /** Lists presentation contributions without exposing business state owners. */
+    getAll(): readonly ViewExtension<Context, Properties>[];
+    /** Lets a scene consumer release retained nodes and input bindings on removal. */
+    subscribeRemovals(listener: (extension: ViewExtension<Context, Properties>) => void): () => void;
+    /** Visits view extensions in drawing order. */
+    forEach(visit: (extension: ViewExtension<Context, Properties>) => void): void;
+    /** Dispatch order follows registration so input controllers can consume events before selection. */
+    forEachInput(visit: (extension: ViewExtension<Context, Properties>) => void): void;
+    /** Releases every presentation, including listeners and renderer registrations. */
+    destroy(): void;
+}
+
+/** Presentation identity and local lifecycle guards, without document state or reducers. */
+declare abstract class ViewExtensionBase<Context, Properties extends NodeProperties> implements ViewExtension<Context, Properties> {
+    #private;
+    /** Identifies this contribution as presentation rather than a document state owner. */
+    readonly [ViewExtensionRole]: true;
+    /** Stable identity used to register and dispose this contribution within one editor. */
+    readonly key: StateOwnerKey;
+    /** Orders scene contributions; lower values are drawn first. */
+    readonly depth: number;
+    /** Enables diagnostics when presentation priorities collide. */
+    readonly warnOnDuplicateDepth: boolean;
+    protected constructor(key: StateOwnerKey);
+    /** Installs the editor's authority check for view-local commands and session restoration. */
+    enforceRuntimeWriteBoundary(assertWrite: () => void): void;
+    protected assertRuntimeWriteAllowed(): void;
+    protected hasRuntimeWriteBoundary(): boolean;
+    protected registerOwnedSessionState(registry: SessionStateRegistry, register: () => void): void;
+    /** Default display configuration contributions for this view. */
+    registerConfig(): Array<{
+        /** Stable identity used to register and dispose this contribution within one editor. */
+        key: StateOwnerKey /** Editor-local defaults and configuration contributions. */;
+        config: object;
+    }>;
+}
+
 /** Shared context supplied to lifecycle controllers for one sheet instance. */
 interface SheetLifecycleContext {
     readonly core: SearCoreSheet;
@@ -8028,136 +8781,6 @@ declare class SearCoreSheet {
     executePipeline(pipeline: Pipeline): void;
     /** Reads staged transaction results without publishing them. */
     previewTransactionStates(transactions: readonly Transaction[]): ReadonlyMap<PluginKey, unknown>;
-}
-
-/** Two-dimensional point in the sheet coordinate system returned by this engine. */
-interface CoordinatePoint {
-    /** Horizontal coordinate. */
-    x: number;
-    /** Vertical coordinate. */
-    y: number;
-}
-/** Local coordinate state tracked by CoordinateEngine. */
-interface CoordinateState {
-    /** Latest pointer x-position in host-event view coordinates. */
-    mouseScreenX: number;
-    /** Latest pointer y-position in host-event view coordinates. */
-    mouseScreenY: number;
-    /** Latest horizontal scroll offset in world coordinates. */
-    scrollX: number;
-    /** Latest vertical scroll offset in world coordinates. */
-    scrollY: number;
-}
-/**
- * Sheet view service that tracks pointer and scroll coordinates.
- *
- * CoordinateEngine is the view-facing facade over CoordinateTransformer:
- * it caches the latest host pointer position, reads ScrollManager state, and
- * exposes conversions between view and world coordinates.
- */
-declare class CoordinateEngine extends ViewExtensionBase<SearCoreSheet, CellProperties> {
-    #private;
-    /** DI token for resolving the coordinate engine. */
-    static readonly symbol: symbol;
-    /** Stable identity for pointer event ordering. */
-    static readonly viewKey: PluginKey;
-    /** Tracks pointer events before visible views consume them. */
-    depth: number;
-    /**
-     * Constructs the coordinate engine and subscribes it to scroll updates.
-     * @param scrollManager - Scroll state manager for the current sheet.
-     * @param coordinates - Shared coordinate transformer.
-     */
-    constructor(scrollManager: ScrollManager, coordinates: CoordinateTransformer);
-    /** Returns a detached projection of the current input and viewport coordinates. */
-    getCoordinateState(): CoordinateState;
-    /**
-     * Tracks the latest pointer position from sheet mouse-move events.
-     * @param event - Pointer event carrying host-view offsets.
-     */
-    onMouseMove(_searCore: SearCoreSheet, event: EventWithOffsetAndTarget<CellProperties>): void;
-    /**
-     * Returns the latest pointer position in host-event coordinates.
-     * @returns Current pointer coordinate as recorded from mouse events.
-     */
-    getCurrentMouseScreen(): CoordinatePoint;
-    /**
-     * Returns the latest pointer position in scrolled sheet-world coordinates.
-     * @returns Current pointer converted through the active scroll transform.
-     */
-    getCurrentMouseWorld(): CoordinatePoint;
-    /** Returns the latest pointer position in viewport coordinates. */
-    getCurrentMouseView(): CoordinatePoint;
-    /**
-     * Converts a host-event point into sheet-world coordinates.
-     * @param screenX - Host-event x-coordinate.
-     * @param screenY - Host-event y-coordinate.
-     * @returns Point in sheet-world coordinates.
-     */
-    screenToWorld(screenX: number, screenY: number): CoordinatePoint;
-    /** Converts a host-event point into an unscrolled viewport point. */
-    screenToView(screenX: number, screenY: number): CoordinatePoint;
-    /**
-     * Converts a sheet-world point into host-view coordinates.
-     * @param worldX - Sheet-world x-coordinate.
-     * @param worldY - Sheet-world y-coordinate.
-     * @returns Point in host-view coordinates.
-     */
-    worldToScreen(worldX: number, worldY: number): CoordinatePoint;
-    /**
-     * Returns the currently visible sheet-world rectangle.
-     * @returns Visible world-space viewport rectangle.
-     */
-    getVisibleWorldRect(): PositionRect<unknown>;
-    /**
-     * Returns the current host-view viewport rectangle.
-     * @returns Visible screen-space rectangle starting at the viewport origin.
-     */
-    getVisibleScreenRect(): PositionRect<unknown>;
-}
-
-/** Built-in logical cursor names, unbound to any rendering technology. */
-declare const CursorToken: {
-    readonly Default: "default";
-    readonly Cell: "cell";
-    readonly Text: "text";
-    readonly RowSelect: "row-select";
-    readonly ColumnSelect: "col-select";
-    readonly RowResize: "row-resize";
-    readonly ColumnResize: "col-resize";
-    readonly Move: "move";
-    readonly Grab: "grab";
-    readonly Grabbing: "grabbing";
-    readonly NotAllowed: "not-allowed";
-    readonly Pointer: "pointer";
-    readonly Copy: "copy";
-};
-/** Built-in tokens plus an extension point for third-party plugins. */
-type CursorToken = (typeof CursorToken)[keyof typeof CursorToken] | (string & {});
-
-/**
- * Abstract cursor presentation layer.
- *
- * Responsibilities: translate a logical CursorToken into a concrete presentation
- * (CSS cursor, Canvas sprite, Electron native cursor, test stub, …).
- * Fully decoupled from the Plugin system and the rule system.
- *
- * Contract:
- * - mount()   called once during plugin initialization, receives the render target.
- * - apply()   called on every cursor change; implementations must be idempotent.
- * - unmount() called during plugin destruction; must clean up all side-effects.
- */
-declare abstract class CursorEngine {
-    /** DI token for resolving CursorEngine. */
-    static readonly symbol: symbol;
-    /** Attaches this adapter to its host surface. */
-    abstract mount(target: unknown): void;
-    /** Applies a transaction to CursorEngine state. */
-    abstract apply(token: CursorToken): void;
-    /** Lock the cursor to a fixed token (e.g. during cell editing). Pass null to release. */
-    abstract override(token: CursorToken | null): void;
-    /** Detaches this adapter from its host surface. */
-    abstract unmount(): void;
 }
 
 declare const CursorRuleKind: {
@@ -8274,6 +8897,635 @@ declare class CursorRegistry {
      * @param position - Pointer context used by registered coordinate rules.
      */
     resolve(properties: CellProperties | null, position?: CursorPosition): CursorToken;
+}
+
+/**
+ * Browser CSS cursor implementation.
+ * Maps CursorToken to CSS cursor values (including SVG data URI custom cursors).
+ */
+declare class WebCursorEngine extends CursorEngine {
+    #private;
+    /** Allow third parties to extend or override Token → CSS mapping. */
+    registerToken(token: string, cssCursor: string): void;
+    /** Attaches this adapter to its host surface. */
+    mount(target: unknown): void;
+    /** Applies a transaction to WebCursorEngine state. */
+    apply(token: CursorToken): void;
+    /** Applies a temporary host cursor override. */
+    override(token: CursorToken | null): void;
+    /** Detaches this adapter from its host surface. */
+    unmount(): void;
+}
+
+/** Browser event registrar with the built-in mouse event surface enabled. */
+declare class WebEventRegistrar extends EventRegistrar {
+    /** Normalized mouse events supported by the browser registrar. */
+    registeredEvents: string[];
+}
+
+/**
+ * Base class for host input adapters.
+ *
+ * Input adapters bridge platform events into the shared EventListener contract
+ * and expose explicit listener lifecycle methods for assembly teardown.
+ */
+declare abstract class Input extends EventListener {
+    /** Starts listening to the host input source. */
+    abstract startListener(): void;
+    /** Stops listening to the host input source. */
+    abstract stopListener(): void;
+}
+
+/** A cut keeps its deletion deferred until the native clipboard accepted all supplied formats. */
+interface TextClipboardWritePlan {
+    readonly data: TextClipboardData;
+    commit(): void;
+}
+/** Optional native clipboard stream, independent from printable text and IME subscribers. */
+interface TextClipboardHandlers {
+    readonly onCopy?: () => TextClipboardData | null;
+    readonly onCut?: () => TextClipboardWritePlan | null;
+    readonly onPaste?: (data: TextClipboardData) => void;
+}
+
+/** Portable text and selection-deletion subscriptions. */
+interface TextInputHandlers {
+    /** Receives committed text and composition updates through one ordered stream. */
+    onTextInput?: (event: TextInputEvent) => void;
+    /** Receives a clipboard cut as deletion of the current selection. */
+    onDelete?: () => void;
+    /** Supplies selected text for a host-native cut event. */
+    onCut?: () => string | null;
+    /** Returns true when a host handles a native paste as a committed grid operation. */
+    onPaste?: (text: string) => boolean;
+}
+
+/** Routes host text and composition input through portable subscriptions. */
+declare class TextInput extends Input {
+    /** DI token for resolving TextInput. */
+    static readonly symbol: symbol;
+    /** Classifies text events within a typed input-action union. */
+    static isTextInput<T extends {
+        readonly kind: string;
+    }>(event: T): event is T & TextInputEvent;
+    /** Creates a TextInput instance. */
+    constructor();
+    /** Starts forwarding host text and composition events. */
+    startListener(): void;
+    /** Stops forwarding host text and composition events. */
+    stopListener(): void;
+    /** Subscribes to state changes and returns an idempotent disposer. */
+    subscribe(_handlers: TextInputHandlers): void;
+    /** Subscribes to optional host-native clipboard events and releases this contribution on teardown. */
+    subscribeClipboard(_handlers: TextClipboardHandlers): () => void;
+    /** Updates the position. */
+    setPosition(_x: number, _y: number): void;
+    /** Restores focus to the hidden host text-input surface. */
+    refocus(): void;
+}
+
+/**
+ * Callbacks for all keyboard-shortcut / action-key events that the editor needs
+ * to intercept. These are intentionally separate from text composition events
+ * (which remain the responsibility of `TextInput`).
+ */
+interface KeyboardRouterHandlers {
+    /** Optional rich-text Shift+Enter intent, independent of Sheet Enter navigation. */
+    onTextLineBreak?: () => void;
+    /** Text navigation after host platform key mapping; installed only by text editor views. */
+    onTextNavigation?: (intent: DocNavigationIntent) => void;
+    /** Semantic text deletion after host platform key mapping. */
+    onTextDelete?: (intent: DocDeleteIntent) => void;
+    /** Backspace / Delete key, with its deletion direction and word modifier. */
+    onDelete?: (direction?: 'backward' | 'forward', byWord?: boolean) => void;
+    /** Enter key – commit the current edit. */
+    onEnter?: (shiftKey: boolean, primaryModifier?: boolean) => void;
+    /** Enters editing while retaining the selected cell's content. */
+    onEdit?: () => void;
+    /** Escape key – cancel the current edit; return false to leave the key to the host. */
+    onEscape?: () => boolean | void;
+    /** Escape not handled by a focused host control; return true only when consumed. */
+    onUnhandledEscape?: () => boolean;
+    /** Cycles the reference at the formula caret through relative and absolute modes. */
+    onToggleReference?: () => void;
+    onArrowLeft?: (shiftKey: boolean, metaKey: boolean, altKey?: boolean) => void;
+    onArrowRight?: (shiftKey: boolean, metaKey: boolean, altKey?: boolean) => void;
+    onArrowUp?: (shiftKey: boolean, metaKey: boolean) => void;
+    onArrowDown?: (shiftKey: boolean, metaKey: boolean) => void;
+    /** Ctrl/Cmd + A – select all content in the editor. */
+    onSelectAll?: () => void;
+    /** Moves to the start of the active row, or sheet with a primary modifier. */
+    onHome?: (primaryModifier: boolean, shiftKey: boolean) => void;
+    /** Moves to the last occupied cell of the sheet. */
+    onEnd?: (shiftKey: boolean) => void;
+    /** Moves the active text caret to the end of its line while editing. */
+    onLineEnd?: (shiftKey: boolean) => void;
+    /** Moves the active selection by roughly one viewport. */
+    onPage?: (direction: -1 | 1, shiftKey: boolean) => void;
+    /** Moves the active selection and viewport horizontally by one page. */
+    onHorizontalPage?: (direction: -1 | 1, shiftKey: boolean) => void;
+    /** Selects the entire active row. */
+    onSelectRow?: () => void;
+    /** Selects the entire active column. */
+    onSelectColumn?: () => void;
+    /** Hides the selected rows or columns in a sheet host. */
+    onHideRows?: () => void;
+    onHideColumns?: () => void;
+    /** Opens the selected-cell deletion choices. */
+    onDeleteCells?: () => void;
+    /** Ctrl/Cmd + B - toggle bold text in the active rich-text editor. */
+    onToggleBold?: () => void;
+    /** Ctrl/Cmd + I - toggle italic text in the active rich-text editor. */
+    onToggleItalic?: () => void;
+    /** Ctrl/Cmd + U - toggle underlined text in the active rich-text editor. */
+    onToggleUnderline?: () => void;
+    /** Ctrl/Cmd + Shift + X - toggle strikethrough text in the active rich-text editor. */
+    onToggleStrikethrough?: () => void;
+    /** Ctrl/Cmd + C - copy the active sheet selection. */
+    onCopy?: () => void;
+    /** Ctrl/Cmd + X - cut the active sheet selection. */
+    onCut?: () => void;
+    /** Ctrl/Cmd + V - paste from the host clipboard. */
+    onPaste?: (valuesOnly: boolean) => void;
+    /** Ctrl/Cmd + D/R - fill the selection from its top row/left column. */
+    onFillDown?: () => void;
+    onFillRight?: () => void;
+    /** Ctrl+' copies the formula above the active cell exactly. */
+    onCopyFormulaAbove?: () => void;
+    /** Ctrl+; inserts the current date as a static cell value. */
+    onInsertCurrentDate?: () => boolean;
+    /** Cmd+; inserts the current time as a static cell value. */
+    onInsertCurrentTime?: () => boolean;
+    /** Tab / Shift+Tab - move the active sheet selection horizontally. */
+    onTab?: (shiftKey: boolean) => void;
+    /** Alt/Option + Enter – insert a line break (soft enter) inside the cell. */
+    onSoftEnter?: () => void;
+    onZoomIn?: () => void;
+    onZoomOut?: () => void;
+    onZoomReset?: () => void;
+    /** Ctrl/Cmd + Z - undo the latest sheet mutation. */
+    onUndo?: () => void;
+    /** Ctrl/Cmd + Shift + Z or Ctrl/Cmd + Y - redo the latest undone mutation. */
+    onRedo?: () => void;
+}
+/**
+ * Abstract keyboard-shortcut router.
+ *
+ * Implementations intercept action keys (arrows, Enter, Escape, Backspace,
+ * Ctrl+A/B/C/V/X and Tab) and dispatch them to the registered handlers.  Unlike `TextInput`,
+ * implementations MUST work regardless of which DOM element currently holds
+ * focus – this is the key contract that fixes the "Ctrl+A lost after clicking
+ * canvas" problem.
+ *
+ * Lifecycle:
+ *   `startListener()` – attach the listener for the editor instance.
+ *   `stopListener()`  – detach it when the editor is destroyed.
+ */
+declare abstract class KeyboardRouter extends Input {
+    /** DI token for resolving KeyboardRouter. */
+    static readonly symbol: symbol;
+    /** Installs handlers; implementations may return a disposer that restores the previous handlers. */
+    abstract subscribe(handlers: KeyboardRouterHandlers): void | (() => void);
+}
+
+/** Pointer position normalized to the editor render root's view coordinates. */
+interface PointerCapturePoint {
+    readonly view: {
+        readonly x: number;
+        readonly y: number;
+    };
+}
+/** Callbacks active for one host-wide pointer capture session. */
+interface PointerCaptureHandlers {
+    /** Receives pointer movement while capture is active. */
+    readonly onMove?: (event: PointerCapturePoint) => void;
+    /** Receives the release that ends the capture session. */
+    readonly onRelease: (event: PointerCapturePoint) => void;
+}
+/** Platform-neutral, editor-local host-wide pointer capture contract. */
+declare abstract class PointerCapture {
+    /** DI token for resolving the pointer capture adapter. */
+    static readonly symbol: symbol;
+    /** Starts one capture session and returns a disposer for that session. */
+    abstract start(handlers: PointerCaptureHandlers): () => void;
+    /** Stops the active session without invoking its release callback. */
+    abstract stop(): void;
+}
+
+/**
+ * Browser implementation of `KeyboardRouter`.
+ *
+ * Attaches a `keydown` listener to the injected `EventTarget` in the **capture
+ * phase** so that keyboard shortcuts are intercepted before any bubbling-phase
+ * handler can act on them, and – critically – regardless of which DOM element
+ * holds editor focus at the time. Native host form controls retain their own keys. This means shortcuts like Ctrl+A remain functional
+ * even after a canvas click has shifted browser focus away from the hidden
+ * `<input>` used for IME composition.
+ *
+ * The `EventTarget` (typically `document`) is injected via DI using
+ * `WebKeyboardRouter.eventTargetSymbol`, keeping this class free of hard-coded
+ * browser globals and making it straightforward to test with a stub.
+ *
+ * The listener is active only between `startListener()` / `stopListener()`.
+ */
+declare class WebKeyboardRouter extends KeyboardRouter {
+    #private;
+    /** DI token for the keyboard event source, normally `document`. */
+    static readonly eventTargetSymbol: symbol;
+    /** Creates a WebKeyboardRouter instance. */
+    constructor(eventTarget: EventTarget);
+    /** @inheritdoc */
+    subscribe(handlers: KeyboardRouterHandlers): () => void;
+    /** @inheritdoc */
+    startListener(): void;
+    /** @inheritdoc */
+    stopListener(): void;
+}
+
+/** Browser pointer capture adapter that emits render-root view coordinates. */
+declare class WebPointerCapture extends PointerCapture {
+    #private;
+    /** DI token for the host-wide event source, normally `document`. */
+    static readonly eventTargetSymbol: symbol;
+    /** Creates one editor-local browser pointer capture adapter. */
+    constructor(renderContext: RenderContext, platform: Platform, eventTarget: unknown);
+    /** @inheritdoc */
+    start(handlers: PointerCaptureHandlers): () => void;
+    /** @inheritdoc */
+    stop(): void;
+}
+
+/**
+ * Browser implementation of `TextInput`.
+ *
+ * Manages a hidden `<input>` element that receives IME composition events and
+ * regular printable-character input.  All keyboard-shortcut / action-key
+ * handling (arrows, Enter, Escape, Backspace, Ctrl+A) has been moved to
+ * `WebKeyboardRouter` so that those shortcuts remain functional even when
+ * browser focus shifts away from this element (e.g. after a canvas click).
+ *
+ * The hidden input must still hold focus during active editing so that the OS
+ * IME candidate window is anchored to it.  Call `refocus()` whenever a
+ * pointer event inside the editor area moves focus elsewhere.
+ */
+declare class WebTextInput extends TextInput {
+    #private;
+    /** Handles the input lifecycle event. */
+    onTextInput?: (event: TextInputEvent) => void;
+    /** Handles the delete lifecycle event. */
+    onDelete?: () => void;
+    onCut?: () => string | null;
+    onPaste?: (text: string) => boolean;
+    /** Creates a WebTextInput instance. */
+    constructor();
+    /** @inheritdoc */
+    subscribe(handlers: TextInputHandlers): void;
+    /** Installs an independent native clipboard contribution for this input surface. */
+    subscribeClipboard(handlers: TextClipboardHandlers): () => void;
+    /** @inheritdoc */
+    startListener(): void;
+    /** @inheritdoc */
+    stopListener(): void;
+    /** Restore focus to the hidden input (e.g. after a canvas click moves focus away). */
+    refocus(): void;
+    /**
+     * Move the hidden input to the cursor's screen position so that the OS
+     * IME candidate window is anchored near the cell being edited.
+     */
+    setPosition(x: number, y: number): void;
+}
+
+/** Native text settings and operations required by the Web adapter. */
+interface WebTextShaperContext {
+    font: string;
+    direction: CanvasDirection;
+    fontKerning?: CanvasFontKerning;
+    save(): void;
+    restore(): void;
+    measureText(text: string): TextMetrics;
+}
+
+/**
+ * Browser-native TextShaper backed by Canvas2D.
+ *
+ * Canvas2D preserves the browser's native shaping for complete text runs but
+ * does not expose glyph ids or glyph ranges. Results therefore contain
+ * grapheme clusters and caret measurements while leaving `glyphs` empty.
+ * Call `clearCache()` after an asynchronously loaded font becomes available.
+ */
+declare class WebTextShaper extends TextShaper {
+    #private;
+    /** Creates a Web text shaper over a host-owned Canvas2D context. */
+    constructor(context: WebTextShaperContext);
+    /** Shapes one text run without retaining mutations on the host context. */
+    protected shapeText(input: NormalizedTextShapeInput): TextShapeResult;
+}
+
+/** Adapts a Web scroll surface to logical editor viewport coordinates. */
+declare class WebScroller extends Scroller {
+    #private;
+    /** DI token for resolving WebScroller. */
+    static readonly symbol: symbol;
+    /** Creates a WebScroller instance. */
+    constructor(target: unknown, platform: Platform);
+    /** The host element that owns the scroll surface. */
+    get root(): HTMLElement;
+    /**
+     * Enables or tunes the Safari-style overscroll effect.
+     * Logical editor coordinates remain clamped; only the visible surface moves.
+     */
+    configureRubberBand(config: Partial<RubberBandConfig>): void;
+    /** Enables or tunes Safari-style dominant-axis locking for wheel and touch gestures. */
+    configureAxisLock(config: Partial<ScrollAxisLockConfig>): void;
+    /** Returns the publisher. */
+    getPublisher(): (scrollStateInstance: ScrollManager, updateState: (newState: ScrollManagerState) => void) => () => void;
+}
+
+/**
+ * Browser WebSocket implementation of CollabTransport.
+ *
+ * The authority validates and orders submitted operation batches while this
+ * adapter owns only WebSocket lifecycle and JSON framing.
+ */
+declare class WebSocketTransport extends CollabTransport {
+    #private;
+    /** Opens the collaboration transport and begins receiving messages. */
+    connect(options: CollaborationTransportConnectOptions): Promise<void>;
+    /** Closes the collaboration transport and releases its listeners. */
+    disconnect(): void;
+    /** Sends one encoded collaboration message through the transport. */
+    send(message: CollaborationClientMessage): void;
+    /** Subscribes to parsed server messages. */
+    subscribe(handler: (message: CollaborationServerMessage) => void): () => void;
+}
+
+/** Immutable status published whenever one editor's history availability changes. */
+type SheetHistoryStatus = HistoryStatus;
+/** Editor-local DI contract used by plugins that render history controls. */
+declare abstract class SheetHistoryStatusProvider {
+    /** DI token for resolving the active editor's history status provider. */
+    static readonly symbol: unique symbol;
+    /** Returns the current editor-local history availability. */
+    abstract getStatus(): SheetHistoryStatus;
+    /** Observes future history availability changes and returns an idempotent disposer. */
+    abstract subscribe(listener: (status: SheetHistoryStatus) => void): () => void;
+}
+
+type ConditionalRuleBounds = {
+    top: number;
+    left: number;
+    bottom: number;
+    right: number;
+};
+type ConditionalRuleListRow = {
+    priority: number;
+    node: HTMLElement;
+};
+
+/** Browser DOM toolbar implementation for the sheet editor. */
+declare class SearWebToolbar extends SearToolbar {
+    #private;
+    protected readonly platform: Platform;
+    protected readonly commands?: SheetCommandBus | undefined;
+    protected readonly queries?: SheetQueryRegistry | undefined;
+    protected readonly observations?: ObservationRegistry | undefined;
+    protected readonly fileDownload?: FileDownload | undefined;
+    protected readonly sheetTextInput?: TextInput | undefined;
+    /** DI token for resolving the web toolbar adapter. */
+    static readonly symbol: unique symbol;
+    /** Constructs the toolbar adapter for one sheet editor. */
+    constructor(searCore: SearCoreSheet, platform: Platform, embeddedEditor: SheetEmbeddedEditor, clipboard: SheetClipboard, userInteraction: UserInteractionService, commands?: SheetCommandBus | undefined, history?: SheetHistoryStatusProvider, queries?: SheetQueryRegistry | undefined, observations?: ObservationRegistry | undefined, fileDownload?: FileDownload | undefined, sheetTextInput?: TextInput | undefined, formulaResults?: IFormulaResultProvider, keyboardRouter?: KeyboardRouter);
+    /** Mounts the toolbar into a host DOM element. */
+    mount(target: unknown): void;
+    /** Removes DOM nodes and subscriptions owned by the toolbar. */
+    destroy(): void;
+    protected closeFindReplaceDialog(): void;
+    protected clearConditionalRules(range?: SheetRangeInput): void;
+    protected getAdditionalConditionalRules(_scope: 'selection' | 'sheet', _bounds: ConditionalRuleBounds | null, _render: () => void): ConditionalRuleListRow[];
+}
+
+/** Web formula input surface backed by the Sheet editor's own edit session. */
+declare class WebFormulaBar extends SearFormulaBar {
+    #private;
+    static readonly symbol: unique symbol;
+    constructor(platform: Platform, commands: SheetCommandBus, queries: SheetQueryRegistry, observations: ObservationRegistry, core: SearCoreSheet, sheetTextInput: TextInput, richResults?: IFormulaRichResultProvider);
+    mount(target: unknown): void;
+    destroy(): void;
+}
+
+/** Browser Clipboard API adapter; DOM events never cross this boundary. */
+declare class WebSheetClipboard extends SheetClipboard {
+    #private;
+    read(): Promise<SheetClipboardPayload | null>;
+    write(payload: SheetClipboardPayload): Promise<void>;
+}
+
+/** Web implementations supplied by a Sheet host at its composition root. */
+declare const WebSheetAdapterDefaults: {
+    readonly fileDownload: typeof WebFileDownload;
+    readonly createTextShaper: (context: RenderContext) => WebTextShaper;
+    readonly clipboard: typeof WebSheetClipboard;
+    readonly userInteraction: typeof WebUserInteractionService;
+    readonly xmlDocumentParser: typeof WebXmlDocumentParser;
+    readonly xmlXPathEngine: typeof WebXmlXPathEngine;
+    readonly webServiceClient: typeof WebFetchServiceClient;
+};
+
+/** Locale contribution registered with the editor-local i18n registry. */
+interface SheetI18nLocaleRegistration {
+    /** Stable locale id, normally a BCP-47 tag such as en, zh-CN, ja-JP, or fr-FR. */
+    readonly locale: string;
+    /** User-facing language label supplied by the owner. */
+    readonly displayName: string;
+    /** Formula date/time parser and formatter for this locale. */
+    readonly dateTimeLocale?: FormulaDateTimeLocale;
+    /** Formula text byte/width strategy for DBCS-compatible functions. */
+    readonly textLocale?: FormulaTextLocale;
+    /** Locale-specific date/time symbols used by the shared Excel parser. */
+    readonly dateTimeSymbols?: FormulaDateTimeSymbols;
+    /** Sheet cell number and date/time display defaults for this locale. */
+    readonly cellFormatLocale?: CellFormatLocale;
+}
+/** Normalized locale contribution stored by the editor-local registry. */
+interface SheetI18nLocaleEntry {
+    /** Stable locale id, normally a BCP-47 tag such as en, zh-CN, ja-JP, or fr-FR. */
+    readonly locale: string;
+    /** User-facing language label supplied by the owner. */
+    readonly displayName: string;
+    /** Formula date/time parser and formatter for this locale. */
+    readonly dateTimeLocale: FormulaDateTimeLocale;
+    /** Formula text byte/width strategy for DBCS-compatible functions. */
+    readonly textLocale: FormulaTextLocale;
+    /** Locale-specific date/time symbols used by the shared Excel parser. */
+    readonly dateTimeSymbols?: FormulaDateTimeSymbols;
+    /** Sheet cell number and date/time display defaults for this locale. */
+    readonly cellFormatLocale: CellFormatLocale;
+}
+/** Editor-local registry for built-in and third-party locale contributions. */
+declare class SheetI18nLocaleRegistry {
+    #private;
+    /** DI token for resolving SheetI18nLocaleRegistry. */
+    static readonly symbol: unique symbol;
+    /** Registers one locale contribution and returns an idempotent disposer. */
+    register(registration: SheetI18nLocaleRegistration): () => void;
+    /** Removes one contribution through the locale owner's command after assembly. */
+    unregister(id: number): void;
+    /** Seals runtime registrations after every plugin has started. */
+    enforceCommandBoundary(isExecuting: () => boolean, dispatchRemoval: (id: number) => void): void;
+    /** Returns whether a locale id is registered. */
+    has(locale: string): boolean;
+    /** Returns a registered locale contribution, if present. */
+    get(locale: string): SheetI18nLocaleEntry | undefined;
+    /** Returns a required locale contribution. */
+    require(locale: string): SheetI18nLocaleEntry;
+    /** Lists registered locale contributions in stable locale-id order. */
+    list(): readonly SheetI18nLocaleEntry[];
+}
+
+/** Locale ids are open so third-party plugins can register their own BCP-47 tags. */
+type SheetI18nLocale = string;
+
+/** Editor-local i18n plugin for built-in English and Chinese locale services. */
+declare class SheetI18nPlugin extends Plugin<null> implements IFormulaLocaleProvider, ICellFormatLocaleProvider {
+    #private;
+    /** DI token for resolving SheetI18nPlugin. */
+    static readonly symbol: unique symbol;
+    /** Stable plugin key for SheetI18nPlugin. */
+    static readonly pluginKey: PluginKey;
+    /** Publishes this plugin as the editor-local formula locale provider. */
+    static registerServices(context: {
+        readonly container: Container$1;
+    }): void;
+    /** Creates a SheetI18nPlugin instance. */
+    constructor(locales: SheetI18nLocaleRegistry);
+    /** Registers language switching commands. */
+    registerCommands(commands: SheetCommandBus): void;
+    sealRuntimeWrites(): void;
+    /** Registers the current i18n state observation. */
+    registerObservations(observations: ObservationRegistry): void;
+    /** Registers local i18n state for in-memory editor remounts. */
+    registerSessionState(registry: SessionStateRegistry): void;
+    /** Publishes the i18n locale registry for third-party locale contributions. */
+    registerCapabilities(registry: RuntimeCapabilityRegistry): void;
+    /** Discovers formula scheduling after the formula runtime has registered its services. */
+    initialize(context: {
+        readonly container: Container$1;
+    }): void;
+    /** IFormulaLocaleProvider implementation. */
+    getDateTimeLocale(): FormulaDateTimeLocale;
+    /** IFormulaLocaleProvider implementation. */
+    getTextLocale(): FormulaTextLocale;
+    /** ICellFormatLocaleProvider implementation. */
+    getCellFormatLocale(): CellFormatLocale;
+    /** Returns the active locale. */
+    getLocale(): SheetI18nLocale;
+    /** Updates the active locale and notifies observers. */
+    setLocale(locale: SheetI18nLocale): void;
+    /** Toggles between English and Chinese. */
+    toggleLocale(): void;
+    /** Registers private plugin state. */
+    registerState(): {
+        key: PluginKey;
+        state: null;
+        dataEngine: {
+            enabled: boolean;
+        };
+    };
+    /** Applies no document mutations because i18n is local runtime state. */
+    apply(state: null, _transaction: Transaction): null;
+}
+
+/** Input for setting the editor-local language. */
+interface SetSheetLocaleInput {
+    readonly locale: string;
+}
+/** Command that updates the editor-local language. */
+declare const SetSheetLocaleCommand: SheetCommandDefinition<SetSheetLocaleInput, SheetCommandResult>;
+
+/** Two-dimensional point in the sheet coordinate system returned by this engine. */
+interface CoordinatePoint {
+    /** Horizontal coordinate. */
+    x: number;
+    /** Vertical coordinate. */
+    y: number;
+}
+/** Local coordinate state tracked by CoordinateEngine. */
+interface CoordinateState {
+    /** Latest pointer x-position in host-event view coordinates. */
+    mouseScreenX: number;
+    /** Latest pointer y-position in host-event view coordinates. */
+    mouseScreenY: number;
+    /** Latest horizontal scroll offset in world coordinates. */
+    scrollX: number;
+    /** Latest vertical scroll offset in world coordinates. */
+    scrollY: number;
+}
+/**
+ * Sheet view service that tracks pointer and scroll coordinates.
+ *
+ * CoordinateEngine is the view-facing facade over CoordinateTransformer:
+ * it caches the latest host pointer position, reads ScrollManager state, and
+ * exposes conversions between view and world coordinates.
+ */
+declare class CoordinateEngine extends ViewExtensionBase<SearCoreSheet, CellProperties> {
+    #private;
+    /** DI token for resolving the coordinate engine. */
+    static readonly symbol: symbol;
+    /** Stable identity for pointer event ordering. */
+    static readonly viewKey: PluginKey;
+    /** Tracks pointer events before visible views consume them. */
+    depth: number;
+    /**
+     * Constructs the coordinate engine and subscribes it to scroll updates.
+     * @param scrollManager - Scroll state manager for the current sheet.
+     * @param coordinates - Shared coordinate transformer.
+     */
+    constructor(scrollManager: ScrollManager, coordinates: CoordinateTransformer);
+    /** Returns a detached projection of the current input and viewport coordinates. */
+    getCoordinateState(): CoordinateState;
+    /**
+     * Tracks the latest pointer position from sheet mouse-move events.
+     * @param event - Pointer event carrying host-view offsets.
+     */
+    onMouseMove(_searCore: SearCoreSheet, event: EventWithOffsetAndTarget<CellProperties>): void;
+    /**
+     * Returns the latest pointer position in host-event coordinates.
+     * @returns Current pointer coordinate as recorded from mouse events.
+     */
+    getCurrentMouseScreen(): CoordinatePoint;
+    /**
+     * Returns the latest pointer position in scrolled sheet-world coordinates.
+     * @returns Current pointer converted through the active scroll transform.
+     */
+    getCurrentMouseWorld(): CoordinatePoint;
+    /** Returns the latest pointer position in viewport coordinates. */
+    getCurrentMouseView(): CoordinatePoint;
+    /**
+     * Converts a host-event point into sheet-world coordinates.
+     * @param screenX - Host-event x-coordinate.
+     * @param screenY - Host-event y-coordinate.
+     * @returns Point in sheet-world coordinates.
+     */
+    screenToWorld(screenX: number, screenY: number): CoordinatePoint;
+    /** Converts a host-event point into an unscrolled viewport point. */
+    screenToView(screenX: number, screenY: number): CoordinatePoint;
+    /**
+     * Converts a sheet-world point into host-view coordinates.
+     * @param worldX - Sheet-world x-coordinate.
+     * @param worldY - Sheet-world y-coordinate.
+     * @returns Point in host-view coordinates.
+     */
+    worldToScreen(worldX: number, worldY: number): CoordinatePoint;
+    /**
+     * Returns the currently visible sheet-world rectangle.
+     * @returns Visible world-space viewport rectangle.
+     */
+    getVisibleWorldRect(): PositionRect<unknown>;
+    /**
+     * Returns the current host-view viewport rectangle.
+     * @returns Visible screen-space rectangle starting at the viewport origin.
+     */
+    getVisibleScreenRect(): PositionRect<unknown>;
 }
 
 /**
@@ -8548,1118 +9800,6 @@ interface SheetEditorConfiguration {
     /** Input, drawing and host UI extensions. */
     viewExtensions?: readonly SheetViewImplementation[];
 }
-
-/**
- * Browser platform implementation that delegates to window / performance /
- * queueMicrotask global APIs.
- *
- * Instantiate only in browser environments. Other platforms such as Node, mini
- * apps, and React Native should provide their own Platform implementations.
- */
-declare class BrowserPlatform extends Platform {
-    /** DI token for resolving BrowserPlatform. */
-    static readonly symbol: symbol;
-    /** Schedules a callback for the next host animation frame. */
-    requestAnimationFrame(callback: PlatformFrameRequestCallback): number;
-    /** Cancels a previously scheduled host animation frame. */
-    cancelAnimationFrame(handle: number): void;
-    /** Updates the timeout. */
-    setTimeout(callback: () => void, ms: number): number;
-    /** Cancels a one-shot host timer. */
-    clearTimeout(handle: number): void;
-    /** Updates the interval. */
-    setInterval(callback: () => void, ms: number): number;
-    /** Cancels a repeating host timer. */
-    clearInterval(handle: number): void;
-    /** Returns the host's monotonic time in milliseconds. */
-    now(): number;
-    /** Returns the host wall-clock time as Unix milliseconds. */
-    currentDateTime(): number;
-    /** Schedules a callback in the host microtask queue. */
-    queueMicrotask(callback: () => void): void;
-    /** Reports a non-fatal diagnostic through the host warning channel. */
-    warn(message: string, ...details: unknown[]): void;
-    /** Creates a Web-platform client/runtime identifier. */
-    createId(prefix?: string): string;
-    /** Registers a host event listener and returns an idempotent disposer. */
-    addEventListener(target: unknown, type: string, listener: (event: unknown) => void, options?: PlatformEventListenerOptions): () => void;
-    /** Observes host-view size changes and returns an idempotent disposer. */
-    observeResize(target: unknown, callback: (size: {
-        width: number;
-        height: number;
-    }) => void): () => void;
-    /** Reads an element's document-relative viewport offset. */
-    readViewOffset(target: unknown): PlatformViewOffset;
-}
-
-/** Browser XML parser backed by the native DOMParser. */
-declare class WebXmlDocumentParser extends XmlDocumentParser {
-    static readonly symbol: symbol;
-    parse(xml: string): Document;
-}
-
-/** Browser XPath engine backed by the native XPathEvaluator. */
-declare class WebXmlXPathEngine extends XmlXPathEngine {
-    static readonly symbol: symbol;
-    evaluate(document: unknown, xpath: string, options: XmlXPathOptions): XmlXPathEvaluation;
-}
-
-/** Browser fetch adapter. CORS and host security policy remain browser-owned concerns. */
-declare class WebFetchServiceClient extends WebServiceClient {
-    static readonly symbol: symbol;
-    request(url: string, options?: WebServiceRequestOptions): Promise<WebServiceResponse>;
-}
-
-/** Web file-save adapter; native elements and object URLs never enter the neutral contract. */
-declare class WebFileDownload extends FileDownload {
-    #private;
-    /** Receives the owning host's timer adapter explicitly. */
-    constructor(platform: Platform);
-    /** Initiates a native file save and tracks its delayed resource release. */
-    download(request: FileDownloadRequest): void;
-    /** Cancels pending release callbacks and revokes every retained object URL. */
-    destroy(): void;
-}
-
-/** Browser dialog adapter for explicit user confirmations. */
-declare class WebUserInteractionService extends UserInteractionService {
-    #private;
-    constructor(documentRef?: Pick<Document, 'body' | 'createElement'>);
-    confirm(request: UserConfirmationRequest): Promise<boolean>;
-    destroy(): void;
-}
-
-/**
- * Browser Canvas2D implementation of the platform-neutral RenderContext.
- *
- * The context keeps device-pixel-ratio and logical view scale separate so
- * render strategies can work in shared world/view coordinates while the canvas
- * writes to the correct raster backing store.
- */
-declare class WebCanvasRenderContext extends RenderContext {
-    #private;
-    /** DI token for resolving the visible canvas render context. */
-    static readonly symbol: symbol;
-    /** Canvas2D preserves a clip across the sticky and overlay drawing passes. */
-    supportsCachedOverlayRedraw(): boolean;
-    /**
-     * Constructs a Canvas render context from a host canvas.
-     * @param renderTarget - HTMLCanvasElement supplied by the host adapter.
-     */
-    constructor(renderTarget: unknown, readbackOptimized?: boolean, platform?: Platform);
-    /**
-     * Initializes canvas sizing and marks the canvas with the shared render-context token.
-     * @param scale - Device pixel ratio used for backing-store dimensions.
-     */
-    initialize(scale: number): void;
-    /**
-     * Resizes the canvas backing store for a logical host viewport.
-     * @param width - Host-view width.
-     * @param height - Host-view height.
-     * @param scale - Raster scale to apply to the backing store.
-     */
-    resize(width: number, height: number, scale?: number): void;
-    /**
-     * Updates the logical view scale used by sheet zoom.
-     * @param scale - New view scale.
-     */
-    setViewScale(scale: number): void;
-    /** Returns the logical view scale. */
-    getViewScale(): number;
-    /** Returns the host-view to raster scale, excluding logical sheet zoom. */
-    getRasterScale(): number;
-    /** @inheritdoc */
-    moveTo(x: number, y: number): void;
-    /** @inheritdoc */
-    lineTo(x: number, y: number): void;
-    /** @inheritdoc */
-    clip(): void;
-    /** @inheritdoc */
-    drawImage(image: RenderImageSource, x: number, y: number): void;
-    /** @inheritdoc */
-    drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number): void;
-    /** @inheritdoc */
-    drawImage(image: RenderImageSource, x: number, y: number, width: number, height: number, sx: number, sy: number, sWidth: number, sHeight: number): void;
-    /**
-     * Writes raw pixel data to the backing context.
-     * @param imageData - Compact image data shape used by RenderContext.
-     * @param x - Raster x-coordinate.
-     * @param y - Raster y-coordinate.
-     */
-    putImageData(imageData: RenderImageData, x: number, y: number): void;
-    /**
-     * Applies a transform in shared view coordinates.
-     *
-     * Translation and scale are multiplied by raster and view scale so callers do
-     * not need to reason about canvas backing-store pixels.
-     */
-    setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
-    /** @inheritdoc */
-    translate(x: number, y: number): void;
-    /** @inheritdoc */
-    resetTransform(): void;
-    /** @inheritdoc */
-    getRenderTarget(): HTMLCanvasElement;
-    /** @inheritdoc */
-    setAttribute(name: string, value: string): void;
-    /** @inheritdoc */
-    getAttribute(name: string): string;
-    /** @inheritdoc */
-    getRoot(): HTMLCanvasElement;
-    /** @inheritdoc */
-    save(): void;
-    /** @inheritdoc */
-    restore(): void;
-    /** @inheritdoc */
-    setFont(font: string): void;
-    /** @inheritdoc */
-    fillText(text: string, x: number, y: number, maxWidth?: number, direction?: RenderTextDirection): void;
-    /** @inheritdoc */
-    measureText(text: string): {
-        width: number;
-        height: number;
-        fontAscent?: number;
-        fontDescent?: number;
-    };
-    /** @inheritdoc */
-    beginPath(): void;
-    /** @inheritdoc */
-    closePath(): void;
-    /** @inheritdoc */
-    fill(): void;
-    /** @inheritdoc */
-    setLineWidth(width: number): void;
-    /** @inheritdoc */
-    getLineWidth(): number;
-    /** @inheritdoc */
-    getMaxLineWidth(): number;
-    /** @inheritdoc */
-    setLineDash(segments: number[]): void;
-    /** @inheritdoc */
-    stroke(): void;
-    /** @inheritdoc */
-    rect(x: number, y: number, width: number, height: number): void;
-    /** @inheritdoc */
-    clearRect(x: number, y: number, width: number, height: number): void;
-    /** @inheritdoc */
-    strokeRect(x: number, y: number, width: number, height: number): void;
-    /** @inheritdoc */
-    setStrokeStyle(strokeStyle: RenderPaint): void;
-    /** @inheritdoc */
-    setFillStyle(fillStyle: RenderPaint): void;
-    /** @inheritdoc */
-    getImageData(x: number, y: number, width: number, height: number): {
-        data: [number, number, number, number][];
-        width: number;
-        height: number;
-    };
-    /** Creates a detached render context used by hit rendering. */
-    createHitNode(): WebCanvasRenderContext;
-    /** Clones the backing canvas dimensions into a detached WebCanvasRenderContext. */
-    cloneNode(): WebCanvasRenderContext;
-    /** Registers a host pointer event listener on the canvas root. */
-    addEventListener(type: string, callBack: (event: EventWithOffset) => void): () => void;
-    /** @inheritdoc */
-    addClickEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    removeClickEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    addMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    removeMouseDownEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    addMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    removeMouseMoveEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    addMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    removeMouseUpEventListener(callBack: (event: EventWithOffset) => void): void;
-    /** @inheritdoc */
-    addResizeListener(callBack: () => void): void;
-    /** @inheritdoc */
-    removeResizeListener(): void;
-}
-
-/**
- * Browser CSS cursor implementation.
- * Maps CursorToken to CSS cursor values (including SVG data URI custom cursors).
- */
-declare class WebCursorEngine extends CursorEngine {
-    #private;
-    /** Allow third parties to extend or override Token → CSS mapping. */
-    registerToken(token: string, cssCursor: string): void;
-    /** Attaches this adapter to its host surface. */
-    mount(target: unknown): void;
-    /** Applies a transaction to WebCursorEngine state. */
-    apply(token: CursorToken): void;
-    /** Applies a temporary host cursor override. */
-    override(token: CursorToken | null): void;
-    /** Detaches this adapter from its host surface. */
-    unmount(): void;
-}
-
-/** Browser event registrar with the built-in mouse event surface enabled. */
-declare class WebEventRegistrar extends EventRegistrar {
-    /** Normalized mouse events supported by the browser registrar. */
-    registeredEvents: string[];
-}
-
-/**
- * Browser implementation of `KeyboardRouter`.
- *
- * Attaches a `keydown` listener to the injected `EventTarget` in the **capture
- * phase** so that keyboard shortcuts are intercepted before any bubbling-phase
- * handler can act on them, and – critically – regardless of which DOM element
- * holds editor focus at the time. Native host form controls retain their own keys. This means shortcuts like Ctrl+A remain functional
- * even after a canvas click has shifted browser focus away from the hidden
- * `<input>` used for IME composition.
- *
- * The `EventTarget` (typically `document`) is injected via DI using
- * `WebKeyboardRouter.eventTargetSymbol`, keeping this class free of hard-coded
- * browser globals and making it straightforward to test with a stub.
- *
- * The listener is active only between `startListener()` / `stopListener()`.
- */
-declare class WebKeyboardRouter extends KeyboardRouter {
-    #private;
-    /** DI token for the keyboard event source, normally `document`. */
-    static readonly eventTargetSymbol: symbol;
-    /** Creates a WebKeyboardRouter instance. */
-    constructor(eventTarget: EventTarget);
-    /** @inheritdoc */
-    subscribe(handlers: KeyboardRouterHandlers): () => void;
-    /** @inheritdoc */
-    startListener(): void;
-    /** @inheritdoc */
-    stopListener(): void;
-}
-
-/** Browser pointer capture adapter that emits render-root view coordinates. */
-declare class WebPointerCapture extends PointerCapture {
-    #private;
-    /** DI token for the host-wide event source, normally `document`. */
-    static readonly eventTargetSymbol: symbol;
-    /** Creates one editor-local browser pointer capture adapter. */
-    constructor(renderContext: RenderContext, platform: Platform, eventTarget: unknown);
-    /** @inheritdoc */
-    start(handlers: PointerCaptureHandlers): () => void;
-    /** @inheritdoc */
-    stop(): void;
-}
-
-/**
- * Browser implementation of `TextInput`.
- *
- * Manages a hidden `<input>` element that receives IME composition events and
- * regular printable-character input.  All keyboard-shortcut / action-key
- * handling (arrows, Enter, Escape, Backspace, Ctrl+A) has been moved to
- * `WebKeyboardRouter` so that those shortcuts remain functional even when
- * browser focus shifts away from this element (e.g. after a canvas click).
- *
- * The hidden input must still hold focus during active editing so that the OS
- * IME candidate window is anchored to it.  Call `refocus()` whenever a
- * pointer event inside the editor area moves focus elsewhere.
- */
-declare class WebTextInput extends TextInput {
-    #private;
-    /** Handles the input lifecycle event. */
-    onTextInput?: (event: TextInputEvent) => void;
-    /** Handles the delete lifecycle event. */
-    onDelete?: () => void;
-    onCut?: () => string | null;
-    onPaste?: (text: string) => boolean;
-    /** Creates a WebTextInput instance. */
-    constructor();
-    /** @inheritdoc */
-    subscribe(handlers: TextInputHandlers): void;
-    /** Installs an independent native clipboard contribution for this input surface. */
-    subscribeClipboard(handlers: TextClipboardHandlers): () => void;
-    /** @inheritdoc */
-    startListener(): void;
-    /** @inheritdoc */
-    stopListener(): void;
-    /** Restore focus to the hidden input (e.g. after a canvas click moves focus away). */
-    refocus(): void;
-    /**
-     * Move the hidden input to the cursor's screen position so that the OS
-     * IME candidate window is anchored near the cell being edited.
-     */
-    setPosition(x: number, y: number): void;
-}
-
-/** Native text settings and operations required by the Web adapter. */
-interface WebTextShaperContext {
-    font: string;
-    direction: CanvasDirection;
-    fontKerning?: CanvasFontKerning;
-    save(): void;
-    restore(): void;
-    measureText(text: string): TextMetrics;
-}
-
-/**
- * Browser-native TextShaper backed by Canvas2D.
- *
- * Canvas2D preserves the browser's native shaping for complete text runs but
- * does not expose glyph ids or glyph ranges. Results therefore contain
- * grapheme clusters and caret measurements while leaving `glyphs` empty.
- * Call `clearCache()` after an asynchronously loaded font becomes available.
- */
-declare class WebTextShaper extends TextShaper {
-    #private;
-    /** Creates a Web text shaper over a host-owned Canvas2D context. */
-    constructor(context: WebTextShaperContext);
-    /** Shapes one text run without retaining mutations on the host context. */
-    protected shapeText(input: NormalizedTextShapeInput): TextShapeResult;
-}
-
-/** Adapts a Web scroll surface to logical editor viewport coordinates. */
-declare class WebScroller extends Scroller {
-    #private;
-    /** DI token for resolving WebScroller. */
-    static readonly symbol: symbol;
-    /** Creates a WebScroller instance. */
-    constructor(target: unknown, platform: Platform);
-    /** The host element that owns the scroll surface. */
-    get root(): HTMLElement;
-    /**
-     * Enables or tunes the Safari-style overscroll effect.
-     * Logical editor coordinates remain clamped; only the visible surface moves.
-     */
-    configureRubberBand(config: Partial<RubberBandConfig>): void;
-    /** Enables or tunes Safari-style dominant-axis locking for wheel and touch gestures. */
-    configureAxisLock(config: Partial<ScrollAxisLockConfig>): void;
-    /** Returns the publisher. */
-    getPublisher(): (scrollStateInstance: ScrollManager, updateState: (newState: ScrollManagerState) => void) => () => void;
-}
-
-/**
- * Browser WebSocket implementation of CollabTransport.
- *
- * The authority validates and orders submitted operation batches while this
- * adapter owns only WebSocket lifecycle and JSON framing.
- */
-declare class WebSocketTransport extends CollabTransport {
-    #private;
-    /** Opens the collaboration transport and begins receiving messages. */
-    connect(options: CollaborationTransportConnectOptions): Promise<void>;
-    /** Closes the collaboration transport and releases its listeners. */
-    disconnect(): void;
-    /** Sends one encoded collaboration message through the transport. */
-    send(message: CollaborationClientMessage): void;
-    /** Subscribes to parsed server messages. */
-    subscribe(handler: (message: CollaborationServerMessage) => void): () => void;
-}
-
-/** Immutable status published whenever one editor's history availability changes. */
-type SheetHistoryStatus = HistoryStatus;
-/** Editor-local DI contract used by plugins that render history controls. */
-declare abstract class SheetHistoryStatusProvider {
-    /** DI token for resolving the active editor's history status provider. */
-    static readonly symbol: unique symbol;
-    /** Returns the current editor-local history availability. */
-    abstract getStatus(): SheetHistoryStatus;
-    /** Observes future history availability changes and returns an idempotent disposer. */
-    abstract subscribe(listener: (status: SheetHistoryStatus) => void): () => void;
-}
-
-type ConditionalRuleBounds = {
-    top: number;
-    left: number;
-    bottom: number;
-    right: number;
-};
-type ConditionalRuleListRow = {
-    priority: number;
-    node: HTMLElement;
-};
-
-/** Browser DOM toolbar implementation for the sheet editor. */
-declare class SearWebToolbar extends SearToolbar {
-    #private;
-    protected readonly platform: Platform;
-    protected readonly commands?: SheetCommandBus | undefined;
-    protected readonly queries?: SheetQueryRegistry | undefined;
-    protected readonly observations?: ObservationRegistry | undefined;
-    protected readonly fileDownload?: FileDownload | undefined;
-    protected readonly sheetTextInput?: TextInput | undefined;
-    /** DI token for resolving the web toolbar adapter. */
-    static readonly symbol: unique symbol;
-    /** Constructs the toolbar adapter for one sheet editor. */
-    constructor(searCore: SearCoreSheet, platform: Platform, embeddedEditor: SheetEmbeddedEditor, clipboard: SheetClipboard, userInteraction: UserInteractionService, commands?: SheetCommandBus | undefined, history?: SheetHistoryStatusProvider, queries?: SheetQueryRegistry | undefined, observations?: ObservationRegistry | undefined, fileDownload?: FileDownload | undefined, sheetTextInput?: TextInput | undefined, formulaResults?: IFormulaResultProvider, keyboardRouter?: KeyboardRouter);
-    /** Mounts the toolbar into a host DOM element. */
-    mount(target: unknown): void;
-    /** Removes DOM nodes and subscriptions owned by the toolbar. */
-    destroy(): void;
-    protected closeFindReplaceDialog(): void;
-    protected clearConditionalRules(range?: SheetRangeInput): void;
-    protected getAdditionalConditionalRules(_scope: 'selection' | 'sheet', _bounds: ConditionalRuleBounds | null, _render: () => void): ConditionalRuleListRow[];
-}
-
-/** Web formula input surface backed by the Sheet editor's own edit session. */
-declare class WebFormulaBar extends SearFormulaBar {
-    #private;
-    static readonly symbol: unique symbol;
-    constructor(platform: Platform, commands: SheetCommandBus, queries: SheetQueryRegistry, observations: ObservationRegistry, core: SearCoreSheet, sheetTextInput: TextInput, richResults?: IFormulaRichResultProvider);
-    mount(target: unknown): void;
-    destroy(): void;
-}
-
-/** Browser Clipboard API adapter; DOM events never cross this boundary. */
-declare class WebSheetClipboard extends SheetClipboard {
-    #private;
-    read(): Promise<SheetClipboardPayload | null>;
-    write(payload: SheetClipboardPayload): Promise<void>;
-}
-
-/** Web implementations supplied by a Sheet host at its composition root. */
-declare const WebSheetAdapterDefaults: {
-    readonly fileDownload: typeof WebFileDownload;
-    readonly createTextShaper: (context: RenderContext) => WebTextShaper;
-    readonly clipboard: typeof WebSheetClipboard;
-    readonly userInteraction: typeof WebUserInteractionService;
-    readonly xmlDocumentParser: typeof WebXmlDocumentParser;
-    readonly xmlXPathEngine: typeof WebXmlXPathEngine;
-    readonly webServiceClient: typeof WebFetchServiceClient;
-};
-
-/** Stable workbook identifier used by host-level workbook registries. */
-type WorkbookId = string;
-/** Stable sheet identifier used inside workbook metadata and cross-sheet references. */
-type WorkbookSheetId = string;
-/**
- * Workbook-level sheet metadata.
- *
- * The containing `WorkbookDocumentState.sheets` array is the only source of sheet order;
- * descriptors intentionally do not carry a separate order field.
- */
-interface WorkbookSheetDescriptor {
-    /** Stable sheet id used by workbook state, collaboration envelopes, and formula dependencies. */
-    readonly id: WorkbookSheetId;
-    /** Unique user-facing sheet name used when displaying formula references. */
-    readonly name: string;
-    /** Optional UI tab color owned by the workbook host. */
-    readonly color?: string;
-    /** Whether the sheet is hidden from normal tab navigation. */
-    readonly hidden?: boolean;
-    /** Extension-owned serializable metadata that does not affect core workbook semantics. */
-    readonly metadata?: Readonly<Record<string, unknown>>;
-}
-/** Map from workbook sheet id to the host-selected sheet state payload. */
-type WorkbookSheetStateMap<SheetState = unknown> = Readonly<Record<WorkbookSheetId, SheetState>>;
-/**
- * Workbook state containing sheet metadata plus per-sheet state payloads.
- *
- * `SheetState` is generic so this package stays independent from sheet, render,
- * formula, and assembly packages.
- */
-interface WorkbookDocumentState<SheetState = unknown> {
-    /** Stable workbook id used by persistence and collaboration rooms. */
-    readonly id: WorkbookId;
-    /** Ordered sheet descriptors; array order is the persisted tab order. */
-    readonly sheets: readonly WorkbookSheetDescriptor[];
-    /** Per-sheet state payloads keyed by stable sheet id. */
-    readonly sheetStates: WorkbookSheetStateMap<SheetState>;
-    /** Extension-owned serializable metadata that does not affect core workbook semantics. */
-    readonly metadata?: Readonly<Record<string, unknown>>;
-}
-/** Input accepted by `createWorkbookDocumentState`. */
-interface CreateWorkbookDocumentStateInput<SheetState = unknown> {
-    /** Stable workbook id used by persistence and collaboration rooms. */
-    readonly id: WorkbookId;
-    /** Ordered sheet descriptors. */
-    readonly sheets: readonly WorkbookSheetDescriptor[];
-    /** Per-sheet state payloads keyed by sheet id. */
-    readonly sheetStates: WorkbookSheetStateMap<SheetState>;
-    /** Extension-owned serializable metadata copied onto the workbook state. */
-    readonly metadata?: Readonly<Record<string, unknown>>;
-}
-/** Input accepted by `addWorkbookSheet`. */
-interface AddWorkbookSheetInput<SheetState = unknown> {
-    /** Descriptor for the sheet being inserted. */
-    readonly sheet: WorkbookSheetDescriptor;
-    /** Initial state payload for the inserted sheet. */
-    readonly sheetState: SheetState;
-    /** Optional insertion index; defaults to appending after the current last sheet. */
-    readonly index?: number;
-}
-/** Qualified cell reference used by workbook-level formulas and dependency graphs. */
-interface WorkbookCellReference {
-    /** Stable sheet id containing the referenced cell. */
-    readonly sheetId: WorkbookSheetId;
-    /** Zero-based row index. */
-    readonly row: number;
-    /** Zero-based column index. */
-    readonly col: number;
-}
-/** Qualified rectangular range reference used by workbook-level formulas. */
-interface WorkbookRangeReference {
-    /** Stable sheet id containing the referenced range. */
-    readonly sheetId: WorkbookSheetId;
-    /** Zero-based top-left coordinate. */
-    readonly start: readonly [number, number];
-    /** Zero-based bottom-right coordinate. */
-    readonly end: readonly [number, number];
-}
-/** Parsed workbook formula reference bound to a stable sheet id. */
-interface ParsedWorkbookFormulaReference {
-    /** Stable sheet id resolved from the user-facing formula sheet name. */
-    readonly sheetId: WorkbookSheetId;
-    /** Normalized workbook range. Single-cell references use the same start and end coordinate. */
-    readonly range: WorkbookRangeReference;
-}
-/** Qualified whole-column range reference used by workbook-level formulas. */
-interface WorkbookColumnRangeReference {
-    /** Stable sheet id containing the referenced columns. */
-    readonly sheetId: WorkbookSheetId;
-    /** Zero-based start column index. */
-    readonly startCol: number;
-    /** Zero-based end column index. */
-    readonly endCol: number;
-}
-/** Qualified whole-row range reference used by workbook-level formulas. */
-interface WorkbookRowRangeReference {
-    /** Stable sheet id containing the referenced rows. */
-    readonly sheetId: WorkbookSheetId;
-    /** Zero-based start row index. */
-    readonly startRow: number;
-    /** Zero-based end row index. */
-    readonly endRow: number;
-}
-/** Any workbook-qualified formula reference supported by the workbook protocol. */
-type WorkbookFormulaReference = WorkbookCellReference | WorkbookRangeReference | WorkbookColumnRangeReference | WorkbookRowRangeReference;
-
-/** Creates a validated workbook state using array order as the sheet tab order. */
-declare function createWorkbookDocumentState<SheetState = unknown>(input: CreateWorkbookDocumentStateInput<SheetState>): WorkbookDocumentState<SheetState>;
-
-/** Workbook access to independently owned Sheet command/query/subscription protocols. */
-interface WorkbookSheetClientsApi {
-    getActiveId(): WorkbookSheetId;
-    getActiveClient(): SheetCommandClient;
-    getClient(sheetId: WorkbookSheetId): SheetCommandClient | null;
-}
-
-/** Ordered sheet properties used by workbook navigation, published on document changes. */
-declare const WorkbookSheetListObservation: StateObservationDefinition<readonly Pick<WorkbookSheetDescriptor, "id" | "name" | "hidden" | "color">[]>;
-
-/** Controls whether a committed workbook transaction participates in structural history. */
-declare const WorkbookHistoryAction: {
-    readonly Ignore: "ignore";
-    readonly Record: "record";
-    readonly Undo: "undo";
-    readonly Redo: "redo";
-};
-/** History behavior attached to one workbook transaction. */
-type WorkbookHistoryAction = (typeof WorkbookHistoryAction)[keyof typeof WorkbookHistoryAction];
-/** Detached state staged by workbook transaction reducers. */
-interface WorkbookTransactionState {
-    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
-    readonly activeSheetId: WorkbookSheetId;
-}
-/** One pure staged workbook mutation. */
-type WorkbookTransactionReducer = (state: WorkbookTransactionState) => WorkbookTransactionState;
-/**
- * Ordered, atomic workbook mutation assembled inside a typed command handler.
- * Reducers stage state only; the WorkbookEditor owns validation and commit.
- */
-declare class WorkbookTransaction {
-    #private;
-    readonly id: string;
-    readonly historyAction: WorkbookHistoryAction;
-    constructor(id: string, historyAction?: WorkbookHistoryAction,
-    /** Sheet states whose before/after snapshots belong to this history entry. */
-    contentSheetIds?: readonly WorkbookSheetId[]);
-    readonly contentSheetIds: readonly WorkbookSheetId[];
-    /** Adds one pure reducer to the staged transaction. */
-    addStep(name: string, reduce: WorkbookTransactionReducer): this;
-    /** @internal Applies every reducer without mutating the source snapshot. */
-    stage(initial: WorkbookTransactionState): WorkbookTransactionState;
-    /** Returns stable step names for diagnostics and tests. */
-    getStepNames(): readonly string[];
-}
-/** Immutable event delivered after a complete workbook transaction commits. */
-interface WorkbookTransactionCommittedEvent {
-    readonly transaction: WorkbookTransaction;
-    readonly before: WorkbookTransactionState;
-    readonly after: WorkbookTransactionState;
-}
-
-/** One successful document publication, sequenced within the live workbook. */
-type WorkbookChangesEvent = ({
-    readonly scope: 'sheet';
-    readonly sequence: number;
-    readonly sheetId: WorkbookSheetId;
-} & SheetChangesEvent) | {
-    readonly scope: 'workbook';
-    readonly sequence: number;
-    readonly transactionId: string;
-    readonly historyAction: WorkbookHistoryAction;
-    /** Ordered tab descriptors around this transaction, including names, visibility and stable IDs. */
-    readonly beforeSheets: readonly WorkbookSheetDescriptor[];
-    readonly afterSheets: readonly WorkbookSheetDescriptor[];
-    /** Added, removed or replaced sheet payloads. Retrieve their contents through the workbook export command. */
-    readonly changedSheetIds: readonly WorkbookSheetId[];
-    readonly metadataChanged: boolean;
-};
-/** Subscribe once for committed document edits across the lifetime of a workbook. */
-declare const WorkbookChangesObservation: EventObservationDefinition<WorkbookChangesEvent>;
-
-/** Stable workbook command identifier carrying its input and result contract. */
-type WorkbookCommandDefinition<Input, Result> = CommandDefinition<'workbook', Input, Result>;
-/** Extracts the input contract from a typed workbook command definition. */
-type WorkbookCommandInput<Definition> = Definition extends WorkbookCommandDefinition<infer Input, unknown> ? Input : never;
-/** Extracts the result contract from a typed workbook command definition. */
-type WorkbookCommandDefinitionResult<Definition> = Definition extends WorkbookCommandDefinition<unknown, infer Result> ? Result : never;
-
-/** Observer invoked when workbook command execution starts, completes or fails. */
-type WorkbookCommandListener = (event: WorkbookCommandEvent) => void;
-/** Lifecycle event emitted by the workbook command bus for diagnostics and host UI. */
-type WorkbookCommandEvent = CommandExecutionEvent;
-/** Factory installed by the workbook assembly to run one typed command. */
-type WorkbookCommandHandler<Definition extends WorkbookCommandDefinition<unknown, unknown>> = (input: WorkbookCommandInput<Definition>) => WorkbookCommandDefinitionResult<Definition>;
-/** Optional diagnostics hooks used by the workbook command bus. */
-interface WorkbookCommandBusOptions {
-    /** Receives non-fatal command-boundary diagnostics. */
-    readonly warn?: (message: string, ...details: unknown[]) => void;
-}
-/** Public workbook response. Asynchronous handlers expose success only after resolving. */
-type WorkbookCommandResponse<Value> = Value extends PromiseLike<infer Output> ? Promise<{
-    readonly success: true;
-    readonly result: Output;
-}> : {
-    readonly success: true;
-    readonly result: Value;
-};
-/** Editor-scoped command bus for workbook-level sheet-list actions. */
-declare class WorkbookCommandBus {
-    #private;
-    /** DI token for the command bus owned by one WorkbookEditor. */
-    static readonly symbol: unique symbol;
-    /** Creates an empty workbook command bus. */
-    constructor(options?: WorkbookCommandBusOptions);
-    /** Closes setup-time command registration after the editor is assembled. */
-    enforceRegistrationBoundary(assertWrite: () => void): void;
-    /**
-     * Registers one workbook command handler. The returned disposer removes the
-     * handler and is primarily useful for extension commands.
-     */
-    register<Definition extends WorkbookCommandDefinition<unknown, unknown>>(definition: Definition, handler: WorkbookCommandHandler<Definition>): () => void;
-    /** Executes a registered workbook command through its typed definition. */
-    run<Definition extends WorkbookCommandDefinition<unknown, unknown>>(definition: Definition, input: WorkbookCommandInput<Definition>): WorkbookCommandResponse<WorkbookCommandDefinitionResult<Definition>>;
-    /** Whether this WorkbookEditor is currently dispatching a command. */
-    isExecuting(): boolean;
-    /** Invokes external observers without inheriting this editor's command write authority. */
-    runWithoutMutationAuthority<Value>(callback: () => Value): Value;
-    /** Subscribes to command lifecycle events and returns an unsubscribe function. */
-    subscribe(listener: WorkbookCommandListener): () => void;
-    /** Returns whether this workbook editor currently exposes a command id. */
-    has(definition: WorkbookCommandDefinition<unknown, unknown> | string): boolean;
-    /** Returns the typed definitions registered on this workbook editor instance. */
-    getRegisteredCommands(): readonly WorkbookCommandDefinition<unknown, unknown>[];
-    /** Returns a stable snapshot of all workbook command ids exposed by this editor. */
-    getRegisteredCommandIds(): readonly string[];
-    /** Clears listeners and command registrations during teardown. */
-    destroy(): void;
-}
-
-/** Result returned by workbook-level sheet-list commands. */
-interface WorkbookCommandResult {
-    /** Latest workbook state after the command. */
-    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
-    /** Whether the live active SheetEditor instance was replaced. */
-    readonly activeSheetEditorChanged: boolean;
-}
-/** Input for adding a sheet to the workbook. */
-type AddWorkbookSheetCommandInput = AddWorkbookSheetInput<SheetDocumentState> & {
-    /** Whether the new sheet becomes locally active; defaults to true. */
-    readonly activate?: boolean;
-};
-/** Input for activating a workbook sheet. */
-interface ActivateWorkbookSheetCommandInput {
-    /** Sheet id to make active. */
-    readonly sheetId: WorkbookSheetId;
-}
-/** Official command for adding a sheet descriptor and sheet state payload. */
-declare const AddWorkbookSheetCommand: WorkbookCommandDefinition<AddWorkbookSheetCommandInput, WorkbookCommandResult>;
-/** Official command for activating a workbook sheet. */
-declare const ActivateWorkbookSheetCommand: WorkbookCommandDefinition<ActivateWorkbookSheetCommandInput, WorkbookCommandResult>;
-
-type WorkbookRuntimeCapabilityReader = RuntimeCapabilityReader;
-/** Editor-local capability registry exposed through WorkbookEditor.services. */
-declare class WorkbookRuntimeExtensionRegistry extends RuntimeCapabilityRegistry {
-    static readonly symbol: unique symbol;
-    constructor();
-}
-
-/** Read-only access to the document-owned state of one WorkbookEditor. */
-interface WorkbookDocumentApi {
-    /** Returns the current in-memory workbook document state. */
-    getState(): WorkbookDocumentState<SheetDocumentState>;
-}
-
-/** Resource disposer returned by Workbook plugin lifecycle hooks. */
-type WorkbookPluginDisposer = () => void;
-/** Runtime services exposed to Workbook plugins for one WorkbookEditor instance. */
-interface WorkbookPluginRuntime {
-    /** The owning typed dispatcher through which state mutations are executed. */
-    readonly commands: WorkbookCommandBus;
-    /** Typed state and event subscriptions; listeners receive no mutation authority. */
-    readonly observations: ObservationRegistry;
-    /** Capture and restoration registry for detachable local state. */
-    readonly session: SessionStateRegistry;
-    /** Editor-local registry of typed capabilities, without global mutable registrations. */
-    readonly extensions: WorkbookRuntimeExtensionRegistry;
-    readonly document: WorkbookDocumentApi;
-    readonly sheets: WorkbookSheetClientsApi;
-    /** Formula functions, sources, results and external data capabilities. */
-    readonly formula: {
-        /** Workbook-owned registry shared with every mounted Sheet editor. */
-        readonly functions: IFunctionRegistry;
-        /** Metadata and cached external text services used by formula evaluation. */
-        readonly textServices: IFormulaTextServiceProvider;
-        /** Asynchronous external data services used by formula evaluation. */
-        readonly externalServices: IFormulaExternalServiceProvider;
-        /** Host-provided XML parsing and XPath evaluation capability. */
-        readonly xmlXPath: XmlXPathEvaluator;
-        /** Host-provided asynchronous web-service transport. */
-        readonly webService: WebServiceClient;
-    };
-    /** Commits a transaction assembled inside a typed Workbook command. */
-    executeTransaction(transaction: WorkbookTransaction): WorkbookCommandResult;
-    /** Returns the current result shape for a command that performs no mutation. */
-    createCommandResult(activeSheetEditorChanged: boolean): WorkbookCommandResult;
-}
-/** Context passed to Workbook plugin lifecycle hooks. */
-interface WorkbookPluginContext {
-    /** Editor-local dependency container available only during composition. */
-    readonly container: Container$1;
-    /** Capabilities owned by the currently assembled editor instance. */
-    readonly runtime: WorkbookPluginRuntime;
-}
-/** Context used when a Workbook plugin contributes plugins to a mounted SheetEditor. */
-interface WorkbookCompanionSheetPluginContext extends WorkbookPluginContext {
-    readonly sheetId: WorkbookSheetId;
-    readonly sheetState: SheetDocumentState;
-}
-/** One typed service value contributed to a temporary child SheetEditor container. */
-interface WorkbookCompanionSheetService<Value = unknown> {
-    readonly token: symbol;
-    readonly value: Value;
-}
-/** Services available before a Workbook plugin is registered in its editor-local container. */
-interface WorkbookPluginServiceContext {
-    /** Editor-local dependency container available only during composition. */
-    readonly container: Container$1;
-}
-/** Base contract for plugins owned by createWorkbookEditor(). */
-declare abstract class WorkbookPlugin implements PluginExtension<WorkbookCommandBus, ObservationRegistry, SessionStateRegistry, WorkbookRuntimeExtensionRegistry> {
-    #private;
-    /** Closes plugin-owned runtime mutations after Workbook assembly. */
-    enforceRuntimeWriteBoundary(assertWrite: () => void): void;
-    /** Guards methods callable through a retained prototype reference. */
-    protected assertRuntimeWriteAllowed(): void;
-    /** Registers editor-local dependencies before this contribution is constructed. */
-    static registerServices?(context: WorkbookPluginServiceContext): void;
-    /** Registers typed commands; subsequent mutations run through the owning command bus. */
-    registerCommands?(commands: WorkbookCommandBus): void;
-    /** Registers state or event sources whose subscriptions are owned by this editor. */
-    registerObservations?(observations: ObservationRegistry): void;
-    /** Registers detachable local session state separately from durable document content. */
-    registerSessionState?(registry: SessionStateRegistry): void;
-    /** Publishes editor-local typed capabilities for other extensions. */
-    registerCapabilities?(registry: WorkbookRuntimeExtensionRegistry): void;
-    getSheetPlugins?(context: WorkbookCompanionSheetPluginContext): readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
-    /** Contributes parent-owned services without exposing the child editor container. */
-    getSheetServices?(context: WorkbookCompanionSheetPluginContext): readonly WorkbookCompanionSheetService[];
-    /** Completes setup after command, query and observation registrations are available. */
-    initialize?(context: WorkbookPluginContext): void | WorkbookPluginDisposer;
-    /** Runs inside the activation command before the source Sheet is captured. */
-    onBeforeSheetActivation?(input: ActivateWorkbookSheetCommandInput): void;
-    /** Restores plugin-local work if activation fails before commit. */
-    onSheetActivationFailed?(input: ActivateWorkbookSheetCommandInput): void;
-    onTransactionCommitted?(event: WorkbookTransactionCommittedEvent): void;
-    onWorkbookDestroy?(context: WorkbookPluginContext): void;
-}
-/** Injectable Workbook plugin class accepted by createWorkbookEditor(). */
-interface WorkbookPluginImplementation<TPlugin extends WorkbookPlugin = WorkbookPlugin> {
-    new (...args: never[]): TPlugin;
-    /** Dependency injection token for this editor-local implementation. */
-    readonly symbol: symbol;
-    /** Registers editor-local dependencies before this contribution is constructed. */
-    registerServices?(context: WorkbookPluginServiceContext): void;
-}
-
-/** Opaque editor-local workbook state keyed by contributor-owned definitions. */
-type WorkbookSessionState = SessionStateSnapshot;
-
-/** Enumerates SheetSelectionSource values. */
-declare enum SheetSelectionSource {
-    Pointer = "pointer",
-    Keyboard = "keyboard",
-    Api = "api"
-}
-
-/** How a selection command updates disjoint local selections. */
-declare enum SheetAdditionalSelectionMode {
-    AppendCurrent = "append-current",
-    Clear = "clear",
-    Preserve = "preserve"
-}
-/** Public programmatic input for selecting a rectangular sheet range. */
-interface SheetSelectRangeInput {
-    /** Final selected range anchor. */
-    readonly anchor: Point;
-    /** Final selected range focus. */
-    readonly focus: Point;
-    /** Optional active anchor stored for in-progress pointer or keyboard interactions. */
-    readonly activeAnchor?: Point;
-    /** Optional active focus stored for in-progress pointer or keyboard interactions. */
-    readonly activeFocus?: Point;
-    /** Origin of this selection change. */
-    readonly source?: SheetSelectionSource;
-    /** Whether the command should also scroll the selection into view. */
-    readonly ensureVisible?: boolean;
-    /** Transition applied to disjoint local selections at commit. */
-    readonly additionalSelectionMode?: SheetAdditionalSelectionMode;
-    /** Keyboard navigation anchor and cursor to publish with this selection. */
-    readonly navigation?: {
-        readonly origin: Point;
-        readonly cursor: Point;
-    };
-}
-declare const SelectRangeCommand: SheetCommandDefinition<SheetSelectRangeInput, SheetCommandResult>;
-/** Typed query for the active rectangular selection, independent of selection storage. */
-declare const GetSelection: SheetQueryDefinition<void, SheetRangeBounds | null>;
-
-/** Source text and transient edit selection for the active Sheet cell. */
-interface SheetFormulaBarState {
-    readonly cell: Point | null;
-    readonly range: {
-        readonly start: Point;
-        readonly end: Point;
-    } | null;
-    readonly text: string;
-    readonly editing: boolean;
-    readonly selectionStart: number;
-    readonly selectionEnd: number;
-}
-declare const SheetFormulaBarObservation: StateObservationDefinition<SheetFormulaBarState>;
-
-/** Reports whether an active cell edit must be committed before a host formatting action. */
-declare const IsCellEditingQuery: SheetQueryDefinition<void, boolean>;
-
-/** Read surface returned to plugins without graph mutation methods. */
-type WorkbookFormulaDependencyGraphReader = Pick<WorkbookFormulaDependencyGraph, 'getFormulaResult' | 'isDirty' | 'getDirtyFormulaCells' | 'hasFormulaCell' | 'getDependencies' | 'getBrokenReferences' | 'hasBrokenReferences' | 'getDependents' | 'getFormulaCells' | 'size' | 'dirtySize' | 'resultSize'>;
-/** Reason a workbook formula reference can no longer resolve. */
-declare const WorkbookFormulaBrokenReferenceReason: {
-    readonly SheetDeleted: "sheetDeleted";
-    readonly ReferenceDeleted: "referenceDeleted";
-};
-/** Reason a workbook formula reference can no longer resolve. */
-type WorkbookFormulaBrokenReferenceReason = (typeof WorkbookFormulaBrokenReferenceReason)[keyof typeof WorkbookFormulaBrokenReferenceReason];
-/** Dependency graph reference entry kinds that are not normal workbook formula references. */
-declare const WorkbookFormulaGraphReferenceKind: {
-    readonly Broken: "broken";
-};
-/** Dependency graph reference entry kind value. */
-type WorkbookFormulaGraphReferenceKind = (typeof WorkbookFormulaGraphReferenceKind)[keyof typeof WorkbookFormulaGraphReferenceKind];
-/** Dependency entry retained after a workbook formula reference becomes invalid. */
-interface WorkbookFormulaBrokenReference {
-    readonly kind: typeof WorkbookFormulaGraphReferenceKind.Broken;
-    readonly reason: WorkbookFormulaBrokenReferenceReason;
-    readonly sheetId: WorkbookSheetId;
-    readonly reference: WorkbookFormulaReference;
-}
-/** Dependency entry stored by the workbook formula graph. */
-type WorkbookFormulaGraphReference = WorkbookFormulaReference | WorkbookFormulaBrokenReference;
-/** Workbook-qualified dependency graph owned by WorkbookFormulaPlugin. */
-declare class WorkbookFormulaDependencyGraph {
-    #private;
-    /** Registers dependencies for one workbook-qualified formula cell. */
-    updateFormulaCell(formulaCell: WorkbookCellReference, dependencies: readonly WorkbookFormulaReference[]): void;
-    /** Registers graph references for one formula cell, including broken references. */
-    updateFormulaCellReferences(formulaCell: WorkbookCellReference, dependencies: readonly WorkbookFormulaGraphReference[]): void;
-    /** Removes one formula cell and every reverse edge it owns. */
-    removeFormulaCell(formulaCell: WorkbookCellReference): void;
-    /** Removes formulas on a deleted sheet and marks references to that sheet as broken. */
-    removeSheet(sheetId: WorkbookSheetId): void;
-    /** Marks formulas that depend on changed workbook cells as dirty, including transitive formula chains. */
-    markDirty(changedCells: readonly WorkbookCellReference[]): readonly WorkbookCellReference[];
-    /** Stores a derived workbook formula result and marks the formula clean. */
-    setFormulaResult(formulaCell: WorkbookCellReference, result: FormulaValue): void;
-    /** Returns a derived workbook formula result, or #REF! when references are broken. */
-    getFormulaResult(formulaCell: WorkbookCellReference): FormulaValue | undefined;
-    /** Reports whether one workbook formula cell needs recalculation. */
-    isDirty(formulaCell: WorkbookCellReference): boolean;
-    /** Returns every workbook-qualified formula cell currently marked dirty. */
-    getDirtyFormulaCells(): readonly WorkbookCellReference[];
-    /** Marks formula cells themselves dirty after an external evaluation service changes. */
-    markFormulaCellsDirty(formulaCells: readonly WorkbookCellReference[]): void;
-    /** Reports whether one workbook-qualified cell is registered as a formula cell. */
-    hasFormulaCell(formulaCell: WorkbookCellReference): boolean;
-    /** Returns workbook-qualified dependencies owned by one formula cell. */
-    getDependencies(formulaCell: WorkbookCellReference): readonly WorkbookFormulaGraphReference[];
-    /** Returns broken references owned by one formula cell. */
-    getBrokenReferences(formulaCell: WorkbookCellReference): readonly WorkbookFormulaBrokenReference[];
-    /** Reports whether one formula cell currently contains broken references. */
-    hasBrokenReferences(formulaCell: WorkbookCellReference): boolean;
-    /** Returns formula cells that currently depend on the given workbook cell. */
-    getDependents(cell: WorkbookCellReference): readonly WorkbookCellReference[];
-    /** Returns every workbook-qualified formula cell currently registered. */
-    getFormulaCells(): readonly WorkbookCellReference[];
-    /** Removes every formula and dependency edge. */
-    clear(): void;
-    /** Number of formula cells currently registered in the workbook graph. */
-    get size(): number;
-    /** Number of formula cells currently marked dirty. */
-    get dirtySize(): number;
-    /** Number of cached formula results currently retained by the workbook graph. */
-    get resultSize(): number;
-}
-
-/** Result returned after recalculating workbook-level dirty formulas. */
-interface RecalculateWorkbookFormulasCommandResult {
-    /** Formula cells recalculated by this command. */
-    readonly recalculatedCells: readonly WorkbookCellReference[];
-    /** Formula cells still dirty after the command completes. */
-    readonly remainingDirtyCells: readonly WorkbookCellReference[];
-}
-
-declare class WorkbookFormulaPlugin extends WorkbookPlugin {
-    #private;
-    static readonly symbol: unique symbol;
-    /** Registers one workbook-owned formula runtime shared by mounted Sheet editors. */
-    static registerServices({ container }: WorkbookPluginServiceContext): void;
-    /** Shares the workbook function registry with each mounted Sheet editor. */
-    getSheetServices(context: WorkbookCompanionSheetPluginContext): readonly {
-        token: symbol;
-        value: unknown;
-    }[];
-    /** Registers workbook formula commands. */
-    registerCommands(commands: WorkbookCommandBus): void;
-    /** Registers workbook formula diagnostic observations. */
-    registerObservations(observations: ObservationRegistry): void;
-    /** Contributes the active-sheet companion that forwards committed Sheet transactions. */
-    getSheetPlugins(context: WorkbookCompanionSheetPluginContext): readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
-    /** Starts observing workbook state for this WorkbookEditor instance. */
-    initialize(context: WorkbookPluginContext): () => void;
-    /** Returns the workbook-qualified dependency graph owned by this plugin instance. */
-    getDependencyGraph(): WorkbookFormulaDependencyGraphReader;
-    /** Parses a displayed cross-sheet reference against the latest workbook sheet names. */
-    parseReference(reference: string): ParsedWorkbookFormulaReference;
-    /** Formats a stable workbook reference with the latest workbook sheet name. */
-    formatReference(reference: ParsedWorkbookFormulaReference): string;
-    /** Registers workbook-qualified dependencies for one formula cell. */
-    updateFormulaCell(formulaCell: ParsedWorkbookFormulaReference, dependencies: readonly WorkbookFormulaReference[]): void;
-    /** Registers and compiles one workbook formula source. */
-    setFormulaCellFormula(formulaCell: ParsedWorkbookFormulaReference, formulaSource: string): void;
-    /** Removes workbook formula bookkeeping for one formula cell. */
-    removeFormulaCell(formulaCell: WorkbookCellReference): void;
-    /** Returns a workbook-level formula result when the skeleton can determine one. */
-    getFormulaResult(formulaCell: ParsedWorkbookFormulaReference): FormulaValue | undefined;
-    /** Returns the workbook-owned result for direct and transitive workbook references. */
-    getSheetFormulaResult(sheetId: WorkbookSheetId, row: number, col: number): FormulaValue | undefined;
-    /** Returns display-ready formula source for workbook formulas on one mounted sheet. */
-    getSheetFormulaSource(sheetId: WorkbookSheetId, row: number, col: number): string | undefined;
-    /** Rejects moves requiring reference edits outside the current Sheet transaction boundary. */
-    assertSheetRangeMoveSupported(sheetId: WorkbookSheetId, context: SheetRangeMoveContext): void;
-    /** Rejects qualified reference rewrites that cannot be persisted by a single Sheet transaction. */
-    assertSheetStructureMoveSupported(sheetId: WorkbookSheetId, context: SheetStructureMoveContext): void;
-    /** Stores a derived workbook formula result and marks the formula clean. */
-    setFormulaResult(formulaCell: ParsedWorkbookFormulaReference, result: FormulaValue): void;
-    /** Recalculates workbook formulas currently marked dirty. */
-    recalculateDirtyFormulas(): RecalculateWorkbookFormulasCommandResult;
-    /** Receives a committed Sheet transaction from the active SheetEditor companion. */
-    observeSheetTransaction(sheetId: WorkbookSheetId, transaction: Transaction): void;
-}
-
-/** Options for workbook document-state serialization. */
-interface WorkbookDocumentStateSerializationOptions<TSheetState extends SheetDocumentState = SheetDocumentState> {
-    /** Registry that owns Sheet document-state module serialization. */
-    readonly sheetRegistry?: DocumentStateCodecRegistry<TSheetState>;
-}
-/** Serializes a workbook document state into the stable SearSuite JSON format. */
-declare function serializeWorkbookDocumentState<TSheetState extends SheetDocumentState = SheetDocumentState>(documentState: WorkbookDocumentState<TSheetState>, options?: WorkbookDocumentStateSerializationOptions<TSheetState>): SearWorkbookFile<WorkbookSheetDescriptor>;
-/** Deserializes a stable SearSuite JSON workbook file into runtime document state. */
-declare function deserializeWorkbookDocumentState<TSheetState extends SheetDocumentState = SheetDocumentState>(payload: unknown, options?: WorkbookDocumentStateSerializationOptions<TSheetState>): WorkbookDocumentState<TSheetState>;
-
-/** Current live SheetEditor mounted by one WorkbookEditor instance. */
-interface WorkbookActiveSheetEditorSnapshot {
-    /** Stable id of the sheet mounted by the live editor. */
-    readonly sheetId: WorkbookSheetId;
-    /** Live editor owned by the workbook assembly. */
-    readonly editor: SheetEditor;
-}
-/** Current live active SheetEditor, updated only when the mounted editor changes. */
-declare const WorkbookActiveSheetEditorObservation: StateObservationDefinition<WorkbookActiveSheetEditorSnapshot>;
-
-/** Read-only access to SheetEditor instances owned by one WorkbookEditor. */
-interface WorkbookSheetsApi {
-    /** Returns the stable id of the active sheet. */
-    getActiveId(): WorkbookSheetId;
-    /** Returns the SheetEditor mounted for the active sheet. */
-    getActiveEditor(): SheetEditor;
-    /** Returns the mounted SheetEditor when sheetId is active; detached sheets return null. */
-    getEditor(sheetId: WorkbookSheetId): SheetEditor | null;
-}
-
-/** Input passed when the workbook assembly creates one active SheetEditor. */
-interface WorkbookSheetClientFactoryInput {
-    readonly sheetId: WorkbookSheetId;
-    readonly configuration: SheetKernelConfiguration;
-}
-type WorkbookSheetClientFactory = (input: WorkbookSheetClientFactoryInput) => SheetEditor;
-/** Read-only active SheetEditor capture hook used by custom hosts and focused tests. */
-interface WorkbookSheetStateCaptureInput {
-    readonly sheetId: WorkbookSheetId;
-    readonly editor: SheetEditor;
-    readonly sheetState: SheetDocumentState;
-    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
-}
-type WorkbookSheetStateCapture = (input: WorkbookSheetStateCaptureInput) => SheetDocumentState;
-/** Read-only active SheetEditor session capture hook. */
-interface WorkbookSheetSessionStateCaptureInput {
-    readonly sheetId: WorkbookSheetId;
-    readonly editor: SheetEditor;
-    readonly sessionState: SheetSessionState | undefined;
-}
-type WorkbookSheetSessionStateCapture = (input: WorkbookSheetSessionStateCaptureInput) => SheetSessionState | undefined;
-/** Public configuration accepted by createWorkbookEditor(). */
-interface WorkbookRuntimeConfiguration {
-    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
-    readonly sessionState?: WorkbookSessionState;
-    readonly adapters: SheetRuntimeAdapters;
-    readonly plugins?: readonly WorkbookPluginImplementation[];
-    readonly sheetPlugins?: readonly SheetPluginImplementation<SheetPlugin<unknown>>[];
-    readonly sheetClientFactory?: WorkbookSheetClientFactory;
-    readonly captureSheetState?: WorkbookSheetStateCapture;
-    readonly captureSheetSessionState?: WorkbookSheetSessionStateCapture;
-    readonly warn?: (message: string, ...details: unknown[]) => void;
-    /** One-time assembly callback for registering host-owned commands. */
-    readonly onCreated?: (editor: WorkbookEditor) => void;
-}
-/** Public workbook facade returned by createWorkbookEditor(). */
-interface WorkbookEditor {
-    /** The supported command entry point for workbook user and program actions. */
-    readonly commands: WorkbookCommandBus;
-    /** Typed editor-local state and event observations exposed to the host. */
-    readonly observations: ObservationRegistry;
-    /** Read-only access to typed services owned by this editor's isolated runtime. */
-    readonly services: WorkbookRuntimeCapabilityReader;
-    /** Read-only access to document-owned workbook state. */
-    readonly document: WorkbookDocumentApi;
-    /** Read-only access to the active and mounted SheetEditor. */
-    readonly sheets: WorkbookSheetsApi;
-    /** Releases the active SheetEditor, plugins, observations, commands, and editor-local services. */
-    destroy(): void;
-}
-
-/** Current workbook-owned document snapshot. */
-interface ExportWorkbookStateCommandResult {
-    readonly documentState: WorkbookDocumentState<SheetDocumentState>;
-}
-declare const ExportWorkbookStateCommand: WorkbookCommandDefinition<void, ExportWorkbookStateCommandResult>;
 
 /** Canonical chart types shared by persistence, commands, geometry and hosts. */
 declare const SheetChartType: {
@@ -10074,18 +10214,18 @@ declare class CellDataVisualMatrix extends CSRMatrix<CellDataVisualRule[] | null
     replaceRules(entries: readonly PositionedCellDataVisualRule[]): void;
 }
 
-/** Sheet state with optional Pro-owned document modules. */
+/** Sheet state with optional optional document modules. */
 type RuntimeSheetDocumentState = SheetDocumentState & {
     readonly charts?: SheetChartRecords;
     readonly pivotTables?: PivotTableRecords;
     readonly cellDataVisuals?: CellDataVisualMatrix;
 };
 
-/** Adds Pro-owned codecs to the ordinary Sheet document-state export registry. */
+/** Adds optional codecs to the ordinary Sheet document-state export registry. */
 declare function createRuntimeSheetDocumentStateExportRegistry(): DocumentStateCodecRegistry<RuntimeSheetDocumentState>;
-/** Serializes all base and Pro-owned Sheet document modules. */
+/** Serializes all base and optional Sheet document modules. */
 declare function serializeRuntimeSheetDocumentState(state: RuntimeSheetDocumentState): SearSheetDocumentFile;
-/** Restores all base and Pro-owned Sheet document modules. */
+/** Restores all base and optional Sheet document modules. */
 declare function deserializeRuntimeSheetDocumentState(file: Parameters<typeof deserializeSheetDocumentState>[0]): RuntimeSheetDocumentState;
 
 /** Renderer-independent chart scene used by native render contexts and image export. */
@@ -10155,119 +10295,12 @@ interface WorkbookEditorConfiguration extends Omit<WorkbookRuntimeConfiguration,
 type RuntimeWorkbookEditorConfiguration = Omit<WorkbookEditorConfiguration, 'documentState'> & Pick<RuntimeSheetEditorConfiguration, 'chartRenderer'> & {
     readonly documentState: WorkbookDocumentState<RuntimeSheetDocumentState>;
 };
-/** Mounts each Workbook Sheet through the Pro Sheet factory. */
+/** Mounts each Workbook Sheet through the runtime Sheet factory. */
 declare function createRuntimeWorkbookEditor(options: RuntimeWorkbookEditorConfiguration): WorkbookEditor;
 
-/** Locale contribution registered with the editor-local i18n registry. */
-interface SheetI18nLocaleRegistration {
-    /** Stable locale id, normally a BCP-47 tag such as en, zh-CN, ja-JP, or fr-FR. */
-    readonly locale: string;
-    /** User-facing language label supplied by the owner. */
-    readonly displayName: string;
-    /** Formula date/time parser and formatter for this locale. */
-    readonly dateTimeLocale?: FormulaDateTimeLocale;
-    /** Formula text byte/width strategy for DBCS-compatible functions. */
-    readonly textLocale?: FormulaTextLocale;
-    /** Locale-specific date/time symbols used by the shared Excel parser. */
-    readonly dateTimeSymbols?: FormulaDateTimeSymbols;
-    /** Sheet cell number and date/time display defaults for this locale. */
-    readonly cellFormatLocale?: CellFormatLocale;
-}
-/** Normalized locale contribution stored by the editor-local registry. */
-interface SheetI18nLocaleEntry {
-    /** Stable locale id, normally a BCP-47 tag such as en, zh-CN, ja-JP, or fr-FR. */
-    readonly locale: string;
-    /** User-facing language label supplied by the owner. */
-    readonly displayName: string;
-    /** Formula date/time parser and formatter for this locale. */
-    readonly dateTimeLocale: FormulaDateTimeLocale;
-    /** Formula text byte/width strategy for DBCS-compatible functions. */
-    readonly textLocale: FormulaTextLocale;
-    /** Locale-specific date/time symbols used by the shared Excel parser. */
-    readonly dateTimeSymbols?: FormulaDateTimeSymbols;
-    /** Sheet cell number and date/time display defaults for this locale. */
-    readonly cellFormatLocale: CellFormatLocale;
-}
-/** Editor-local registry for built-in and third-party locale contributions. */
-declare class SheetI18nLocaleRegistry {
-    #private;
-    /** DI token for resolving SheetI18nLocaleRegistry. */
-    static readonly symbol: unique symbol;
-    /** Registers one locale contribution and returns an idempotent disposer. */
-    register(registration: SheetI18nLocaleRegistration): () => void;
-    /** Removes one contribution through the locale owner's command after assembly. */
-    unregister(id: number): void;
-    /** Seals runtime registrations after every plugin has started. */
-    enforceCommandBoundary(isExecuting: () => boolean, dispatchRemoval: (id: number) => void): void;
-    /** Returns whether a locale id is registered. */
-    has(locale: string): boolean;
-    /** Returns a registered locale contribution, if present. */
-    get(locale: string): SheetI18nLocaleEntry | undefined;
-    /** Returns a required locale contribution. */
-    require(locale: string): SheetI18nLocaleEntry;
-    /** Lists registered locale contributions in stable locale-id order. */
-    list(): readonly SheetI18nLocaleEntry[];
-}
-
-/** Locale ids are open so third-party plugins can register their own BCP-47 tags. */
-type SheetI18nLocale = string;
-
-/** Editor-local i18n plugin for built-in English and Chinese locale services. */
-declare class SheetI18nPlugin extends Plugin<null> implements IFormulaLocaleProvider, ICellFormatLocaleProvider {
-    #private;
-    /** DI token for resolving SheetI18nPlugin. */
-    static readonly symbol: unique symbol;
-    /** Stable plugin key for SheetI18nPlugin. */
-    static readonly pluginKey: PluginKey;
-    /** Publishes this plugin as the editor-local formula locale provider. */
-    static registerServices(context: {
-        readonly container: Container$1;
-    }): void;
-    /** Creates a SheetI18nPlugin instance. */
-    constructor(locales: SheetI18nLocaleRegistry);
-    /** Registers language switching commands. */
-    registerCommands(commands: SheetCommandBus): void;
-    sealRuntimeWrites(): void;
-    /** Registers the current i18n state observation. */
-    registerObservations(observations: ObservationRegistry): void;
-    /** Registers local i18n state for in-memory editor remounts. */
-    registerSessionState(registry: SessionStateRegistry): void;
-    /** Publishes the i18n locale registry for third-party locale contributions. */
-    registerCapabilities(registry: RuntimeCapabilityRegistry): void;
-    /** Discovers formula scheduling after the formula runtime has registered its services. */
-    initialize(context: {
-        readonly container: Container$1;
-    }): void;
-    /** IFormulaLocaleProvider implementation. */
-    getDateTimeLocale(): FormulaDateTimeLocale;
-    /** IFormulaLocaleProvider implementation. */
-    getTextLocale(): FormulaTextLocale;
-    /** ICellFormatLocaleProvider implementation. */
-    getCellFormatLocale(): CellFormatLocale;
-    /** Returns the active locale. */
-    getLocale(): SheetI18nLocale;
-    /** Updates the active locale and notifies observers. */
-    setLocale(locale: SheetI18nLocale): void;
-    /** Toggles between English and Chinese. */
-    toggleLocale(): void;
-    /** Registers private plugin state. */
-    registerState(): {
-        key: PluginKey;
-        state: null;
-        dataEngine: {
-            enabled: boolean;
-        };
-    };
-    /** Applies no document mutations because i18n is local runtime state. */
-    apply(state: null, _transaction: Transaction): null;
-}
-
-/** Input for setting the editor-local language. */
-interface SetSheetLocaleInput {
-    readonly locale: string;
-}
-/** Command that updates the editor-local language. */
-declare const SetSheetLocaleCommand: SheetCommandDefinition<SetSheetLocaleInput, SheetCommandResult>;
+type ExcelWorkbookFile = ReturnType<typeof serializeWorkbookDocumentState>;
+/** Accepts the durable workbook JSON, including the optional extension module payloads. */
+declare function exportExcelWorkbook(file: ExcelWorkbookFile): Uint8Array;
 
 type ImportedSheetState = SheetDocumentState & {
     readonly charts?: Record<string, SheetChartDefinition>;
@@ -10281,10 +10314,6 @@ interface ExcelImportInput {
 }
 /** Builds an independent document ready to pass to a Workbook editor. */
 declare function importExcelWorkbook({ bytes, workbookId, }: ExcelImportInput): WorkbookDocumentState<ImportedSheetState>;
-
-type ExcelWorkbookFile = ReturnType<typeof serializeWorkbookDocumentState>;
-/** Accepts the durable workbook JSON, including the optional Pro module payloads. */
-declare function exportExcelWorkbook(file: ExcelWorkbookFile): Uint8Array;
 
 export { ActivateWorkbookSheetCommand, AddWorkbookSheetCommand, BrowserPlatform, ClearRangeContentsCommand, ExportWorkbookStateCommand, GetFormulaCellStatusCommand, GetSelection, IsCellEditingQuery, MergeCellsCommand, PasteRangeCommand, ReadSheetCellDataQuery, ReadSheetCellStyleQuery, ResizeSheetColumnsCommand, ResizeSheetRowsCommand, SHEET_CLIPBOARD_PAYLOAD_VERSION, Scroller, SearWebToolbar, SelectRangeCommand, SetRangeCellFillCommand, SetSheetLocaleCommand, SheetFormulaBarObservation, SheetI18nPlugin, SheetViewCapability, UnmergeCellsCommand, WebCanvasRenderContext, WebCursorEngine, WebEventRegistrar, WebFormulaBar, WebKeyboardRouter, WebPointerCapture, WebScroller, WebSheetAdapterDefaults, WebSocketTransport, WebTextInput, WorkbookActiveSheetEditorObservation, WorkbookChangesObservation, WorkbookFormulaPlugin, WorkbookSheetListObservation, createEmptySheetDocumentState, createRuntimeSheetDocumentStateExportRegistry as createSheetDocumentStateExportRegistry, createWorkbookDocumentState, createRuntimeWorkbookEditor as createWorkbookEditor, deserializeRuntimeSheetDocumentState as deserializeSheetDocumentState, deserializeWorkbookDocumentState, exportExcelWorkbook, importExcelWorkbook, serializeRuntimeSheetDocumentState as serializeSheetDocumentState, serializeWorkbookDocumentState, waitForFormulaIdle };
 export type { CellMatrixElement, CommandExecutionResult, SheetClipboardStructuredPayload, SheetCommandResult, SheetEditor, SheetEditorAdapters, SheetRangeBounds, WorkbookChangesEvent, WorkbookDocumentState, WorkbookEditor, WorkbookSheetDescriptor };
