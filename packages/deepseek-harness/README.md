@@ -9,7 +9,7 @@ Open a spreadsheet in the Harness sidebar and edit it alongside your agent. This
 Send this message in a DeepSeek Harness `0.2.2-rc.5` chat with plugin management enabled and confirm the installation when prompted.
 
 ```text
-Install the SearSuite spreadsheet plugin from https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz or, if the download fails, use the AtomGit mirror at https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.2.tgz
+Install the SearSuite spreadsheet plugin from https://raw.githubusercontent.com/SearSuite/searsuite-agent-plugins/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.3.tgz or, if the download fails, use the AtomGit mirror at https://raw.gitcode.com/SearSuite/searsuite-agent-plugins/raw/main/packages/deepseek-harness/release/dsh-plugin-searsuite-0.0.3.tgz
 ```
 
 The sidebar follows the DeepSeek Harness language setting. It supports English and Chinese and uses English for other languages.
