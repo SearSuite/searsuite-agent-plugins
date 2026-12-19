@@ -485,6 +485,10 @@
         ]
       }
     },
+    "range.setCellProtection": {
+      "description": "Sets locked or hidden protection flags on each cell in the selected ranges.",
+      "input": "{ ranges: Array<{ anchor: [number, number]; focus: [number, number] }>; protection: { locked?: boolean; hidden?: boolean } }"
+    },
     "range.setCellTextStyle": {
       "description": "Applies text styles to the complete content of text cells in explicit styled ranges.",
       "input": "{ styles: Array<{ anchor: [number, number]; focus: [number, number]; attrs: { bold?: boolean | null; italic?: boolean | null; underline?: boolean | null; strikethrough?: boolean | null; fontSize?: number | null; fontFamily?: string | null; color?: string | null } }> }",
@@ -695,6 +699,11 @@
     "sheet.config.updateDefaults": {
       "description": "Updates editor-local Sheet defaults without changing document state.",
       "input": "{ devicePixelRatio?: number; cellPadding?: number; sheetOffsetX?: number; sheetOffsetY?: number; defaultCellAlign?: \"left\" | \"center\" | \"right\"; defaultCellVerticalAlign?: \"top\" | \"center\" | \"bottom\"; defaultRowSize?: number; defaultColumnSize?: number; sheetCellFontSize?: number; sheetCellFontFamily?: string }"
+    },
+    "sheet.data.applyCellProjection": {
+      "description": "Applies a committed cell value from an authoritative external document through the Sheet data owner.",
+      "input": "{ row: number; column: number; value: { type: string; value?: unknown; formula?: string; formulaEvaluationMode?: \"dynamic\" | \"legacy\" } | null }",
+      "note": "Intended for synchronization with an external document projection. For ordinary spreadsheet editing use the cell editing or range paste commands."
     },
     "sheet.dataValidation.evaluator.unregister": {
       "description": "Removes one editor-local external data-validation evaluator.",
