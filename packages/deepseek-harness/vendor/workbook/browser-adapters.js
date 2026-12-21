@@ -1,4 +1,4 @@
-// searsuite-browser/packages/sear-browser-adapters/src/createWebEditorAdapters.ts
+// ../searsuite-browser/packages/sear-browser-adapters/src/createWebEditorAdapters.ts
 import { Scroller } from "./index.js";
 import { BrowserPlatform } from "./index.js";
 import { WebCursorEngine } from "./index.js";

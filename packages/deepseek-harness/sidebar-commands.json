@@ -700,9 +700,9 @@
       "description": "Updates editor-local Sheet defaults without changing document state.",
       "input": "{ devicePixelRatio?: number; cellPadding?: number; sheetOffsetX?: number; sheetOffsetY?: number; defaultCellAlign?: \"left\" | \"center\" | \"right\"; defaultCellVerticalAlign?: \"top\" | \"center\" | \"bottom\"; defaultRowSize?: number; defaultColumnSize?: number; sheetCellFontSize?: number; sheetCellFontFamily?: string }"
     },
-    "sheet.data.applyCellProjection": {
-      "description": "Applies a committed cell value from an authoritative external document through the Sheet data owner.",
-      "input": "{ row: number; column: number; value: { type: string; value?: unknown; formula?: string; formulaEvaluationMode?: \"dynamic\" | \"legacy\" } | null }",
+    "sheet.data.applyCellProjections": {
+      "description": "Applies committed cell values from an authoritative external document in one Sheet transaction.",
+      "input": "Array<{ row: number; column: number; value: { type: string; value?: unknown; formula?: string; formulaEvaluationMode?: \"dynamic\" | \"legacy\" } | null }>",
       "note": "Intended for synchronization with an external document projection. For ordinary spreadsheet editing use the cell editing or range paste commands."
     },
     "sheet.dataValidation.evaluator.unregister": {
