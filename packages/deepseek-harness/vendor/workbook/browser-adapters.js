@@ -7,7 +7,7 @@ import { WebKeyboardRouter } from "./index.js";
 import { WebPointerCapture } from "./index.js";
 import { WebTextInput } from "./index.js";
 import { WebScroller } from "./index.js";
-function createWebEditorAdapters(target) {
+function createWebEditorAdapters(target, options) {
   return {
     platform: BrowserPlatform,
     scroller: WebScroller,
@@ -18,7 +18,7 @@ function createWebEditorAdapters(target) {
     cursorEngine: WebCursorEngine,
     registerEnvironment(container) {
       container.registerInstance(Scroller.ContainerSymbol, target);
-      container.registerInstance(WebKeyboardRouter.eventTargetSymbol, target.ownerDocument);
+      container.registerInstance(WebKeyboardRouter.eventTargetSymbol, options?.keyboardEventTarget ?? target.ownerDocument);
       container.registerInstance(WebPointerCapture.eventTargetSymbol, target.ownerDocument);
     }
   };

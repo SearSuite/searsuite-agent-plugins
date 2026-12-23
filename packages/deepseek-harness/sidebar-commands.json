@@ -531,6 +531,27 @@
         ]
       }
     },
+    "range.setTextIndent": {
+      "description": "Apply a fixed indent or adjust each cell relative to its current indent.",
+      "input": "{ ranges: Array<{ anchor: [number, number]; focus: [number, number]; indent: number | \"increase\" | \"decrease\" }> }",
+      "parameters": "ranges[].anchor: One corner of the target range. ranges[].focus: Opposite corner of the target range.",
+      "note": "Use an integer from 0 to 15, or increase/decrease to adjust each cell by one level.",
+      "example": {
+        "ranges": [
+          {
+            "anchor": [
+              1,
+              0
+            ],
+            "focus": [
+              3,
+              0
+            ],
+            "indent": 1
+          }
+        ]
+      }
+    },
     "range.setTextWrap": {
       "description": "Enable or disable automatic text wrapping for each range in one undoable edit.",
       "input": "{ ranges: Array<{ anchor: [number, number]; focus: [number, number]; wrap: boolean }> }",
