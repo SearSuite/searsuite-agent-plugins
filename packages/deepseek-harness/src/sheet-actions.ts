@@ -1,7 +1,5 @@
 import {
   type SheetEditor,
-  type SheetCommandResult,
-  type CommandExecutionResult,
   type SheetRangeBounds,
   type SheetClipboardStructuredPayload,
   ClearRangeContentsCommand,
@@ -52,7 +50,7 @@ function clipboardCell(value: CellValue) {
   return { type, data: { type, value } }
 }
 
-export function runSheetCommand(editor: SheetEditor, args: SheetCommand, shape: readonly number[]): SheetCommandResult & CommandExecutionResult<boolean | undefined> & { range?: SheetRangeBounds } {
+export function runSheetCommand(editor: SheetEditor, args: SheetCommand, shape: readonly number[]): ReturnType<SheetEditor['commands']['run']> & { range?: SheetRangeBounds } {
   if (args.command === 'rowHeight' || args.command === 'columnWidth') {
     const rows = args.command === 'rowHeight'
     const axisRange = rows ? /^[1-9]\d*(?::[1-9]\d*)?$/ : /^[a-z]+(?::[a-z]+)?$/i

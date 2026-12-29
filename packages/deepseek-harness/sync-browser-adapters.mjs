@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { writeFile } from 'node:fs/promises'
 
 const root = dirname(fileURLToPath(import.meta.url))
-const source = resolve(root, '../../../searsuite-browser/packages/sear-browser-adapters/src/createWebEditorAdapters.ts')
+const source = resolve(root, '../../../searsuite-browser/packages/sear-browser-adapters/src/web/createWebEditorAdapters.ts')
 const target = resolve(root, 'vendor/workbook')
 
 // Bind the shared browser factory to the classes already owned by the vendored runtime.

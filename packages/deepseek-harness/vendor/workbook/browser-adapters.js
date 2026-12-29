@@ -1,6 +1,6 @@
-// ../searsuite-browser/packages/sear-browser-adapters/src/createWebEditorAdapters.ts
+// ../searsuite-browser/packages/sear-browser-adapters/src/web/createWebEditorAdapters.ts
 import { Scroller } from "./index.js";
-import { BrowserPlatform } from "./index.js";
+import { WebPlatform } from "./index.js";
 import { WebCursorEngine } from "./index.js";
 import { WebEventRegistrar } from "./index.js";
 import { WebKeyboardRouter } from "./index.js";
@@ -9,7 +9,7 @@ import { WebTextInput } from "./index.js";
 import { WebScroller } from "./index.js";
 function createWebEditorAdapters(target, options) {
   return {
-    platform: BrowserPlatform,
+    platform: WebPlatform,
     scroller: WebScroller,
     eventRegistrar: WebEventRegistrar,
     textInput: WebTextInput,

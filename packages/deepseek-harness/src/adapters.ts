@@ -1,9 +1,9 @@
 import {
   type SheetEditorAdapters,
-  BrowserPlatform,
+  WebPlatform,
   WebCanvasRenderContext,
   WebSocketTransport,
-  SearWebToolbar,
+  WebToolbar,
   WebFormulaBar,
   WebNameBoxNavigationSymbol,
   WebSheetAdapterDefaults,
@@ -20,9 +20,9 @@ export function createBrowserAdapters(canvas: HTMLCanvasElement): SheetEditorAda
       webAdapters.registerEnvironment?.(container)
       container.registerInstance(WebNameBoxNavigationSymbol, undefined)
     },
-    createRenderContexts: () => createWebSheetRenderContexts(() => new WebCanvasRenderContext(canvas, false, new BrowserPlatform())),
+    createRenderContexts: () => createWebSheetRenderContexts(() => new WebCanvasRenderContext(canvas, false, new WebPlatform())),
     collabTransport: WebSocketTransport,
-    toolbar: SearWebToolbar,
+    toolbar: WebToolbar,
     formulaBar: WebFormulaBar,
   }
 }

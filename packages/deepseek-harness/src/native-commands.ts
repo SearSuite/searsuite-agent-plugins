@@ -1,7 +1,5 @@
 import {
   type SheetEditor,
-  type SheetCommandResult,
-  type CommandExecutionResult,
   type WorkbookEditor,
   createEmptySheetDocumentState,
   deserializeSheetDocumentState,
@@ -68,8 +66,8 @@ export async function runNativeCommand(buses: CommandBuses, scope: CommandScope,
 }
 
 // Both shortcuts and native commands send the committed data through the same JSON boundary.
-export async function sheetCommandData(result: SheetCommandResult & CommandExecutionResult<boolean | undefined>) {
-  const { pipeline, effects, completion, success, ...data } = result
+export async function sheetCommandData(result: ReturnType<SheetEditor['commands']['run']>) {
+  const { completion, success, ...data } = result
   if (completion) await completion
   return data
 }

@@ -40,6 +40,10 @@
       "description": "Starts the local text-selection drag after the pointer command succeeds.",
       "input": "void"
     },
+    "cellEditor.captureSelectedText": {
+      "description": "Read the selected text from the active cell editor.",
+      "input": "void"
+    },
     "cellEditor.endDragSelection": {
       "description": "Ends the local text-selection drag and optionally releases pointer capture.",
       "input": "{ disposeCapture: boolean }"
@@ -135,6 +139,14 @@
           "plainText": "Candidate\tScore\nAlex\t4"
         }
       }
+    },
+    "clipboard.previewCut": {
+      "description": "Preview the source range before and after a cut without committing it.",
+      "input": "{ start: [number, number]; end: [number, number] }"
+    },
+    "clipboard.previewPaste": {
+      "description": "Preview the destination range and resulting sheet state without committing a paste.",
+      "input": "Same input as clipboard.pasteRange."
     },
     "collaboration.applyRemoteOperations": {
       "description": "Command that applies remote collaboration operations through the normal pipeline.",
@@ -851,10 +863,6 @@
       "description": "Hides one or more rows by resizing them to zero.",
       "input": "{ index: number; count?: number }"
     },
-    "sheet.history.recordCompleted": {
-      "description": "Record a completed operation in the sheet history.",
-      "input": "void"
-    },
     "sheet.i18n.locale.unregister": {
       "description": "Removes one editor-local locale contribution.",
       "input": "number",
@@ -990,6 +998,10 @@
       "input": "{ source: { start: [number, number]; end: [number, number] }; target: [number, number]; mode?: \"fill\" | \"exact\" }",
       "parameters": "mode: Exact copy keeps the source cell's formula text unchanged."
     },
+    "sheet.selection.navigate": {
+      "description": "Move or extend the selection in the specified direction.",
+      "input": "{ direction: \"up\" | \"down\" | \"left\" | \"right\"; shiftKey?: boolean; metaKey?: boolean; extendForEntry?: boolean; entryOnly?: boolean; fromActiveCell?: boolean; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }"
+    },
     "sheet.selection.navigation.restart": {
       "description": "Restart navigation from the current selection.",
       "input": "void"
@@ -1001,6 +1013,10 @@
     "sheet.selection.rangeDrag": {
       "description": "Start, update, release or cancel a range drag or fill gesture.",
       "input": "{ action: \"begin\" | \"fill-begin\" | \"update\" | \"release\"; point: { view: { x: number; y: number } } } | { action: \"cancel\" | \"tick\" }"
+    },
+    "sheet.selection.tab": {
+      "description": "Move the active cell horizontally or cycle through the selection.",
+      "input": "{ backward: boolean }"
     },
     "sheet.setFreeze": {
       "description": "Replaces both freeze boundaries in one transaction.",
@@ -1104,9 +1120,17 @@
       "input": "void"
     },
     "workbook.clipboard.commitMove": {
-      "description": "Commit a pending cut and paste move in the workbook.",
-      "input": "{ cutId: string; sourceId: string; targetId: string; targetAfter: live SheetDocumentState (host-only) }",
-      "note": "Host-only finalization of a cross-sheet cut. targetAfter requires a live sheet state instance. For moves through the JSON tool, use clipboard.cutRange then clipboard.pasteRange with its returned payload."
+      "description": "Commit a pending cross-sheet move.",
+      "input": "{ id: string }",
+      "note": "Use the id returned by workbook.clipboard.prepareMove. For a normal move use clipboard.cutRange followed by clipboard.pasteRange."
+    },
+    "workbook.clipboard.prepareCut": {
+      "description": "Prepare the source range for a cross-sheet cut.",
+      "input": "{ cutId: string; sourceId: string; range: { start: [number, number]; end: [number, number] } }"
+    },
+    "workbook.clipboard.prepareMove": {
+      "description": "Prepare a cross-sheet paste and return the pending move ID and range.",
+      "input": "{ cutId: string; sourceId: string; targetId: string; paste: clipboard.pasteRange input }"
     },
     "workbook.collaboration.applyTransportEvent": {
       "description": "Routes one transport event into the Workbook-owned channel.",
@@ -1135,6 +1159,10 @@
       "input": "{ sheetId: string; toIndex: number }",
       "parameters": "sheetId: Sheet id to move. toIndex: Destination index in `WorkbookDocumentState.sheets`."
     },
+    "workbook.moveSheetRelative": {
+      "description": "Move a sheet before or after another sheet in the current tab order.",
+      "input": "{ sheetId: string; targetSheetId: string; before: boolean }"
+    },
     "workbook.redo": {
       "description": "Re-applies the most recently reverted workbook structure mutation.",
       "input": "void"
@@ -1152,6 +1180,10 @@
         "sheetId": "main",
         "name": "Interview"
       }
+    },
+    "workbook.tabDrag": {
+      "description": "Begin, preview, release or cancel a sheet tab drag.",
+      "input": "{ phase: \"begin\"; sheetId: string } | { phase: \"update\" | \"release\"; targetSheetId: string; before: boolean } | { phase: \"cancel\" }"
     },
     "workbook.undo": {
       "description": "Reverts the most recent committed workbook structure mutation.",
