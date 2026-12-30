@@ -661,6 +661,10 @@
       "description": "Starts a local chart pointer gesture.",
       "input": "{ id: string; view: { x: number; y: number } }"
     },
+    "sheet.chart.drag.cancel": {
+      "description": "Cancels the active chart drag and discards its preview.",
+      "input": "void"
+    },
     "sheet.chart.drag.end": {
       "description": "Ends a local chart pointer gesture and commits changed geometry.",
       "input": "{ view: { x: number; y: number } }"
@@ -1001,10 +1005,6 @@
     "sheet.selection.navigate": {
       "description": "Move or extend the selection in the specified direction.",
       "input": "{ direction: \"up\" | \"down\" | \"left\" | \"right\"; shiftKey?: boolean; metaKey?: boolean; extendForEntry?: boolean; entryOnly?: boolean; fromActiveCell?: boolean; historyGroup?: { id: string; phase: \"begin\" | \"end\" } }"
-    },
-    "sheet.selection.navigation.restart": {
-      "description": "Restart navigation from the current selection.",
-      "input": "void"
     },
     "sheet.selection.pointer": {
       "description": "Routes selection pointer-session changes through the editor command bus.",
