@@ -50,4 +50,6 @@
 
 使用 Node.js 22 或更高版本，在仓库根目录运行 `npm ci` 和 `npm run build`。插件从 `vendor/workbook/` 加载工作簿运行时和 TypeScript 类型声明。更新运行时时，请同步更新配套的类型声明、命令目录（`sidebar-commands.json`）和第三方许可声明。
 
+重新打包工作簿时，请在入口从 `@searsuite/sear-foundation-di` 重新导出 `Injectable`。每份运行时都有独立的注入标记，借用宿主平台的包装类需要使用内置容器同一份装饰器。
+
 浏览器宿主适配器来自共享的 Browser 工厂。该工厂改动后，将 Browser 仓库与本仓库放在同级目录，并在本仓库根目录运行 `node packages/deepseek-harness/sync-browser-adapters.mjs`。生成的模块使用已有的 Workbook 运行时导出。

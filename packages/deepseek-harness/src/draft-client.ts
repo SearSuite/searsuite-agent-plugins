@@ -1,11 +1,13 @@
+import type { DraftClientAdapter } from './DraftClientAdapter'
 import type { MessageKey } from './locale'
 import type { Draft, DraftRpc, DraftWrite } from './protocol'
 
 // The queue lives in the top-level window so closing a tab leaves its writer running.
-export async function openDraft(rpc: DraftRpc, sessionId: string, source: string, legacyKey: string): Promise<Draft> {
+export async function openDraft(rpc: DraftRpc, sessionId: string, source: string, legacyKey: string,
+  client: DraftClientAdapter): Promise<Draft> {
   const args = { sessionId, source }
   const disk = await rpc('loadDraft', args)
-  const legacy = disk ? null : localStorage.getItem(legacyKey)
+  const legacy = disk ? null : client.readLegacy(legacyKey)
   // The host compares this ID with the current file before accepting a new snapshot.
   let expectedId = disk?.id ?? null
   // While one save is in flight, keep the newest complete snapshot for the next write.
@@ -26,7 +28,7 @@ export async function openDraft(rpc: DraftRpc, sessionId: string, source: string
     update(saved) {
       draft.saved = saved
       draft.migrate = false
-      queued = { id: crypto.randomUUID(), saved }
+      queued = { id: client.nextId(), saved }
       if (!conflict) void flush()
     }
   }
@@ -56,7 +58,7 @@ export async function openDraft(rpc: DraftRpc, sessionId: string, source: string
         } catch {
           // Retry the same id even if the host committed before the response was lost.
           show('draftRetry')
-          await new Promise(resolve => setTimeout(resolve, 2000))
+          await client.waitForRetry(2000)
         }
       }
       writing = false

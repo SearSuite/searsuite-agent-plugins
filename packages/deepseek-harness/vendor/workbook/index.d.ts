@@ -8449,6 +8449,8 @@ export interface SheetViewImplementation<View extends SheetView = SheetView> {
 	/** Registers editor-local dependencies before this contribution is constructed. */
 	registerServices?(context: SheetViewServiceContext): void;
 }
+/** Marks a constructor for the dependency injection container in this workbook runtime. */
+export declare function Injectable(): ClassDecorator;
 /** Constructor contract for DI-registered adapter implementations. */
 export type InjectableImplementation<T> = new (...args: never[]) => T;
 /** Platform-specific services required to assemble the default sheet editor. */

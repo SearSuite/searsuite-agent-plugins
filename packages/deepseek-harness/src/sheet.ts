@@ -1,4 +1,4 @@
-import { mountSharedChanges } from './shared-changes'
+import { applySharedReceipt } from './shared-changes'
 import { errorDetail } from './locale'
 import {
   type SheetEditor,
@@ -14,24 +14,33 @@ import {
   type WorkbookChangesEvent,
   type WorkbookDocumentState,
 } from '../vendor/workbook/index.js'
-import type { SheetReply, SheetRequest, SharedHistory } from './protocol'
+import type { SheetReply, SheetRequest, SharedHistory, StartSheet } from './protocol'
 import { isRecord, listNativeCommands, runNativeCommand, sheetCommandData } from './native-commands'
 import { openWorkbook } from './workbook'
+import { createWorkbookHost } from './adapters'
 import { bounds, rangeBounds, readStyle, runSheetCommand } from './sheet-actions'
 import { address, summarizeChange } from './workbook-changes'
 
-window.startSearSuite = async (sessionId, exchange, signal, file, memory, ui) => {
+export function createSheetStarter(createHost: typeof createWorkbookHost): StartSheet {
+  return (...args) => startSheet(createHost, ...args)
+}
+
+window.startSearSuite = createSheetStarter(createWorkbookHost)
+
+async function startSheet(createHost: typeof createWorkbookHost,
+  ...[sessionId, exchange, signal, file, memory, ui]: Parameters<StartSheet>) {
   const saved = memory.saved
   const canvas = document.querySelector('canvas')
   if (!canvas) throw Error(ui.locale.text('panelMissing'))
   let editor: SheetEditor
-  let workbook: ReturnType<typeof openWorkbook>
+  const host = createHost(canvas, ui.locale)
+  let workbook: ReturnType<typeof openWorkbook<HTMLButtonElement>>
   let stopSheet: (() => void) | undefined
-  let changedBy = 'human', revision = saved?.revision ?? crypto.randomUUID(), lastEdit = saved?.lastEdit ?? null
+  let changedBy = 'human', revision = saved?.revision ?? host.nextId(), lastEdit = saved?.lastEdit ?? null
   let latestNotice = saved?.notice ?? null
   const recentHumanEdits = latestNotice ? [latestNotice] : []
   const shared: SharedHistory = saved?.sharedHistory ?? {
-    stream: crypto.randomUUID(), number: 0, through: 0, clearedAt: 0, entries: [],
+    stream: host.nextId(), number: 0, through: 0, clearedAt: 0, entries: [],
   }
   let renderHistory: (() => void) | undefined
   let latestCommit: ReturnType<typeof summarizeChange> | null = null
@@ -48,7 +57,7 @@ window.startSearSuite = async (sessionId, exchange, signal, file, memory, ui) =>
   const selection = () => editor.queries.run(GetSelection, undefined) ?? { start: [0,0], end: [0,0] }
   // Document commits from every sheet share the same revision guard and draft writer.
   function onCommit(event: WorkbookChangesEvent) {
-    revision = crypto.randomUUID()
+    revision = host.nextId()
     latestCommit = summarizeChange(event, revision, workbook.sheets)
     lastEdit = { by: changedBy, at: new Date().toISOString() }
     if (changedBy === 'human') {
@@ -161,7 +170,7 @@ window.startSearSuite = async (sessionId, exchange, signal, file, memory, ui) =>
     }
     return { ...snapshot, range, rows }
   }
-  workbook = openWorkbook(file, saved, canvas, ui, active => {
+  workbook = openWorkbook(file, saved, host, ui, active => {
     stopSheet?.()
     releaseAgentEdit()
     editor = active
@@ -175,16 +184,14 @@ window.startSearSuite = async (sessionId, exchange, signal, file, memory, ui) =>
     if (workbook && (lastEdit || memory.saved)) queueSave()
   }, onCommit)
   function updateHistory(through: number, clearedAt: number) {
-    shared.through = Math.max(shared.through, through)
-    shared.clearedAt = Math.max(shared.clearedAt, clearedAt)
-    shared.entries = shared.entries.filter(entry => entry.at > shared.clearedAt || entry.number > shared.through)
+    applySharedReceipt(shared, through, clearedAt)
     renderHistory?.()
     if (shared.number) queueSave()
   }
-  const historyView = mountSharedChanges(workbook.download, shared, ui.locale, () => {
+  const historyView = host.createSharedChanges(workbook.download, shared, () => {
     updateHistory(shared.through, Date.now())
   })
-  renderHistory = historyView.render
+  renderHistory = () => historyView.render()
   let scheduled = false
   const detachStatus = memory.attach(ui.showStatus)
   const save = () => {

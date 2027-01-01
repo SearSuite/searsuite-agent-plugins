@@ -6,9 +6,11 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-system-prompt'
 import type { DraftSnapshot, HumanEdit, PanelState, SheetReply, ToolArguments } from './protocol'
 import { agentTools } from './agent-tools'
-import { loadDraft, saveDraft } from './draft-store'
+import { createDraftStore } from './draft-store'
+import type { DraftStoreAdapter } from './DraftStoreAdapter'
 import { createUserMessage } from '@deepseek-ai/dsh-llm'
-import { randomUUID } from 'node:crypto'
+import type { SheetRequestAdapter } from './SheetRequestAdapter'
+import { NodeSheetRequests } from './node/NodeSheetRequests'
 import { Remote, TypertRemoteService } from '@deepseek-ai/dsh-typert-protocol'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 
@@ -16,11 +18,6 @@ declare module '@deepseek-ai/dsh-llm' {
   interface MessageSourceMap {
     searsuite: { kind: 'searsuite'; form: 'snapshot'; receipt?: { stream: string; through: number }; sections: { name: string; text: string }[] }
   }
-}
-
-interface PendingRequest {
-  command: { id: string; name: keyof ToolArguments; args: unknown; expires: number }
-  finish(error?: Error, result?: string): void
 }
 
 interface OpenPanel {
@@ -36,13 +33,22 @@ export const inject = ['tools', 'typert', 'systemPrompt', 'sessions', 'sessionPr
 // The open canvas owns the document. The broker routes a tool call to that same editor.
 export default class SheetBridge extends TypertRemoteService {
   static inject = inject
-  pending = new Map<string, PendingRequest>()
+  // Keep the SDK constructor unchanged. A host may select distinct adapters for each bridge.
+  protected static createAdapters(): { requests: SheetRequestAdapter<AbortSignal>; drafts: DraftStoreAdapter } {
+    return { requests: new NodeSheetRequests(), drafts: createDraftStore() }
+  }
+
+  readonly #requests: SheetRequestAdapter<AbortSignal>
+  readonly #drafts: DraftStoreAdapter
   panels = new Map<string, OpenPanel>()
 
   private readonly receipts
 
   constructor(ctx: Context) {
     super(ctx, 'searsuite')
+    const { requests, drafts } = new.target.createAdapters()
+    this.#requests = requests
+    this.#drafts = drafts
     // Replaying the session log restores receipts after a sidebar or desktop restart.
     this.receipts = ctx.sessionProjections.register({
       key: 'searsuite.sharedChanges', stateVersion: 1,
@@ -109,47 +115,30 @@ export default class SheetBridge extends TypertRemoteService {
       }))
     }
     ctx.effect(() => () => {
-      for (const job of this.pending.values()) job.finish(new Error('SearSuite was closed.'))
+      this.#requests.close()
     })
   }
 
-  // Keep one pending tool call per conversation. The sidebar picks it up on its next exchange.
-  // The tool promise settles when the sidebar returns a reply with the same request ID.
   request(sessionId: string, name: keyof ToolArguments, args: unknown, signal?: AbortSignal) {
-    if (this.pending.has(sessionId)) throw Error('Another sheet request is running. Retry after it finishes.')
-    signal?.throwIfAborted()
-    return new Promise<string>((resolve, reject) => {
-      const finish: PendingRequest['finish'] = (error, result) => {
-        this.pending.delete(sessionId)
-        clearTimeout(timeout)
-        signal?.removeEventListener('abort', cancel)
-        if (error) reject(error)
-        else if (result !== undefined) resolve(result)
-        else reject(Error('Missing sheet response.'))
-      }
-      const cancel = () => finish(Error('Sheet request cancelled. Read the sheet before retrying.'))
-      const timeout = setTimeout(() => finish(Error('No reply from the sheet. Open SearSuite in this conversation’s right sidebar and read before retrying.')), 10000)
-      signal?.addEventListener('abort', cancel, { once: true })
-      this.pending.set(sessionId, { command: { id: randomUUID(), name, args, expires: Date.now() + 9500 }, finish })
-    })
+    return this.#requests.request(sessionId, name, args, signal)
   }
 
   @Remote
   loadDraft(sessionId: string, source: string) {
     if (this.ctx.invocation?.peer.principal.kind !== 'owner') throw Error('The local owner is required.')
-    return loadDraft(sessionId, source)
+    return this.#drafts.loadDraft(sessionId, source)
   }
 
   @Remote
   saveDraft(sessionId: string, source: string, expectedId: string | null, id: string, saved: DraftSnapshot) {
     if (this.ctx.invocation?.peer.principal.kind !== 'owner') throw Error('The local owner is required.')
-    return saveDraft(sessionId, source, expectedId, id, saved)
+    return this.#drafts.saveDraft(sessionId, source, expectedId, id, saved)
   }
 
   @Remote
   pendingSheet(sessionId: string) {
     if (this.ctx.invocation?.peer.principal.kind !== 'owner') throw Error('The local owner is required.')
-    return this.pending.get(sessionId)?.command.id ?? null
+    return this.#requests.pendingId(sessionId)
   }
 
   @Remote
@@ -162,11 +151,6 @@ export default class SheetBridge extends TypertRemoteService {
     const receipts = session && (await this.receipts).stateOf(session)
     const through = receipts?.streams[state.stream] ?? 0
     const clearedAt = receipts?.clearedAt ?? 0
-    const job = this.pending.get(sessionId)
-    if (job && reply && reply.id === job.command.id) {
-      job.finish(reply.error ? Error(reply.error) : undefined, reply.result)
-      return { job: null, through, clearedAt }
-    }
-    return { job: job?.command ?? null, through, clearedAt }
+    return { job: this.#requests.exchange(sessionId, reply), through, clearedAt }
   }
 }

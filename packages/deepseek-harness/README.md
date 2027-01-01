@@ -50,4 +50,6 @@ Choose **Feedback** next to **Download Excel** to report an issue. In a narrow s
 
 Run `npm ci` and `npm run build` from the repository root with Node.js 22 or later. The plugin imports the workbook runtime and its TypeScript declarations from `vendor/workbook/`. When updating the runtime, update the matching declarations, command catalog (`sidebar-commands.json`) and third-party notices together.
 
+When refreshing the workbook bundle, re-export `Injectable` from `@searsuite/sear-foundation-di` in its entry point. The platform wrapper uses the same decorator as the embedded container because each copy of the runtime has its own registration key.
+
 The browser-host adapters are generated from the shared Browser factory. Run `node packages/deepseek-harness/sync-browser-adapters.mjs` from the repository root after changing that factory, with the Browser checkout alongside this repository. The generated module binds to the classes exported by the vendored Workbook runtime.

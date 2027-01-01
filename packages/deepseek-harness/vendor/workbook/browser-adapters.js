@@ -9,8 +9,10 @@ import { WebTextInput } from "./index.js";
 import { WebScrollGestureAdapter } from "./index.js";
 import { WebScroller } from "./index.js";
 function createWebEditorAdapters(target, options) {
+  const platformInstance = options?.platform;
   return {
     platform: WebPlatform,
+    ...platformInstance && { platformInstance },
     scroller: WebScroller,
     scrollGestures: WebScrollGestureAdapter,
     eventRegistrar: WebEventRegistrar,
@@ -19,9 +21,15 @@ function createWebEditorAdapters(target, options) {
     pointerCapture: WebPointerCapture,
     cursorEngine: WebCursorEngine,
     registerEnvironment(container) {
-      container.registerInstance(Scroller.ContainerSymbol, target);
-      container.registerInstance(WebKeyboardRouter.eventTargetSymbol, options?.keyboardEventTarget ?? target.ownerDocument);
-      container.registerInstance(WebPointerCapture.eventTargetSymbol, target.ownerDocument);
+      if (!container.hasBinding(Scroller.ContainerSymbol)) {
+        container.registerBorrowedInstance(Scroller.ContainerSymbol, target);
+      }
+      if (!container.hasBinding(WebKeyboardRouter.eventTargetSymbol)) {
+        container.registerBorrowedInstance(WebKeyboardRouter.eventTargetSymbol, options?.keyboardEventTarget ?? target.ownerDocument);
+      }
+      if (!container.hasBinding(WebPointerCapture.eventTargetSymbol)) {
+        container.registerBorrowedInstance(WebPointerCapture.eventTargetSymbol, target.ownerDocument);
+      }
     }
   };
 }
